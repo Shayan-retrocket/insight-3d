@@ -1,0 +1,25 @@
+# Cache content-hashed application assets.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The hand-tracking runtime and pinned model change only with a release.
+/mediapipe/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/models/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/mediapipe/wasm/*.wasm
+  Content-Type: application/wasm
+
+/models/*.task
+  Content-Type: application/octet-stream
+
+# Baseline privacy and browser hardening.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
