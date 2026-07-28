@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 export default function ResidencesPage() {
   return (
     <div className="inner-page residences-page">
-      <header className="editorial-hero section-shell">
+      <header
+        className="editorial-hero section-shell depth-section"
+        data-depth-section
+      >
         <p className="eyebrow">The 2027 collection · 06 homes</p>
         <div className="editorial-hero-grid">
           <h1>
@@ -37,12 +40,16 @@ export default function ResidencesPage() {
         </div>
       </header>
 
-      <section className="residences-browser-section section-shell" id="collection">
+      <section
+        className="residences-browser-section section-shell depth-section"
+        id="collection"
+        data-depth-section
+      >
         <h2 className="sr-only">Residence collection</h2>
         <ResidenceFilters residences={residences} />
       </section>
 
-      <section className="buying-approach">
+      <section className="buying-approach depth-section" data-depth-section>
         <div className="section-shell">
           <p className="eyebrow">How we work</p>
           <div className="approach-grid">

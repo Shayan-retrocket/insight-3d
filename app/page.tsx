@@ -18,7 +18,10 @@ export default function Home() {
     <>
       <HomeJourney />
 
-      <section className="collection-section section-shell">
+      <section
+        className="collection-section section-shell depth-section"
+        data-depth-section
+      >
         <div className="section-heading split-heading">
           <div>
             <p className="eyebrow">02 · Selected residences</p>
@@ -52,7 +55,10 @@ export default function Home() {
 
       <LivingMap />
 
-      <section className="proof-section section-shell">
+      <section
+        className="proof-section section-shell depth-section"
+        data-depth-section
+      >
         <div className="proof-intro">
           <p className="eyebrow">04 · Curation, not inventory</p>
           <h2>Fewer places. Deeper understanding.</h2>
@@ -80,7 +86,10 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="gesture-invitation">
+      <section
+        className="gesture-invitation depth-section"
+        data-depth-section
+      >
         <div className="gesture-invitation-visual">
           <ArchitecturePoster
             palette={["#d7cbb7", "#617f79", "#101513"]}
@@ -114,7 +123,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="testimonial-section section-shell">
+      <section
+        className="testimonial-section section-shell depth-section"
+        data-depth-section
+      >
         <p className="eyebrow">06 · One introduction</p>
         <blockquote>
           “Insight did not sell us square metres. They showed us how morning

@@ -72,6 +72,10 @@ export function HomeJourney() {
       const travel = Math.max(element.offsetHeight - window.innerHeight, 1);
       const value = Math.min(1, Math.max(0, -bounds.top / travel));
       progress.current = value;
+      element.style.setProperty(
+        "--story-photo-opacity",
+        String(Math.max(0, 1 - value * 5.5)),
+      );
       updateChapter(value);
     };
 
@@ -108,6 +112,10 @@ export function HomeJourney() {
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               progress.current = self.progress;
+              element.style.setProperty(
+                "--story-photo-opacity",
+                String(Math.max(0, 1 - self.progress * 5.5)),
+              );
               updateChapter(self.progress);
             },
           });
@@ -154,9 +162,11 @@ export function HomeJourney() {
       aria-label="A scroll journey through Aster House"
     >
       <div className="story-stage">
-        <ArchitecturePoster />
+        <div className="story-photo-poster">
+          <ArchitecturePoster eager />
+        </div>
         {!reducedMotion ? (
-          <CanvasBoundary fallback={<ArchitecturePoster />}>
+          <CanvasBoundary fallback={null}>
             <Suspense fallback={null}>
               <HeroCanvas
                 progress={progress}

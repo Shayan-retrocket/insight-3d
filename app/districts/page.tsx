@@ -47,7 +47,10 @@ const districts = [
 export default function DistrictsPage() {
   return (
     <div className="inner-page districts-page">
-      <header className="districts-hero">
+      <header
+        className="districts-hero depth-section"
+        data-depth-section
+      >
         <div className="districts-orbit" aria-hidden="true">
           <span className="district-ring ring-a" />
           <span className="district-ring ring-b" />
@@ -79,7 +82,11 @@ export default function DistrictsPage() {
         </div>
       </header>
 
-      <section className="district-list section-shell" id="district-list">
+      <section
+        className="district-list section-shell depth-section"
+        id="district-list"
+        data-depth-section
+      >
         {districts.map((district) => (
           <article
             className="district-card"
@@ -114,7 +121,10 @@ export default function DistrictsPage() {
         ))}
       </section>
 
-      <section className="district-cta section-shell">
+      <section
+        className="district-cta section-shell depth-section"
+        data-depth-section
+      >
         <p className="eyebrow">Still deciding?</p>
         <h2>Tell us how you want an ordinary Tuesday to feel.</h2>
         <p>

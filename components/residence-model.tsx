@@ -15,9 +15,11 @@ const floorNames = ["Garden", "Living", "Private", "Roof"];
 export function ResidenceModel({
   palette,
   residenceName,
+  imageSrc,
 }: {
   palette: [string, string, string];
   residenceName: string;
+  imageSrc: string;
 }) {
   const [selectedFloor, setSelectedFloor] = useState(1);
   const [expanded, setExpanded] = useState(true);
@@ -26,12 +28,13 @@ export function ResidenceModel({
   return (
     <div className="residence-model">
       <div className="model-stage">
-        <ArchitecturePoster compact palette={palette} />
+        <ArchitecturePoster compact palette={palette} imageSrc={imageSrc} />
         <CanvasBoundary
           fallback={
             <ArchitecturePoster
               compact
               palette={palette}
+              imageSrc={imageSrc}
               label={`Architectural model of ${residenceName}`}
             />
           }

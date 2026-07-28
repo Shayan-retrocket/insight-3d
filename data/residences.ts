@@ -1,6 +1,7 @@
 export type Residence = {
   slug: string;
   name: string;
+  image: string;
   location: string;
   region: string;
   type: "Villa" | "Apartment" | "Penthouse";
@@ -20,6 +21,7 @@ export const residences: Residence[] = [
   {
     slug: "aster-house",
     name: "Aster House",
+    image: "/properties/aster-house.webp",
     location: "Esentepe Ridge",
     region: "North Coast",
     type: "Villa",
@@ -43,6 +45,7 @@ export const residences: Residence[] = [
   {
     slug: "solace-penthouse",
     name: "Solace Penthouse",
+    image: "/properties/solace-penthouse.webp",
     location: "Limassol Marina",
     region: "South Coast",
     type: "Penthouse",
@@ -65,6 +68,7 @@ export const residences: Residence[] = [
   {
     slug: "courtyard-seven",
     name: "Courtyard N°7",
+    image: "/properties/courtyard-seven.webp",
     location: "Old Nicosia",
     region: "Capital",
     type: "Villa",
@@ -88,6 +92,7 @@ export const residences: Residence[] = [
   {
     slug: "tidal-house",
     name: "Tidal House",
+    image: "/properties/tidal-house.webp",
     location: "Paphos Cliffs",
     region: "West Coast",
     type: "Villa",
@@ -111,6 +116,7 @@ export const residences: Residence[] = [
   {
     slug: "vale-residences",
     name: "Vale Residences",
+    image: "/properties/vale-residences.webp",
     location: "Larnaca Salt Lake",
     region: "East Coast",
     type: "Apartment",
@@ -133,6 +139,7 @@ export const residences: Residence[] = [
   {
     slug: "olive-line",
     name: "Olive Line",
+    image: "/properties/olive-line.webp",
     location: "Kyrenia Foothills",
     region: "North Ridge",
     type: "Villa",

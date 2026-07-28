@@ -25,7 +25,9 @@ export function ResidenceCard({
         <ArchitecturePoster
           compact
           palette={residence.palette}
-          label={`Abstract architectural view of ${residence.name}`}
+          imageSrc={residence.image}
+          eager={index < 2}
+          label={`Photorealistic architectural view of ${residence.name}`}
         />
         <span className="residence-index">0{index + 1}</span>
         <span className="residence-status">{residence.availability}</span>

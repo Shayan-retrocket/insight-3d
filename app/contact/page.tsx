@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="inner-page contact-page">
-      <header className="contact-hero section-shell">
+      <header
+        className="contact-hero section-shell depth-section"
+        data-depth-section
+      >
         <div>
           <p className="eyebrow">Private enquiries</p>
           <h1>
@@ -26,7 +29,10 @@ export default function ContactPage() {
         </p>
       </header>
 
-      <section className="contact-body section-shell">
+      <section
+        className="contact-body section-shell depth-section"
+        data-depth-section
+      >
         <ContactForm />
         <aside className="contact-aside">
           <div className="contact-floorplan" aria-hidden="true">

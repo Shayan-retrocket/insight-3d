@@ -38,7 +38,10 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <div className="inner-page policy-page">
-      <header className="policy-hero section-shell">
+      <header
+        className="policy-hero section-shell depth-section"
+        data-depth-section
+      >
         <p className="eyebrow">Privacy &amp; accessibility · Plain language</p>
         <h1>
           Your view.
@@ -51,7 +54,11 @@ export default function PrivacyPage() {
         </p>
       </header>
 
-      <section className="policy-grid section-shell" aria-label="Policy details">
+      <section
+        className="policy-grid section-shell depth-section"
+        aria-label="Policy details"
+        data-depth-section
+      >
         {sections.map((section, index) => (
           <article key={section.label}>
             <p className="eyebrow">
@@ -65,7 +72,10 @@ export default function PrivacyPage() {
         ))}
       </section>
 
-      <section className="policy-actions section-shell">
+      <section
+        className="policy-actions section-shell depth-section"
+        data-depth-section
+      >
         <Link className="button primary dark" href="/villa">
           See the consent screen <ArrowUpRight size={18} aria-hidden="true" />
         </Link>

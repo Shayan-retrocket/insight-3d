@@ -38,7 +38,9 @@ export default async function ResidenceDetailPage({ params }: PageProps) {
       <header className="residence-detail-hero">
         <ArchitecturePoster
           palette={residence.palette}
-          label={`Architectural view of ${residence.name}`}
+          imageSrc={residence.image}
+          eager
+          label={`Photorealistic architectural view of ${residence.name}`}
         />
         <div className="detail-hero-scrim" />
         <Link className="detail-back" href="/residences">
@@ -56,7 +58,11 @@ export default async function ResidenceDetailPage({ params }: PageProps) {
         </a>
       </header>
 
-      <section className="detail-overview section-shell" id="overview">
+      <section
+        className="detail-overview section-shell depth-section"
+        id="overview"
+        data-depth-section
+      >
         <dl className="detail-facts" aria-label="Property facts">
           <div>
             <dt>Price</dt>
@@ -85,14 +91,21 @@ export default async function ResidenceDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="model-section section-shell">
+      <section
+        className="model-section section-shell depth-section"
+        data-depth-section
+      >
         <ResidenceModel
           palette={residence.palette}
           residenceName={residence.name}
+          imageSrc={residence.image}
         />
       </section>
 
-      <section className="material-section section-shell">
+      <section
+        className="material-section section-shell depth-section"
+        data-depth-section
+      >
         <div className="section-heading split-heading">
           <div>
             <p className="eyebrow">Material &amp; living</p>
@@ -111,6 +124,13 @@ export default async function ResidenceDetailPage({ params }: PageProps) {
                 {
                   "--material-color":
                     residence.palette[index % residence.palette.length],
+                  "--material-image": `url("${residence.image}")`,
+                  "--material-position": [
+                    "center 24%",
+                    "center 46%",
+                    "22% 72%",
+                    "78% 68%",
+                  ][index],
                 } as React.CSSProperties
               }
             >
@@ -122,7 +142,7 @@ export default async function ResidenceDetailPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="next-residence">
+      <section className="next-residence depth-section" data-depth-section>
         <div>
           <p className="eyebrow">Next residence</p>
           <h2>{nextResidence.name}</h2>

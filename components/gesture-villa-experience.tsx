@@ -484,6 +484,8 @@ export function GestureVillaExperience() {
   const cameraActive = ["loading", "calibrating", "tracking", "lost"].includes(
     status,
   );
+  const exteriorPhotoOpacity = clamp(1 - tourUi / 0.78) * 0.92;
+  const interiorPhotoOpacity = clamp((tourUi - 0.22) / 0.78) * 0.94;
 
   return (
     <section className="gesture-experience" aria-label="Gesture-controlled villa">
@@ -520,6 +522,34 @@ export function GestureVillaExperience() {
             />
           </Suspense>
         </CanvasBoundary>
+        <div
+          className="gesture-photo-layer gesture-photo-exterior"
+          style={{
+            opacity: exteriorPhotoOpacity,
+            transform: `scale(${1.015 + tourUi * 0.085}) translate3d(${tourUi * -1.8}%, ${tourUi * -0.7}%, 0)`,
+          }}
+          aria-hidden="true"
+        >
+          <ArchitecturePoster
+            palette={["#d7cbb7", "#78978f", "#111613"]}
+            imageSrc="/properties/aster-house.webp"
+            eager
+          />
+        </div>
+        <div
+          className="gesture-photo-layer gesture-photo-interior"
+          style={{
+            opacity: interiorPhotoOpacity,
+            transform: `scale(${1.1 - tourUi * 0.085}) translate3d(${(1 - tourUi) * 1.4}%, 0, 0)`,
+          }}
+          aria-hidden="true"
+        >
+          <ArchitecturePoster
+            palette={["#c8af91", "#9eb3ac", "#111613"]}
+            imageSrc="/properties/villa-interior.webp"
+            eager
+          />
+        </div>
         <div className="gesture-stage-vignette" aria-hidden="true" />
 
         <Link className="villa-back" href="/">

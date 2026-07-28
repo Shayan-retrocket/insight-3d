@@ -1,13 +1,19 @@
+import Image from "next/image";
+
 type ArchitecturePosterProps = {
   compact?: boolean;
   palette?: [string, string, string];
   label?: string;
+  imageSrc?: string;
+  eager?: boolean;
 };
 
 export function ArchitecturePoster({
   compact = false,
   palette = ["#d9cfbd", "#789b94", "#131917"],
   label,
+  imageSrc = "/properties/aster-house.webp",
+  eager = false,
 }: ArchitecturePosterProps) {
   return (
     <div
@@ -23,16 +29,16 @@ export function ArchitecturePoster({
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      <div className="poster-sun" />
-      <div className="poster-land poster-land-back" />
-      <div className="poster-building">
-        <span className="poster-slab poster-slab-one" />
-        <span className="poster-slab poster-slab-two" />
-        <span className="poster-core" />
-        <span className="poster-glass" />
-        <span className="poster-light" />
-      </div>
-      <div className="poster-water" />
+      <Image
+        className="poster-photo"
+        src={imageSrc}
+        alt=""
+        fill
+        sizes={compact ? "(max-width: 720px) 100vw, 50vw" : "100vw"}
+        priority={eager}
+        unoptimized
+      />
+      <div className="poster-photo-depth" />
       <div className="poster-grid" />
       <div className="poster-grain" />
     </div>

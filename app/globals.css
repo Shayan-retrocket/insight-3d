@@ -2620,10 +2620,37 @@ header[id] {
 }
 
 .gesture-stage-vignette {
+  z-index: 4;
   background:
     linear-gradient(90deg, rgba(9, 14, 11, 0.62), transparent 42%),
     linear-gradient(0deg, rgba(9, 14, 11, 0.68), transparent 44%),
     radial-gradient(circle at 50% 46%, transparent 48%, rgba(8, 12, 10, 0.26));
+}
+
+.gesture-photo-layer {
+  position: absolute;
+  z-index: 3;
+  inset: -2%;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: center;
+  transition:
+    opacity 180ms linear,
+    transform 280ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.gesture-photo-layer .architecture-poster {
+  inset: 0;
+}
+
+.gesture-photo-exterior .poster-photo {
+  object-position: center 58%;
+}
+
+.gesture-photo-interior .poster-photo {
+  object-position: center;
+  filter: saturate(0.88) contrast(1.04);
 }
 
 .villa-back {
@@ -3843,5 +3870,641 @@ header[id] {
   .status-dot,
   .gesture-depth-rail b {
     forced-color-adjust: none;
+  }
+}
+
+/* Continuous photoreal architectural world */
+
+body {
+  background: #111713;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.continuous-world {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background: #111713;
+  pointer-events: none;
+}
+
+.continuous-world-fallback,
+.continuous-world-canvas,
+.continuous-world-atmosphere {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.continuous-world-fallback {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(142, 116, 80, 0.2), transparent 26%),
+    radial-gradient(circle at 82% 68%, rgba(82, 126, 116, 0.2), transparent 28%),
+    linear-gradient(145deg, #171d19, #0d120f);
+}
+
+.continuous-world-atmosphere {
+  background:
+    linear-gradient(90deg, rgba(8, 12, 10, 0.24), transparent 28% 72%, rgba(8, 12, 10, 0.24)),
+    radial-gradient(circle at center, transparent 46%, rgba(6, 9, 7, 0.34));
+}
+
+body.villa-route .continuous-world {
+  visibility: hidden;
+}
+
+[data-depth-section] {
+  --depth-y: 0px;
+  --depth-tilt: 0deg;
+  --depth-scale: 1;
+  position: relative;
+  transform: perspective(1800px) translate3d(0, var(--depth-y), 0)
+    rotateX(var(--depth-tilt)) scale(var(--depth-scale));
+  transform-origin: center;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.42) inset,
+    0 38px 110px rgba(2, 8, 5, 0.25);
+  will-change: transform;
+  backdrop-filter: blur(14px) saturate(0.86);
+}
+
+[data-depth-section]::before {
+  position: absolute;
+  z-index: -1;
+  top: 10px;
+  right: -13px;
+  bottom: 10px;
+  width: 14px;
+  transform: translateZ(-16px) rotateY(68deg);
+  transform-origin: left;
+  background: linear-gradient(90deg, rgba(194, 184, 166, 0.72), rgba(41, 49, 43, 0.32));
+  content: "";
+  pointer-events: none;
+}
+
+[data-depth-section]::after {
+  position: absolute;
+  z-index: -1;
+  right: 2.5%;
+  bottom: -10px;
+  left: 2.5%;
+  height: 18px;
+  transform: translateZ(-20px) rotateX(74deg);
+  transform-origin: top;
+  background: rgba(5, 9, 7, 0.32);
+  filter: blur(7px);
+  content: "";
+  pointer-events: none;
+}
+
+.home-story {
+  --story-photo-opacity: 1;
+}
+
+.story-photo-poster {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: var(--story-photo-opacity);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.home-story .hero-canvas {
+  opacity: calc(1 - var(--story-photo-opacity));
+  will-change: opacity;
+}
+
+.inner-page {
+  overflow: clip;
+  background: transparent;
+}
+
+.inner-page > [data-depth-section],
+.residence-detail > [data-depth-section] {
+  width: min(calc(100% - clamp(40px, 12vw, 240px)), 1620px);
+  margin-right: auto;
+  margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(241, 237, 228, 0.72);
+}
+
+.inner-page > [data-depth-section] + [data-depth-section],
+.residence-detail > [data-depth-section] + [data-depth-section] {
+  margin-top: clamp(28px, 4vw, 66px);
+}
+
+.architecture-poster {
+  background: #151b18;
+}
+
+.poster-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.9) contrast(1.035);
+  transform: scale(1.012);
+  transition:
+    transform 700ms cubic-bezier(0.2, 0.75, 0.2, 1),
+    filter 400ms ease;
+}
+
+.poster-photo-depth {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 9, 7, 0.02), rgba(5, 9, 7, 0.17)),
+    radial-gradient(circle at 50% 45%, transparent 55%, rgba(5, 9, 7, 0.22));
+  pointer-events: none;
+}
+
+.architecture-poster .poster-grid {
+  z-index: 3;
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+}
+
+.architecture-poster .poster-grain {
+  z-index: 4;
+  opacity: 0.07;
+}
+
+.residence-visual:hover .poster-photo {
+  filter: saturate(0.98) contrast(1.045);
+  transform: scale(1.045);
+}
+
+.collection-section,
+.testimonial-section {
+  width: min(calc(100% - clamp(40px, 12vw, 240px)), 1620px);
+  margin-right: auto;
+  margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(241, 237, 228, 0.82);
+}
+
+.collection-section {
+  margin-top: clamp(30px, 4vw, 64px);
+}
+
+.home-collection-grid,
+.residence-grid {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+
+.residence-card {
+  transform-style: preserve-3d;
+}
+
+.residence-card:nth-child(odd) {
+  transform: rotateY(2.1deg) translateZ(14px);
+}
+
+.residence-card:nth-child(even) {
+  transform: rotateY(-2.1deg) translateZ(6px);
+}
+
+.residence-visual {
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 30px 70px rgba(6, 10, 8, 0.24),
+    0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  transform: translateZ(18px);
+}
+
+.residence-card-copy {
+  padding: 25px 8px 10px;
+  background: rgba(241, 237, 228, 0.72);
+  transform: translateZ(4px);
+}
+
+.living-map {
+  margin: clamp(34px, 5vw, 74px) clamp(10px, 1.5vw, 26px);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  background: rgba(12, 18, 15, 0.9);
+  color: white;
+  box-shadow: 0 42px 120px rgba(2, 8, 5, 0.36);
+}
+
+.map-stage {
+  perspective: 1500px;
+}
+
+.map-field {
+  inset: -42%;
+  transform:
+    perspective(1400px)
+    translate3d(
+      calc(var(--map-progress, 0) * -12vw),
+      calc(var(--map-progress, 0) * -7vh),
+      0
+    )
+    rotateX(58deg)
+    rotateZ(calc(-17deg + var(--map-progress, 0) * 18deg))
+    scale(1.1);
+  transform-origin: 50% 54%;
+  background:
+    radial-gradient(circle at 43% 46%, rgba(117, 145, 128, 0.36) 0 11%, transparent 11.5%),
+    radial-gradient(circle at 61% 55%, rgba(93, 122, 108, 0.34) 0 19%, transparent 19.5%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 4.8%, rgba(217, 207, 188, 0.08) 5% 5.15%),
+    linear-gradient(145deg, #313b34, #101713);
+  box-shadow:
+    0 70px 160px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset;
+}
+
+.contour {
+  border-color: rgba(221, 212, 193, 0.27);
+  box-shadow: 0 0 28px rgba(109, 145, 132, 0.12);
+}
+
+.map-coastline {
+  border-left-color: rgba(62, 109, 106, 0.52);
+  filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.24));
+}
+
+.map-pin {
+  color: rgba(238, 233, 219, 0.48);
+}
+
+.map-pin i {
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(13, 20, 16, 0.82);
+  color: white;
+  backdrop-filter: blur(8px);
+}
+
+.map-pin.is-active {
+  color: var(--lime);
+  transform: translate3d(0, -12px, 18px);
+}
+
+.map-chapters article {
+  border-left-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(
+    90deg,
+    rgba(12, 18, 15, 0),
+    rgba(12, 18, 15, 0.92) 14%
+  );
+  color: white;
+  transform: translateZ(22px);
+}
+
+.map-chapters article > p:not(.eyebrow) {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.proof-section {
+  width: min(calc(100% - clamp(40px, 12vw, 240px)), 1620px);
+  margin: clamp(34px, 5vw, 74px) auto;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background:
+    linear-gradient(145deg, rgba(23, 29, 25, 0.97), rgba(10, 15, 12, 0.94));
+}
+
+.proof-grid article {
+  transform: translateZ(14px);
+}
+
+.gesture-invitation {
+  width: min(calc(100% - clamp(40px, 12vw, 240px)), 1620px);
+  margin: clamp(34px, 5vw, 74px) auto;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(17, 23, 19, 0.94);
+  color: white;
+}
+
+.gesture-invitation-copy {
+  background:
+    linear-gradient(145deg, rgba(30, 38, 32, 0.98), rgba(14, 20, 16, 0.98));
+}
+
+.gesture-invitation-copy > p:not(.eyebrow) {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.gesture-invitation-visual .poster-photo {
+  transform: scale(1.04);
+}
+
+.gesture-orbit {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 60px rgba(255, 255, 255, 0.06);
+}
+
+.testimonial-section {
+  margin-bottom: clamp(34px, 5vw, 74px);
+}
+
+.editorial-hero,
+.studio-hero,
+.contact-hero,
+.policy-hero {
+  margin-top: clamp(18px, 2.5vw, 42px);
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background:
+    linear-gradient(135deg, rgba(17, 24, 20, 0.62), rgba(8, 13, 10, 0.42)) !important;
+  color: white;
+  backdrop-filter: blur(4px) saturate(0.9);
+}
+
+.editorial-hero-grid > div p,
+.studio-intro p,
+.contact-hero > p,
+.policy-hero > p:last-child {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.hero-rule,
+.policy-hero {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hero-rule {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.residences-browser-section,
+.district-list,
+.principles-section,
+.contact-body,
+.policy-grid,
+.detail-overview,
+.material-section {
+  background: rgba(242, 238, 229, 0.72) !important;
+}
+
+.residences-browser-section {
+  background: rgba(242, 238, 229, 0.18) !important;
+  backdrop-filter: none;
+}
+
+.filter-row {
+  padding-right: 18px;
+  padding-left: 18px;
+  background: rgba(242, 238, 229, 0.9);
+  box-shadow: 0 18px 42px rgba(5, 10, 7, 0.12);
+  backdrop-filter: blur(12px);
+}
+
+.buying-approach,
+.district-cta,
+.policy-actions {
+  background:
+    linear-gradient(145deg, rgba(210, 216, 204, 0.95), rgba(233, 229, 218, 0.93)) !important;
+}
+
+.approach-grid article,
+.principles-grid article,
+.policy-grid article,
+.district-card,
+.material-grid article {
+  transform: translateZ(10px);
+  transform-style: preserve-3d;
+}
+
+.approach-grid article:nth-child(2),
+.principles-grid article:nth-child(2),
+.policy-grid article:nth-child(2) {
+  transform: translateZ(28px);
+}
+
+.residence-detail {
+  overflow: clip;
+  background: transparent;
+}
+
+.residence-detail-hero {
+  z-index: 1;
+  width: min(calc(100% - clamp(40px, 12vw, 240px)), 1620px);
+  margin: clamp(18px, 2.5vw, 42px) auto 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 50px 140px rgba(0, 0, 0, 0.38);
+}
+
+.model-section {
+  background: rgba(19, 25, 21, 0.92) !important;
+}
+
+.residence-model {
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 40px 110px rgba(2, 7, 5, 0.34);
+  transform: perspective(1800px) rotateX(0.8deg) translateZ(20px);
+}
+
+.material-swatch {
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.12)),
+    var(--material-image) var(--material-position, center) / cover no-repeat,
+    var(--material-color);
+  box-shadow:
+    0 28px 52px rgba(13, 18, 15, 0.2),
+    0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  filter: saturate(0.72) contrast(1.06);
+  transform: perspective(800px) rotateX(2deg) translateZ(12px);
+}
+
+.next-residence {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background:
+    linear-gradient(145deg, rgba(25, 55, 49, 0.95), rgba(10, 19, 15, 0.94)) !important;
+}
+
+.districts-hero {
+  background: rgba(17, 35, 30, 0.86) !important;
+}
+
+.districts-orbit {
+  perspective: 1500px;
+}
+
+.district-ring {
+  border-color: rgba(211, 200, 178, 0.28);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, 0.24),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+.ring-a,
+.ring-b {
+  animation: none;
+}
+
+.ring-a {
+  transform: translate(-50%, -50%) rotateX(68deg) rotateZ(14deg)
+    translateZ(-50px);
+}
+
+.ring-b {
+  transform: translate(-50%, -50%) rotateX(68deg) rotateZ(-18deg)
+    translateZ(10px);
+}
+
+.ring-c {
+  transform: translate(-50%, -50%) rotateX(68deg) rotateZ(26deg)
+    translateZ(45px);
+}
+
+.district-landmass {
+  border-color: rgba(211, 197, 169, 0.42);
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 7%,
+      rgba(226, 214, 190, 0.09) 7.2% 7.5%
+    ),
+    rgba(102, 128, 117, 0.16);
+  box-shadow:
+    0 46px 100px rgba(0, 0, 0, 0.3),
+    inset 0 0 90px rgba(255, 255, 255, 0.04);
+  transform: perspective(900px) rotateX(58deg) rotateZ(54deg)
+    translateZ(24px);
+}
+
+.district-card {
+  border-color: rgba(17, 22, 19, 0.24);
+  background: rgba(241, 237, 228, 0.52);
+  box-shadow: 0 24px 60px rgba(10, 15, 12, 0.08);
+}
+
+.district-depth {
+  filter: drop-shadow(0 28px 28px rgba(7, 11, 8, 0.2));
+}
+
+.founder-section {
+  background:
+    linear-gradient(145deg, rgba(21, 28, 23, 0.98), rgba(8, 13, 10, 0.97)) !important;
+}
+
+.founder-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.84) contrast(1.04);
+  transform: scale(1.018);
+}
+
+.founder-image-depth {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 65%, rgba(10, 15, 12, 0.35)),
+    radial-gradient(circle at center, transparent 58%, rgba(8, 12, 9, 0.22));
+  pointer-events: none;
+}
+
+.studio-cta {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background:
+    linear-gradient(145deg, rgba(30, 38, 32, 0.95), rgba(10, 16, 12, 0.94)) !important;
+  color: white;
+}
+
+.contact-floorplan {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background:
+    linear-gradient(145deg, rgba(22, 30, 25, 0.22), rgba(9, 15, 11, 0.54)),
+    url("/properties/courtyard-seven.webp") center / cover no-repeat;
+  box-shadow: 0 30px 65px rgba(6, 11, 8, 0.2);
+  transform: perspective(900px) rotateX(5deg) rotateY(-4deg)
+    translateZ(18px);
+  transform-style: preserve-3d;
+}
+
+.plan-room,
+.plan-court {
+  box-shadow: 0 8px 18px rgba(8, 13, 10, 0.12);
+  transform: translateZ(12px);
+}
+
+.site-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(155deg, rgba(18, 24, 20, 0.72), rgba(7, 11, 8, 0.64));
+  box-shadow: 0 -40px 120px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(3px);
+}
+
+@media (max-width: 720px) {
+  [data-depth-section] {
+    transform: translate3d(0, var(--depth-y), 0) scale(var(--depth-scale));
+  }
+
+  [data-depth-section]::after {
+    right: 5%;
+    left: 5%;
+  }
+
+  [data-depth-section]::before {
+    display: none;
+  }
+
+  .inner-page > [data-depth-section],
+  .residence-detail > [data-depth-section],
+  .collection-section,
+  .proof-section,
+  .gesture-invitation,
+  .testimonial-section,
+  .residence-detail-hero {
+    width: calc(100% - 24px);
+  }
+
+  .residence-card:nth-child(odd),
+  .residence-card:nth-child(even) {
+    transform: translateZ(4px);
+  }
+
+  .map-field {
+    inset: -54%;
+    transform:
+      perspective(1000px)
+      translate3d(
+        calc(var(--map-progress, 0) * -8vw),
+        calc(var(--map-progress, 0) * -4vh),
+        0
+      )
+      rotateX(62deg)
+      rotateZ(calc(-18deg + var(--map-progress, 0) * 14deg))
+      scale(1.04);
+  }
+
+  .map-chapters article {
+    background: rgba(12, 18, 15, 0.9);
+  }
+
+  .contact-floorplan {
+    transform: perspective(700px) rotateX(3deg) translateZ(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-depth-section],
+  .residence-card:nth-child(odd),
+  .residence-card:nth-child(even),
+  .residence-model,
+  .material-swatch,
+  .contact-floorplan {
+    transform: none !important;
+  }
+
+  [data-depth-section]::after {
+    display: none;
+  }
+
+  .poster-photo,
+  .residence-visual:hover .poster-photo {
+    transform: scale(1.012);
   }
 }

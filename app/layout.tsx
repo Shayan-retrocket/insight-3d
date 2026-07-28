@@ -3,6 +3,7 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/newsreader";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
+import { ContinuousWorld } from "@/components/continuous-world";
 import { getSiteOrigin } from "@/lib/site-origin";
 import "./globals.css";
 
@@ -72,6 +73,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <ContinuousWorld />
         <SiteNav />
         <main id="main-content" tabIndex={-1}>
           {children}

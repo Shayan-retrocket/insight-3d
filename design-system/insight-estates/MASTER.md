@@ -7,9 +7,9 @@
 ---
 
 **Project:** Insight Estates
-**Generated:** 2026-07-28 22:07:47
+**Generated:** 2026-07-28 23:36:26
 **Category:** Real Estate/Property
-**Design Dials:** Variance 8/10 (Bold / Asymmetric) | Motion 9/10 (Complex) | Density 2/10 (Spacious)
+**Design Dials:** Variance 8/10 (Bold / Asymmetric) | Motion 8/10 (Complex) | Density 2/10 (Spacious)
 
 ---
 

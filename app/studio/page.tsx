@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Eye, ScanSearch, SunMedium } from "lucide-react";
 
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
 export default function StudioPage() {
   return (
     <div className="inner-page studio-page">
-      <header className="studio-hero section-shell">
+      <header
+        className="studio-hero section-shell depth-section"
+        data-depth-section
+      >
         <p className="eyebrow">Insight studio · An independent point of view</p>
         <h1>
           We find homes by
@@ -30,16 +34,24 @@ export default function StudioPage() {
         </div>
       </header>
 
-      <section className="founder-section">
+      <section
+        className="founder-section depth-section"
+        data-depth-section
+      >
         <div
           className="founder-portrait"
           role="img"
-          aria-label="Abstract architectural portrait of Shayan"
+          aria-label="Insight studio worktable with architectural model and material samples"
         >
-          <div className="portrait-plane portrait-plane-a" />
-          <div className="portrait-plane portrait-plane-b" />
-          <div className="portrait-sun" />
-          <span>SA</span>
+          <Image
+            src="/properties/insight-studio.webp"
+            alt=""
+            fill
+            sizes="(max-width: 1080px) 100vw, 50vw"
+            priority
+            unoptimized
+          />
+          <div className="founder-image-depth" aria-hidden="true" />
         </div>
         <div className="founder-copy">
           <p className="eyebrow">Founder &amp; property curator</p>
@@ -56,7 +68,10 @@ export default function StudioPage() {
         </div>
       </section>
 
-      <section className="principles-section section-shell">
+      <section
+        className="principles-section section-shell depth-section"
+        data-depth-section
+      >
         <div className="section-heading split-heading">
           <div>
             <p className="eyebrow">Our lens</p>
@@ -98,7 +113,7 @@ export default function StudioPage() {
         </div>
       </section>
 
-      <section className="studio-cta">
+      <section className="studio-cta depth-section" data-depth-section>
         <p className="eyebrow">A considered introduction</p>
         <h2>Your next place deserves more than a search result.</h2>
         <Link className="button primary dark" href="/contact">

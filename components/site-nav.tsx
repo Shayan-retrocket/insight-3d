@@ -18,6 +18,12 @@ export function SiteNav() {
   const menu = useRef<HTMLDivElement>(null);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const previousPathname = useRef(pathname);
+  const resetOnRouteChange = useRef(false);
+
+  const markNavigation = () => {
+    resetOnRouteChange.current = true;
+    setOpen(false);
+  };
 
   useEffect(() => {
     document.body.classList.toggle("villa-route", pathname === "/villa");
@@ -76,6 +82,10 @@ export function SiteNav() {
   useEffect(() => {
     if (previousPathname.current !== pathname) {
       previousPathname.current = pathname;
+      if (resetOnRouteChange.current) {
+        resetOnRouteChange.current = false;
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      }
       requestAnimationFrame(() => {
         document.getElementById("main-content")?.focus();
       });
@@ -92,7 +102,7 @@ export function SiteNav() {
           className="wordmark"
           href="/"
           aria-label="Insight home"
-          onClick={() => setOpen(false)}
+          onClick={markNavigation}
         >
           <span className="wordmark-mark" aria-hidden="true">
             I/
@@ -109,12 +119,13 @@ export function SiteNav() {
                   ? "page"
                   : undefined
               }
+              onClick={markNavigation}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <Link className="nav-enquire" href="/contact">
+        <Link className="nav-enquire" href="/contact" onClick={markNavigation}>
           Enquire <ArrowUpRight size={16} strokeWidth={1.7} />
         </Link>
         <button
@@ -150,7 +161,7 @@ export function SiteNav() {
                   ? "page"
                   : undefined
               }
-              onClick={() => setOpen(false)}
+              onClick={markNavigation}
             >
               <span>0{index + 1}</span>
               {link.label}
@@ -160,7 +171,7 @@ export function SiteNav() {
             href="/contact"
             tabIndex={open ? 0 : -1}
             aria-current={pathname === "/contact" ? "page" : undefined}
-            onClick={() => setOpen(false)}
+            onClick={markNavigation}
           >
             <span>05</span>
             Enquire
