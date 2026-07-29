@@ -1,8 +1,6 @@
 "use client";
 
 import { ArchitecturePoster } from "@/components/architecture-poster";
-import { CanvasBoundary } from "@/components/canvas-boundary";
-import { useReducedMotion } from "@/components/use-reduced-motion";
 import {
   ArrowLeft,
   Camera,
@@ -17,18 +15,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import {
-  lazy,
   PointerEvent as ReactPointerEvent,
-  Suspense,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
-
-const GestureVillaCanvas = lazy(
-  () => import("@/components/gesture-villa-canvas"),
-);
 
 type TrackingStatus =
   | "idle"
@@ -88,6 +80,11 @@ function clamp(value: number, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
 }
 
+function smoothstep(value: number, start: number, end: number) {
+  const linear = clamp((value - start) / (end - start));
+  return linear * linear * (3 - 2 * linear);
+}
+
 function cameraErrorMessage(error: unknown) {
   const name =
     typeof error === "object" && error && "name" in error
@@ -135,7 +132,6 @@ export function GestureVillaExperience() {
   const [statusMessage, setStatusMessage] = useState("Camera is off.");
   const [introOpen, setIntroOpen] = useState(true);
   const [tourUi, setTourUi] = useState(0);
-  const reducedMotion = useReducedMotion();
 
   const setTrackingStatus = useCallback(
     (next: TrackingStatus, message: string) => {
@@ -484,8 +480,8 @@ export function GestureVillaExperience() {
   const cameraActive = ["loading", "calibrating", "tracking", "lost"].includes(
     status,
   );
-  const exteriorPhotoOpacity = clamp(1 - tourUi / 0.78) * 0.92;
-  const interiorPhotoOpacity = clamp((tourUi - 0.22) / 0.78) * 0.94;
+  const thresholdPhotoOpacity = smoothstep(tourUi, 0.12, 0.58);
+  const interiorPhotoOpacity = smoothstep(tourUi, 0.56, 0.9);
 
   return (
     <section className="gesture-experience" aria-label="Gesture-controlled villa">
@@ -503,54 +499,49 @@ export function GestureVillaExperience() {
           aria-hidden={introOpen}
           inert={introOpen ? true : undefined}
         >
-        <ArchitecturePoster
-          palette={["#d7cbb7", "#78978f", "#111613"]}
-          label="Interactive Aster House backdrop"
-        />
-        <CanvasBoundary
-          fallback={
+          <div
+            className="gesture-photo-layer gesture-photo-exterior"
+            style={{
+              opacity: 1,
+              transform: `scale(${1.015 + tourUi * 0.085}) translate3d(${tourUi * -1.8}%, ${tourUi * -0.7}%, 0)`,
+            }}
+            aria-hidden="true"
+          >
             <ArchitecturePoster
               palette={["#d7cbb7", "#78978f", "#111613"]}
-              label="Aster House exterior fallback"
+              imageSrc="/properties/aster-house.webp"
+              eager
             />
-          }
-        >
-          <Suspense fallback={null}>
-            <GestureVillaCanvas
-              target={target}
-              reducedMotion={reducedMotion}
+          </div>
+          <div
+            className="gesture-photo-layer gesture-photo-threshold"
+            style={{
+              opacity: thresholdPhotoOpacity,
+              transform: `scale(${1.08 - tourUi * 0.03}) translate3d(${(0.5 - tourUi) * 1.2}%, 0, 0)`,
+            }}
+            aria-hidden="true"
+          >
+            <ArchitecturePoster
+              palette={["#d1c3ae", "#9aa9a2", "#111613"]}
+              imageSrc="/properties/aster-house-threshold-v2.webp"
+              eager
             />
-          </Suspense>
-        </CanvasBoundary>
-        <div
-          className="gesture-photo-layer gesture-photo-exterior"
-          style={{
-            opacity: exteriorPhotoOpacity,
-            transform: `scale(${1.015 + tourUi * 0.085}) translate3d(${tourUi * -1.8}%, ${tourUi * -0.7}%, 0)`,
-          }}
-          aria-hidden="true"
-        >
-          <ArchitecturePoster
-            palette={["#d7cbb7", "#78978f", "#111613"]}
-            imageSrc="/properties/aster-house.webp"
-            eager
-          />
-        </div>
-        <div
-          className="gesture-photo-layer gesture-photo-interior"
-          style={{
-            opacity: interiorPhotoOpacity,
-            transform: `scale(${1.1 - tourUi * 0.085}) translate3d(${(1 - tourUi) * 1.4}%, 0, 0)`,
-          }}
-          aria-hidden="true"
-        >
-          <ArchitecturePoster
-            palette={["#c8af91", "#9eb3ac", "#111613"]}
-            imageSrc="/properties/villa-interior.webp"
-            eager
-          />
-        </div>
-        <div className="gesture-stage-vignette" aria-hidden="true" />
+          </div>
+          <div
+            className="gesture-photo-layer gesture-photo-interior"
+            style={{
+              opacity: interiorPhotoOpacity,
+              transform: `scale(${1.1 - tourUi * 0.085}) translate3d(${(1 - tourUi) * 1.4}%, 0, 0)`,
+            }}
+            aria-hidden="true"
+          >
+            <ArchitecturePoster
+              palette={["#c8af91", "#9eb3ac", "#111613"]}
+              imageSrc="/properties/villa-interior.webp"
+              eager
+            />
+          </div>
+          <div className="gesture-stage-vignette" aria-hidden="true" />
 
         <Link className="villa-back" href="/">
           <ArrowLeft size={17} /> Leave experience

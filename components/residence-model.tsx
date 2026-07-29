@@ -1,16 +1,35 @@
 "use client";
 
 import { ArchitecturePoster } from "@/components/architecture-poster";
-import { CanvasBoundary } from "@/components/canvas-boundary";
-import { useReducedMotion } from "@/components/use-reduced-motion";
-import { Layers3, Minus, Plus } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { useState } from "react";
 
-const ResidenceModelCanvas = lazy(
-  () => import("@/components/residence-model-canvas"),
-);
-
-const floorNames = ["Garden", "Living", "Private", "Roof"];
+const perspectives = [
+  {
+    name: "Wide",
+    scale: 1.02,
+    x: "0%",
+    y: "0%",
+  },
+  {
+    name: "Arrival",
+    scale: 1.12,
+    x: "-2.5%",
+    y: "0.5%",
+  },
+  {
+    name: "Material",
+    scale: 1.24,
+    x: "3.5%",
+    y: "-1.5%",
+  },
+  {
+    name: "Horizon",
+    scale: 1.14,
+    x: "-4%",
+    y: "1%",
+  },
+] as const;
 
 export function ResidenceModel({
   palette,
@@ -21,65 +40,65 @@ export function ResidenceModel({
   residenceName: string;
   imageSrc: string;
 }) {
-  const [selectedFloor, setSelectedFloor] = useState(1);
-  const [expanded, setExpanded] = useState(true);
-  const reducedMotion = useReducedMotion();
+  const [selectedPerspective, setSelectedPerspective] = useState(0);
+  const [closer, setCloser] = useState(false);
+  const perspective = perspectives[selectedPerspective];
 
   return (
     <div className="residence-model">
       <div className="model-stage">
-        <ArchitecturePoster compact palette={palette} imageSrc={imageSrc} />
-        <CanvasBoundary
-          fallback={
-            <ArchitecturePoster
-              compact
-              palette={palette}
-              imageSrc={imageSrc}
-              label={`Architectural model of ${residenceName}`}
-            />
+        <div
+          className="model-photo-view"
+          data-closer={closer}
+          style={
+            {
+              "--model-photo-scale": perspective.scale,
+              "--model-photo-x": perspective.x,
+              "--model-photo-y": perspective.y,
+            } as React.CSSProperties
           }
         >
-          <Suspense fallback={null}>
-            <ResidenceModelCanvas
-              selectedFloor={selectedFloor}
-              expanded={expanded}
-              palette={palette}
-              reducedMotion={reducedMotion}
-            />
-          </Suspense>
-        </CanvasBoundary>
+          <ArchitecturePoster
+            compact
+            palette={palette}
+            imageSrc={imageSrc}
+            label={`Photographic architectural study of ${residenceName}`}
+          />
+        </div>
+        <div className="model-photo-glass" aria-hidden="true" />
         <p className="model-caption">
-          {reducedMotion
-            ? "Choose a floor below"
-            : "Drag your pointer to inspect · choose a floor below"}
+          Real property photography · select a perspective
         </p>
       </div>
       <div className="model-controls">
         <div>
-          <p className="eyebrow">Spatial model</p>
-          <h2>Understand the layers.</h2>
+          <p className="eyebrow">Photographic study</p>
+          <h2>Read the architecture.</h2>
         </div>
         <button
           type="button"
           className="model-expand"
-          aria-pressed={expanded}
-          onClick={() => setExpanded((current) => !current)}
+          aria-pressed={closer}
+          onClick={() => setCloser((current) => !current)}
         >
-          <Layers3 size={17} />
-          {expanded ? "Assemble floors" : "Separate floors"}
-          {expanded ? <Minus size={15} /> : <Plus size={15} />}
+          {closer ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+          {closer ? "Return to full frame" : "Move closer"}
         </button>
-        <div className="floor-tabs" role="group" aria-label="Choose a floor">
-          {floorNames.map((floor, index) => (
+        <div
+          className="floor-tabs"
+          role="group"
+          aria-label="Choose a photographic perspective"
+        >
+          {perspectives.map((item, index) => (
             <button
               type="button"
-              key={floor}
-              className={selectedFloor === index ? "is-active" : ""}
-              aria-pressed={selectedFloor === index}
-              onClick={() => setSelectedFloor(index)}
+              key={item.name}
+              className={selectedPerspective === index ? "is-active" : ""}
+              aria-pressed={selectedPerspective === index}
+              onClick={() => setSelectedPerspective(index)}
             >
               <span>0{index + 1}</span>
-              {floor}
+              {item.name}
             </button>
           ))}
         </div>

@@ -1,20 +1,29 @@
 "use client";
 
-import { ArchitecturePoster } from "@/components/architecture-poster";
-import { CanvasBoundary } from "@/components/canvas-boundary";
 import { useReducedMotion } from "@/components/use-reduced-motion";
-import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-const HeroCanvas = lazy(() => import("@/components/hero-canvas"));
+const storyFrames = [
+  {
+    src: "/properties/aster-house.webp",
+    className: "story-photo-wide",
+  },
+  {
+    src: "/properties/aster-house-approach-v2.webp",
+    className: "story-photo-approach",
+  },
+  {
+    src: "/properties/aster-house-threshold-v2.webp",
+    className: "story-photo-threshold",
+  },
+  {
+    src: "/properties/villa-interior.webp",
+    className: "story-photo-inside",
+  },
+] as const;
 
 const chapters = [
   {
@@ -49,10 +58,7 @@ const chapters = [
 
 export function HomeJourney() {
   const root = useRef<HTMLElement>(null);
-  const progress = useRef(0);
   const [chapter, setChapter] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [active, setActive] = useState(true);
   const reducedMotion = useReducedMotion();
 
   const updateChapter = useCallback((value: number) => {
@@ -60,9 +66,58 @@ export function HomeJourney() {
     setChapter((current) => (current === next ? current : next));
   }, []);
 
+  const updateVisual = useCallback(
+    (element: HTMLElement, value: number) => {
+      const activeChapter = Math.min(3, Math.floor(value * 4));
+      const smoothstep = (start: number, end: number) => {
+        const linear = Math.min(1, Math.max(0, (value - start) / (end - start)));
+        return linear * linear * (3 - 2 * linear);
+      };
+
+      const frameOpacity = reducedMotion
+        ? [
+            1,
+            activeChapter >= 1 ? 1 : 0,
+            activeChapter >= 2 ? 1 : 0,
+            activeChapter >= 3 ? 1 : 0,
+          ]
+        : [
+            1,
+            smoothstep(0.08, 0.3),
+            smoothstep(0.31, 0.55),
+            smoothstep(0.56, 0.76),
+          ];
+
+      frameOpacity.forEach((opacity, index) => {
+        element.style.setProperty(
+          `--story-frame-${index}`,
+          opacity.toFixed(4),
+        );
+      });
+      element.style.setProperty(
+        "--story-media-scale",
+        reducedMotion ? "1.02" : (1.02 + value * 0.065).toFixed(4),
+      );
+      element.style.setProperty(
+        "--story-media-x",
+        reducedMotion ? "0%" : `${(-value * 1.6).toFixed(3)}%`,
+      );
+      element.style.setProperty(
+        "--story-media-y",
+        reducedMotion ? "0%" : `${(-value * 0.45).toFixed(3)}%`,
+      );
+      element.style.setProperty(
+        "--story-cue-opacity",
+        String(Math.max(0, 1 - value * 8)),
+      );
+      updateChapter(value);
+    },
+    [reducedMotion, updateChapter],
+  );
+
   useEffect(() => {
     const element = root.current;
-    if (!element || reducedMotion) return;
+    if (!element) return;
     let disposed = false;
     let nativeCleanup: (() => void) | undefined;
     let gsapCleanup: (() => void) | undefined;
@@ -71,12 +126,7 @@ export function HomeJourney() {
       const bounds = element.getBoundingClientRect();
       const travel = Math.max(element.offsetHeight - window.innerHeight, 1);
       const value = Math.min(1, Math.max(0, -bounds.top / travel));
-      progress.current = value;
-      element.style.setProperty(
-        "--story-photo-opacity",
-        String(Math.max(0, 1 - value * 5.5)),
-      );
-      updateChapter(value);
+      updateVisual(element, value);
     };
 
     const enableNative = () => {
@@ -111,12 +161,7 @@ export function HomeJourney() {
             end: "bottom bottom",
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              progress.current = self.progress;
-              element.style.setProperty(
-                "--story-photo-opacity",
-                String(Math.max(0, 1 - self.progress * 5.5)),
-              );
-              updateChapter(self.progress);
+              updateVisual(element, self.progress);
             },
           });
           gsapCleanup = () => {
@@ -125,25 +170,16 @@ export function HomeJourney() {
           };
         }, element);
       })
-      .catch(enableNative);
+      .catch(() => {
+        if (!disposed) enableNative();
+      });
 
     return () => {
       disposed = true;
       nativeCleanup?.();
       gsapCleanup?.();
     };
-  }, [reducedMotion, updateChapter]);
-
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setActive(entry.isIntersecting),
-      { rootMargin: "20% 0px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  }, [updateVisual]);
 
   const goToChapter = (index: number) => {
     const element = root.current;
@@ -162,20 +198,29 @@ export function HomeJourney() {
       aria-label="A scroll journey through Aster House"
     >
       <div className="story-stage">
-        <div className="story-photo-poster">
-          <ArchitecturePoster eager />
-        </div>
-        {!reducedMotion ? (
-          <CanvasBoundary fallback={null}>
-            <Suspense fallback={null}>
-              <HeroCanvas
-                progress={progress}
-                paused={paused}
-                active={active}
+        <div className="story-photo-sequence" aria-hidden="true">
+          {storyFrames.map((frame, index) => (
+            <div
+              className={`story-photo-frame ${frame.className}`}
+              key={frame.src}
+              style={
+                {
+                  "--story-frame-opacity": `var(--story-frame-${index})`,
+                } as React.CSSProperties
+              }
+            >
+              <Image
+                src={frame.src}
+                alt=""
+                fill
+                sizes="100vw"
+                priority={index === 0}
+                unoptimized
               />
-            </Suspense>
-          </CanvasBoundary>
-        ) : null}
+            </div>
+          ))}
+          <div className="story-photo-reflection" />
+        </div>
         <div className="story-vignette" aria-hidden="true" />
         <div className="story-coordinate" aria-hidden="true">
           <span>35°20&apos;31&quot;N</span>
@@ -199,17 +244,6 @@ export function HomeJourney() {
             </button>
           ))}
         </div>
-        {!reducedMotion ? (
-          <button
-            className="motion-toggle"
-            type="button"
-            onClick={() => setPaused((current) => !current)}
-            aria-label={paused ? "Resume ambient motion" : "Pause ambient motion"}
-          >
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-            {paused ? "Resume" : "Pause"}
-          </button>
-        ) : null}
       </div>
 
       <div className="story-copy">

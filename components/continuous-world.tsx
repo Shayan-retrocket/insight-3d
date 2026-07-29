@@ -1,19 +1,31 @@
 "use client";
 
-import { CanvasBoundary } from "@/components/canvas-boundary";
 import { useReducedMotion } from "@/components/use-reduced-motion";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect } from "react";
 
-const ContinuousWorldCanvas = lazy(
-  () => import("@/components/continuous-world-canvas"),
-);
+const routePhotography: Record<string, string> = {
+  "aster-house": "/properties/aster-house.webp",
+  "solace-penthouse": "/properties/solace-penthouse.webp",
+  "courtyard-seven": "/properties/courtyard-seven.webp",
+  "tidal-house": "/properties/tidal-house.webp",
+  "olive-line": "/properties/olive-line.webp",
+  "vale-residences": "/properties/vale-residences.webp",
+};
+
+function photographyForPath(pathname: string) {
+  const residence = Object.entries(routePhotography).find(([slug]) =>
+    pathname.includes(slug),
+  );
+  if (residence) return residence[1];
+  if (pathname.startsWith("/studio")) return "/properties/insight-studio.webp";
+  if (pathname.startsWith("/districts")) return "/properties/tidal-house.webp";
+  if (pathname.startsWith("/contact")) {
+    return "/properties/courtyard-seven.webp";
+  }
+  return "/properties/aster-house.webp";
+}
 
 function updateDepthSections() {
   const viewport = Math.max(window.innerHeight, 1);
@@ -42,9 +54,8 @@ function updateDepthSections() {
 
 export function ContinuousWorld() {
   const pathname = usePathname();
-  const progress = useRef(0);
-  const [active, setActive] = useState(true);
   const reducedMotion = useReducedMotion();
+  const imageSrc = photographyForPath(pathname);
 
   useEffect(() => {
     let frame = 0;
@@ -54,10 +65,22 @@ export function ContinuousWorld() {
         document.documentElement.scrollHeight - window.innerHeight,
         1,
       );
-      progress.current = Math.min(1, Math.max(0, window.scrollY / travel));
+      const progress = Math.min(1, Math.max(0, window.scrollY / travel));
       document.documentElement.style.setProperty(
         "--world-progress",
-        progress.current.toFixed(4),
+        progress.toFixed(4),
+      );
+      document.documentElement.style.setProperty(
+        "--world-x",
+        reducedMotion ? "0%" : `${(-progress * 3.5).toFixed(3)}%`,
+      );
+      document.documentElement.style.setProperty(
+        "--world-y",
+        reducedMotion ? "0%" : `${(-progress * 2.2).toFixed(3)}%`,
+      );
+      document.documentElement.style.setProperty(
+        "--world-scale",
+        reducedMotion ? "1.08" : (1.08 + progress * 0.07).toFixed(4),
       );
       if (!reducedMotion) updateDepthSections();
       frame = 0;
@@ -67,17 +90,13 @@ export function ContinuousWorld() {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    const onVisibility = () => setActive(!document.hidden);
-
     update();
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
-    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       window.removeEventListener("scroll", requestUpdate);
       window.removeEventListener("resize", requestUpdate);
-      document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(frame);
     };
   }, [pathname, reducedMotion]);
@@ -85,16 +104,16 @@ export function ContinuousWorld() {
   return (
     <div className="continuous-world" aria-hidden="true">
       <div className="continuous-world-fallback" />
-      <CanvasBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <ContinuousWorldCanvas
-            active={active}
-            pathname={pathname}
-            progress={progress}
-            reducedMotion={reducedMotion}
-          />
-        </Suspense>
-      </CanvasBoundary>
+      <div className="continuous-world-photo">
+        <Image
+          src={imageSrc}
+          alt=""
+          fill
+          sizes="100vw"
+          unoptimized
+        />
+      </div>
+      <div className="continuous-world-material" />
       <div className="continuous-world-atmosphere" />
     </div>
   );
