@@ -15,6 +15,25 @@ The browser runtime files under `public/mediapipe/` and the hand landmark
 model under `public/models/` are loaded only after a visitor explicitly
 enables hand control.
 
+## Khronos Car Concept
+
+- Work: Car Concept
+- Creator: Eric Chadwick / Darmstadt Graphics Group GmbH
+- Copyright: 2024 Darmstadt Graphics Group GmbH
+- Source: <https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept>
+- License: Creative Commons Attribution 4.0 International
+- License text: <https://creativecommons.org/licenses/by/4.0/>
+- Local files:
+  - `public/models/insight-concept-car.glb`
+  - `public/models/insight-concept-car-lite.glb`
+- Local changes: geometry joined for fewer draw calls; textures converted to
+  WebP; meshopt compression applied; paint recolored at runtime; the lite
+  version is additionally mesh-decimated.
+
+Names, brands and legal marks shown in the Khronos sample repository remain
+the property of their respective owners. Their inclusion does not imply
+endorsement of Insight.
+
 ## Poly Haven architectural assets
 
 - Provider: Poly Haven

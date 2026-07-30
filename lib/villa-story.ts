@@ -273,12 +273,12 @@ export const VILLA_STORY_CHAPTERS = [
       { label: "Study model", value: "1:50" },
     ],
     desktop: {
-      position: [-35.4, 2.45, -11.5],
-      target: [-33, 1.55, -15.25],
+      position: [-36, 4.2, -6.2],
+      target: [-33.2, 1.35, -15.25],
     },
     mobile: {
-      position: [-35.2, 2.75, -11.25],
-      target: [-32, 1.6, -15.25],
+      position: [-34.8, 5.15, -6.4],
+      target: [-32.6, 1.45, -15.25],
     },
     action: {
       label: "Meet the studio",

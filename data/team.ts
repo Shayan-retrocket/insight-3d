@@ -21,7 +21,7 @@ export const teamMembers = [
       "Translates plans into light, material and the rhythm of an ordinary day.",
   },
   {
-    name: "Niko Demetriou",
+    name: "Nadia Demetriou",
     initials: "ND",
     role: "Architectural research",
     focus:

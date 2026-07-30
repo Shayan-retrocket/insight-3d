@@ -436,6 +436,16 @@ export function HomeExperience() {
                       hello@insight.estate
                     </a>
                   </div>
+                  <p className={styles.assetCredit}>
+                    Car Concept by Eric Chadwick / Darmstadt Graphics Group ·{" "}
+                    <a
+                      href="https://creativecommons.org/licenses/by/4.0/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      CC BY 4.0
+                    </a>
+                  </p>
                 </div>
               ) : null}
             </div>
