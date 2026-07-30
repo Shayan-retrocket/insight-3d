@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "project": {
+    "name": "insight-3d-estates",
+    "productType": "cinematic real-estate experience",
+    "stack": [
+      "nextjs",
+      "react",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "app/globals.css"
+    ],
+    "components": [],
+    "assets": [],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light-and-dark",
+    "colors": {
+      "experienceInk": {
+        "value": "#101511",
+        "source": "components/experience/home-experience.module.css"
+      },
+      "experienceIvory": {
+        "value": "#f7f4eb",
+        "source": "components/experience/home-experience.module.css"
+      },
+      "experienceSignal": {
+        "value": "#dff45e",
+        "source": "components/experience/home-experience.module.css"
+      }
+    },
+    "typography": {},
+    "spacing": {
+      "--gutter": {
+        "value": "20px",
+        "source": "app/globals.css"
+      },
+      "--section-space": {
+        "value": "clamp(96px, 13vw, 210px)",
+        "source": "app/globals.css"
+      }
+    },
+    "radius": {},
+    "shadows": {},
+    "motion": {
+      "scroll": "Native scroll with one scrubbed GSAP master timeline",
+      "camera": "Low-FOV authored chapter poses sampled by one persistent R3F scene"
+    },
+    "density": "low"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "Keep one persistent 3D villa world through the full homepage journey",
+      "Place copy in camera-created negative space",
+      "Use restrained mineral colors, adult scale, and architectural proportions",
+      "Provide mobile camera poses, a poster fallback, and reduced-motion poses"
+    ],
+    "avoid": [
+      "Card stacks, pill-heavy interfaces, gradients used as decoration, and free orbit controls",
+      "Childlike characters, saturated toy colors, exaggerated bounce, and scene changes that break continuity",
+      "Heavy bloom, deep focus blur, or camera paths that cross solid walls"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "persistent-villa-world",
+      "decision": "Use one original GLB villa and landscape for every chapter.",
+      "reason": "The TinyVilla reference feels consistent because the world never changes; only camera, light, and architectural parts move.",
+      "source": "components/experience/villa-world.tsx"
+    },
+    {
+      "id": "architectural-editorial-ui",
+      "decision": "Pair a low-FOV architectural camera with large Newsreader type and small survey labels.",
+      "reason": "This gives the stylized model a professional editorial tone without covering it in interface cards.",
+      "source": "components/experience/home-experience.module.css"
+    },
+    {
+      "id": "subtle-post-processing",
+      "decision": "Limit bloom to the dusk frame, keep depth of field nearly invisible, and use a subtle vignette and grain.",
+      "reason": "Effects add depth without making the villa look like a game or cartoon.",
+      "source": "components/experience/villa-post-fx.tsx"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "design.colorMode:light-and-dark",
+      "source": "app/globals.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "app/globals.css"
+    },
+    {
+      "fact": "project.stack:nextjs",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-07-30T03:26:24.476Z"
+}

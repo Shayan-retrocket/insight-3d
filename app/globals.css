@@ -47,6 +47,22 @@ body.villa-route .site-footer {
   display: none;
 }
 
+body:has(#insight-experience) {
+  background: #101511;
+}
+
+body:has(#insight-experience) .site-footer {
+  display: none;
+}
+
+body:has(#insight-experience) .site-nav {
+  border-color: rgba(255, 255, 255, 0.19);
+  background: rgba(12, 16, 13, 0.42);
+  box-shadow: 0 14px 44px rgba(5, 8, 6, 0.08);
+  backdrop-filter: blur(12px) saturate(0.85);
+  -webkit-backdrop-filter: blur(12px) saturate(0.85);
+}
+
 ::selection {
   background: var(--lime);
   color: var(--ink);

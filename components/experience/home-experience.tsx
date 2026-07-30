@@ -1,0 +1,393 @@
+"use client";
+
+import { ArchitecturePoster } from "@/components/architecture-poster";
+import { CanvasBoundary } from "@/components/canvas-boundary";
+import { useReducedMotion } from "@/components/use-reduced-motion";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Hand,
+  Move3D,
+} from "lucide-react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { VILLA_STORY_CHAPTERS, chapterIndexAt } from "@/lib/villa-story";
+import styles from "./home-experience.module.css";
+
+const VillaWorldCanvas = dynamic(
+  () =>
+    import("@/components/experience/villa-world-canvas").then(
+      (module) => module.VillaWorldCanvas,
+    ),
+  {
+    ssr: false,
+  },
+);
+
+const STORY_LENGTH = VILLA_STORY_CHAPTERS.length;
+
+export function HomeExperience() {
+  const rootRef = useRef<HTMLElement>(null);
+  const progressRef = useRef(0);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const reducedMotion = useReducedMotion();
+  const handleCanvasReady = useCallback(() => setCanvasReady(true), []);
+
+  const writeProgress = useCallback((value: number) => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const clamped = Math.min(1, Math.max(0, value));
+    progressRef.current = clamped;
+    root.style.setProperty("--story-progress", clamped.toFixed(5));
+
+    const nextChapter = chapterIndexAt(clamped);
+    startTransition(() => {
+      setActiveChapter((current) =>
+        current === nextChapter ? current : nextChapter,
+      );
+    });
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.add("insight-home-route");
+    return () => document.body.classList.remove("insight-home-route");
+  }, []);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry?.isIntersecting ?? true),
+      { rootMargin: "20% 0px" },
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    let disposed = false;
+    let nativeCleanup: (() => void) | undefined;
+    let animationCleanup: (() => void) | undefined;
+
+    const updateFromScroll = () => {
+      const bounds = root.getBoundingClientRect();
+      const travel = Math.max(root.offsetHeight - window.innerHeight, 1);
+      writeProgress(-bounds.top / travel);
+    };
+
+    const enableNativeFallback = () => {
+      let frame = 0;
+      const requestUpdate = () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          updateFromScroll();
+          frame = 0;
+        });
+      };
+
+      updateFromScroll();
+      window.addEventListener("scroll", requestUpdate, { passive: true });
+      window.addEventListener("resize", requestUpdate);
+      nativeCleanup = () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("scroll", requestUpdate);
+        window.removeEventListener("resize", requestUpdate);
+      };
+    };
+
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
+      .then(([gsapModule, scrollTriggerModule]) => {
+        if (disposed) return;
+
+        const gsap = gsapModule.gsap;
+        const ScrollTrigger = scrollTriggerModule.ScrollTrigger;
+        gsap.registerPlugin(ScrollTrigger);
+
+        const context = gsap.context(() => {
+          const state = { progress: progressRef.current };
+          const timeline = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: reducedMotion ? false : 0.72,
+              invalidateOnRefresh: true,
+              onRefresh: updateFromScroll,
+            },
+          });
+
+          timeline.to(state, {
+            progress: 1,
+            duration: 1,
+            onUpdate: () => writeProgress(state.progress),
+          });
+
+          const chapterElements = gsap.utils.toArray<HTMLElement>(
+            "[data-story-chapter]",
+          );
+          chapterElements.forEach((chapter) => {
+            const copy = chapter.querySelector<HTMLElement>(
+              "[data-chapter-copy]",
+            );
+            if (!copy) return;
+
+            gsap.fromTo(
+              copy,
+              {
+                autoAlpha: 0,
+                y: reducedMotion ? 0 : 56,
+              },
+              {
+                autoAlpha: 1,
+                y: 0,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: chapter,
+                  start: "top 72%",
+                  end: "top 38%",
+                  scrub: reducedMotion ? false : 0.55,
+                },
+              },
+            );
+
+            gsap.to(copy, {
+              autoAlpha: 0,
+              y: reducedMotion ? 0 : -34,
+              ease: "power1.in",
+              scrollTrigger: {
+                trigger: chapter,
+                start: "bottom 48%",
+                end: "bottom 20%",
+                scrub: reducedMotion ? false : 0.5,
+              },
+            });
+          });
+
+          animationCleanup = () => {
+            timeline.scrollTrigger?.kill();
+            timeline.kill();
+            context.revert();
+          };
+        }, root);
+      })
+      .catch(() => {
+        if (!disposed) enableNativeFallback();
+      });
+
+    return () => {
+      disposed = true;
+      nativeCleanup?.();
+      animationCleanup?.();
+    };
+  }, [reducedMotion, writeProgress]);
+
+  const goToChapter = (index: number) => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const travel = Math.max(root.offsetHeight - window.innerHeight, 0);
+    window.scrollTo({
+      top: root.offsetTop + travel * (index / (STORY_LENGTH - 1)),
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  };
+
+  return (
+    <section
+      ref={rootRef}
+      className={styles.story}
+      id="insight-experience"
+      aria-label="A scroll-controlled 3D journey through Aster House"
+      style={
+        {
+          "--story-chapters": STORY_LENGTH,
+        } as React.CSSProperties
+      }
+    >
+      <div className={styles.stage}>
+        <div
+          className={`${styles.poster} ${canvasReady ? styles.posterHidden : ""}`}
+          aria-hidden="true"
+        >
+          <ArchitecturePoster
+            imageSrc="/experience/aster-journey-poster.jpg"
+            eager
+          />
+        </div>
+
+        <div
+          className={`${styles.canvasShell} ${
+            canvasReady ? styles.canvasReady : ""
+          }`}
+          aria-hidden="true"
+        >
+          <CanvasBoundary
+            fallback={
+                <ArchitecturePoster
+                  imageSrc="/experience/aster-journey-poster.jpg"
+                  eager
+                />
+            }
+          >
+            <VillaWorldCanvas
+              progress={progressRef}
+              activeChapter={activeChapter}
+              reducedMotion={reducedMotion}
+              active={isVisible}
+              onReady={handleCanvasReady}
+            />
+          </CanvasBoundary>
+        </div>
+
+        <div className={styles.grade} aria-hidden="true" />
+        <div className={styles.grain} aria-hidden="true" />
+
+        <div className={styles.coordinates} aria-hidden="true">
+          <span>35°20&apos;31&quot;N</span>
+          <i />
+          <span>33°34&apos;24&quot;E</span>
+          <strong>{VILLA_STORY_CHAPTERS[activeChapter].label}</strong>
+        </div>
+
+        <div className={styles.storyRail} aria-label="Journey chapters">
+          <span className={styles.railTitle}>Aster House / Journey</span>
+          <div className={styles.railLine}>
+            <i />
+          </div>
+          {VILLA_STORY_CHAPTERS.map((chapter, index) => (
+            <button
+              key={chapter.id}
+              type="button"
+              className={index === activeChapter ? styles.railActive : ""}
+              aria-label={`Go to ${chapter.label}`}
+              aria-current={index === activeChapter ? "step" : undefined}
+              onClick={() => goToChapter(index)}
+            >
+              <span>{chapter.number}</span>
+              <b>{chapter.label}</b>
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.depthReadout} aria-hidden="true">
+          <span>Depth</span>
+          <strong>
+            {String(Math.round((activeChapter / (STORY_LENGTH - 1)) * 100)).padStart(
+              2,
+              "0",
+            )}
+          </strong>
+        </div>
+
+        {activeChapter === 5 ? (
+          <>
+            <div className={styles.motionCompass} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <i />
+            </div>
+            <div className={styles.gestureSignal} aria-hidden="true">
+              <Hand />
+              <div>
+                <span>Two fingers</span>
+                <strong>Spread to enter / pinch to leave</strong>
+              </div>
+            </div>
+          </>
+        ) : null}
+
+        <p className={styles.loadingState} aria-live="polite">
+          {canvasReady ? "3D villa ready" : "Building the villa…"}
+        </p>
+      </div>
+
+      <div className={styles.chapterTrack}>
+        {VILLA_STORY_CHAPTERS.map((chapter, index) => (
+          <article
+            className={`${styles.chapter} ${
+              chapter.alignment === "right" ? styles.alignRight : ""
+            }`}
+            data-story-chapter
+            data-chapter={chapter.id}
+            key={chapter.id}
+          >
+            <div className={styles.chapterCopy} data-chapter-copy>
+              <p className={styles.eyebrow}>
+                <span>{chapter.number}</span>
+                {chapter.eyebrow}
+              </p>
+              {index === 0 ? (
+                <h1>{chapter.title}</h1>
+              ) : (
+                <h2>{chapter.title}</h2>
+              )}
+              <p className={styles.description}>{chapter.description}</p>
+
+              {index === 0 ? (
+                <div className={styles.actions}>
+                  <button
+                    className={styles.primaryAction}
+                    type="button"
+                    onClick={() => goToChapter(1)}
+                  >
+                    Begin the journey <ArrowDown size={17} />
+                  </button>
+                  <Link className={styles.secondaryAction} href="/residences">
+                    View residences <ArrowUpRight size={17} />
+                  </Link>
+                </div>
+              ) : null}
+
+              {chapter.id === "gesture" ? (
+                <div className={styles.gestureAction}>
+                  <Move3D aria-hidden="true" />
+                  <p>
+                    No camera opens here. The private gesture room starts only
+                    after your choice.
+                  </p>
+                  <Link href="/villa">
+                    Open gesture villa <ArrowRight size={17} />
+                  </Link>
+                </div>
+              ) : null}
+
+              {index === STORY_LENGTH - 1 ? (
+                <div className={styles.finalActions}>
+                  <Link className={styles.primaryAction} href="/contact">
+                    Request the private study <ArrowUpRight size={17} />
+                  </Link>
+                  <Link className={styles.secondaryAction} href="/residences">
+                    Explore all homes <ArrowRight size={17} />
+                  </Link>
+                  <div className={styles.contactLine}>
+                    <span>Limassol · Cyprus</span>
+                    <a href="mailto:hello@insight.estate">
+                      hello@insight.estate
+                    </a>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

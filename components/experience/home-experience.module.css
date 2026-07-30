@@ -1,0 +1,787 @@
+.story {
+  --story-progress: 0;
+  position: relative;
+  z-index: 2;
+  min-height: calc(var(--story-chapters) * 118svh);
+  overflow: clip;
+  background: #909a91;
+  color: #f7f4eb;
+  isolation: isolate;
+}
+
+.stage {
+  position: sticky;
+  z-index: 0;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #a9b2aa;
+}
+
+.poster,
+.canvasShell,
+.grade,
+.grain {
+  position: absolute;
+  inset: 0;
+}
+
+.poster {
+  z-index: 0;
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poster :global(.architecture-poster) {
+  width: 100%;
+  height: 100%;
+}
+
+.posterHidden {
+  opacity: 0;
+}
+
+.canvasShell {
+  z-index: 1;
+  opacity: 0;
+  transform: scale(1.015);
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.canvasShell canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.canvasReady {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.grade {
+  z-index: 2;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 12, 10, 0.54) 0,
+      rgba(8, 12, 10, 0.12) 31%,
+      transparent 53%,
+      rgba(7, 10, 8, 0.17) 100%
+    ),
+    linear-gradient(180deg, rgba(9, 13, 10, 0.36), transparent 26% 72%, rgba(5, 8, 6, 0.46));
+  pointer-events: none;
+}
+
+.grain {
+  z-index: 3;
+  opacity: 0.19;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.coordinates {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--nav-height) + 44px);
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.coordinates i {
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.coordinates strong {
+  color: #dff45e;
+  font-size: inherit;
+  font-weight: 800;
+}
+
+.storyRail {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  right: max(25px, 2.5vw);
+  display: grid;
+  width: min(158px, 12vw);
+  gap: 4px;
+  transform: translateY(-46%);
+}
+
+.railTitle {
+  margin-bottom: 15px;
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.railLine {
+  position: absolute;
+  top: 37px;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.railLine i {
+  display: block;
+  width: 1px;
+  height: calc(var(--story-progress) * 100%);
+  background: #dff45e;
+  box-shadow: 0 0 18px rgba(223, 244, 94, 0.45);
+}
+
+.storyRail button {
+  position: relative;
+  display: grid;
+  min-height: 31px;
+  grid-template-columns: 39px 1fr;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-align: left;
+  text-transform: uppercase;
+  transition: color 260ms ease;
+}
+
+.storyRail button::before {
+  position: absolute;
+  z-index: 2;
+  left: 1px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  background: rgba(16, 20, 17, 0.55);
+  content: "";
+  transform: rotate(45deg);
+  transition:
+    background 260ms ease,
+    transform 260ms ease;
+}
+
+.storyRail button span {
+  grid-column: 1;
+  padding-left: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.storyRail button b {
+  grid-column: 2;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chapter[data-chapter="dusk-return"] h2 {
+  font-size: clamp(54px, 6.4vw, 108px);
+}
+
+.storyRail button:hover,
+.storyRail .railActive {
+  color: #fff;
+}
+
+.storyRail .railActive::before {
+  background: #dff45e;
+  box-shadow: 0 0 18px rgba(223, 244, 94, 0.54);
+  transform: rotate(45deg) scale(1.18);
+}
+
+.depthReadout {
+  position: absolute;
+  z-index: 5;
+  right: max(25px, 2.5vw);
+  bottom: 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.depthReadout strong {
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-variation-settings: "opsz" 48;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.gestureSignal {
+  position: absolute;
+  z-index: 6;
+  right: max(28px, 8vw);
+  bottom: clamp(90px, 17vh, 180px);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 0;
+  border-block: 1px solid rgba(255, 255, 255, 0.28);
+  color: white;
+  animation: gesturePulse 2.2s ease-in-out infinite;
+}
+
+.motionCompass {
+  position: absolute;
+  z-index: 5;
+  right: max(25px, 7.6vw);
+  bottom: clamp(168px, 27vh, 292px);
+  width: clamp(86px, 9vw, 136px);
+  aspect-ratio: 1;
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.motionCompass span,
+.motionCompass i {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.motionCompass span {
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.54);
+  animation: compassSpin 32s linear infinite;
+}
+
+.motionCompass span:nth-child(2) {
+  inset: 17%;
+  border-style: dashed;
+  animation-duration: 46s;
+  animation-direction: reverse;
+}
+
+.motionCompass span:nth-child(3) {
+  inset: 34%;
+  border-color: #dff45e;
+  animation-duration: 21s;
+}
+
+.motionCompass span::after {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.motionCompass i {
+  inset: calc(50% - 3px);
+  background: #dff45e;
+  box-shadow: 0 0 16px rgba(223, 244, 94, 0.7);
+  animation: compassPulse 2.2s ease-in-out infinite;
+}
+
+.gestureSignal svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.3;
+}
+
+.gestureSignal div {
+  display: grid;
+  gap: 3px;
+}
+
+.gestureSignal span,
+.gestureSignal strong {
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.gestureSignal span {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.gestureSignal strong {
+  font-weight: 700;
+}
+
+.loadingState {
+  position: absolute;
+  z-index: 6;
+  bottom: 26px;
+  left: var(--gutter);
+  margin: 0;
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.chapterTrack {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chapter {
+  display: grid;
+  width: 100%;
+  min-height: 118svh;
+  align-items: center;
+  padding: calc(var(--nav-height) + 84px) max(154px, 10vw) 12svh var(--gutter);
+}
+
+.chapterCopy {
+  width: min(710px, 55vw);
+  pointer-events: auto;
+  text-shadow: 0 2px 28px rgba(2, 5, 3, 0.32);
+}
+
+.alignRight {
+  justify-items: end;
+  padding-right: max(170px, 14vw);
+  padding-left: 45vw;
+}
+
+.alignRight .chapterCopy {
+  width: min(590px, 44vw);
+}
+
+.alignCenter {
+  justify-items: center;
+  padding-inline: max(170px, 14vw);
+  text-align: center;
+}
+
+.alignCenter .chapterCopy {
+  width: min(740px, 58vw);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 clamp(18px, 2.4vh, 30px);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 9px;
+  font-weight: 760;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.alignCenter .eyebrow {
+  justify-content: center;
+}
+
+.eyebrow span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  color: #dff45e;
+  font-size: 8px;
+}
+
+.chapter h1,
+.chapter h2 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 72;
+  font-weight: 350;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+  text-wrap: balance;
+}
+
+.chapter h1 {
+  max-width: 800px;
+  font-size: clamp(64px, 8.5vw, 148px);
+}
+
+.chapter h2 {
+  max-width: 700px;
+  font-size: clamp(58px, 7.2vw, 124px);
+}
+
+.description {
+  max-width: 560px;
+  margin: clamp(25px, 4vh, 44px) 0 0;
+  color: rgba(255, 255, 255, 0.79);
+  font-size: clamp(15px, 1.25vw, 20px);
+  font-weight: 470;
+  letter-spacing: -0.025em;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.alignRight .description {
+  max-width: 500px;
+}
+
+.alignCenter .description {
+  margin-inline: auto;
+}
+
+.actions,
+.finalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(30px, 5vh, 54px);
+}
+
+.alignCenter .actions,
+.alignCenter .finalActions {
+  justify-content: center;
+}
+
+.primaryAction,
+.secondaryAction,
+.gestureAction a {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 21px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(12, 17, 14, 0.18);
+  color: white;
+  font-size: 10px;
+  font-weight: 760;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+.primaryAction {
+  border-color: #dff45e;
+  background: #dff45e;
+  color: #131713;
+}
+
+button.primaryAction {
+  cursor: pointer;
+}
+
+.primaryAction:hover,
+.secondaryAction:hover,
+.gestureAction a:hover {
+  transform: translateY(-2px);
+}
+
+.secondaryAction:hover,
+.gestureAction a:hover {
+  border-color: #dff45e;
+  background: rgba(12, 17, 14, 0.48);
+}
+
+.gestureAction {
+  display: grid;
+  width: min(440px, 100%);
+  grid-template-columns: 35px 1fr;
+  gap: 12px 16px;
+  margin-top: clamp(28px, 4vh, 48px);
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.gestureAction > svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.25;
+}
+
+.gestureAction p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.gestureAction a {
+  min-height: 48px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.contactLine {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 9px;
+  font-weight: 690;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.contactLine a {
+  color: #dff45e;
+}
+
+@keyframes gesturePulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes compassSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes compassPulse {
+  0%,
+  100% {
+    opacity: 0.46;
+    transform: scale(0.7);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+@media (max-width: 900px) {
+  .story {
+    min-height: calc(var(--story-chapters) * 112svh);
+  }
+
+  .chapter {
+    min-height: 112svh;
+    padding-right: max(80px, 9vw);
+  }
+
+  .storyRail {
+    width: 28px;
+  }
+
+  .railTitle,
+  .storyRail button b {
+    display: none;
+  }
+
+  .railLine {
+    top: 4px;
+  }
+
+  .storyRail button {
+    grid-template-columns: 25px;
+  }
+
+  .storyRail button span {
+    display: none;
+  }
+
+  .alignRight {
+    padding-right: max(80px, 9vw);
+    padding-left: 34vw;
+  }
+
+  .alignRight .chapterCopy {
+    width: min(580px, 58vw);
+  }
+}
+
+@media (max-width: 720px) {
+  .story {
+    min-height: calc(var(--story-chapters) * 108svh);
+  }
+
+  .grade {
+    background:
+      linear-gradient(90deg, rgba(7, 10, 8, 0.58), transparent 88%),
+      linear-gradient(180deg, rgba(7, 10, 8, 0.44), transparent 24% 60%, rgba(5, 8, 6, 0.6));
+  }
+
+  .coordinates {
+    top: calc(var(--nav-height) + 31px);
+    right: 74px;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .coordinates i,
+  .coordinates span:nth-of-type(2) {
+    display: none;
+  }
+
+  .storyRail {
+    right: 18px;
+  }
+
+  .depthReadout {
+    right: 17px;
+    bottom: 18px;
+  }
+
+  .loadingState {
+    bottom: 20px;
+  }
+
+  .chapter {
+    min-height: 108svh;
+    align-items: center;
+    justify-items: start;
+    padding:
+      calc(var(--nav-height) + 78px)
+      58px
+      12svh
+      22px;
+    text-align: left;
+  }
+
+  .chapterCopy,
+  .alignRight .chapterCopy,
+  .alignCenter .chapterCopy {
+    width: min(100%, 520px);
+  }
+
+  .alignCenter .eyebrow {
+    justify-content: flex-start;
+  }
+
+  .chapter h1 {
+    font-size: clamp(57px, 18vw, 91px);
+  }
+
+  .chapter h2 {
+    font-size: clamp(52px, 16vw, 78px);
+  }
+
+  .description,
+  .alignCenter .description {
+    max-width: 390px;
+    margin-inline: 0;
+    font-size: 14px;
+    line-height: 1.58;
+  }
+
+  .actions,
+  .finalActions,
+  .alignCenter .actions,
+  .alignCenter .finalActions {
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .primaryAction,
+  .secondaryAction {
+    min-height: 48px;
+    padding-inline: 16px;
+    font-size: 9px;
+  }
+
+  .gestureSignal {
+    display: none;
+  }
+
+  .motionCompass {
+    display: none;
+  }
+
+  .chapter[data-chapter="gesture"] h2 {
+    font-size: clamp(48px, 14vw, 68px);
+  }
+
+  .chapter[data-chapter="gesture"] .description {
+    margin-top: 20px;
+  }
+
+  .chapter[data-chapter="gesture"] .gestureAction {
+    gap: 8px 12px;
+    margin-top: 18px;
+    padding-top: 13px;
+  }
+
+  .chapter[data-chapter="gesture"] .gestureAction p {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .chapter[data-chapter="gesture"] .gestureAction a {
+    min-height: 44px;
+    margin-top: 0;
+  }
+
+  .contactLine {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster,
+  .canvasShell,
+  .primaryAction,
+  .secondaryAction {
+    transition: none;
+  }
+
+  .gestureSignal {
+    animation: none;
+  }
+
+  .motionCompass span,
+  .motionCompass i {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .grade,
+  .grain {
+    display: none;
+  }
+
+  .primaryAction,
+  .secondaryAction,
+  .gestureAction a,
+  .eyebrow span {
+    border: 1px solid CanvasText;
+  }
+}

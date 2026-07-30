@@ -58,6 +58,8 @@ export function ContinuousWorld() {
   const imageSrc = photographyForPath(pathname);
 
   useEffect(() => {
+    if (pathname === "/") return undefined;
+
     let frame = 0;
 
     const update = () => {
@@ -100,6 +102,8 @@ export function ContinuousWorld() {
       cancelAnimationFrame(frame);
     };
   }, [pathname, reducedMotion]);
+
+  if (pathname === "/") return null;
 
   return (
     <div className="continuous-world" aria-hidden="true">

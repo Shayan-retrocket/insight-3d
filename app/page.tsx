@@ -1,12 +1,12 @@
-import { HomeJourney } from "@/components/home-journey";
+import { HomeExperience } from "@/components/experience/home-experience";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Architecture you can enter",
+  title: "A villa in motion",
   description:
-    "Scroll from landscape to living room in a continuous spatial journey through Aster House.",
+    "Move from landscape to living room in one continuous 3D journey through Aster House.",
 };
 
 export default function Home() {
-  return <HomeJourney />;
+  return <HomeExperience />;
 }
