@@ -8,6 +8,7 @@ const INTERACTIVE_SELECTOR = [
   "input:not([disabled])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "[contenteditable='true']",
   "[role='button']",
 ].join(",");
 
@@ -58,7 +59,14 @@ function cursorLabel(target: HTMLElement | null) {
 
   const customLabel = target.dataset.pointerLabel;
   if (customLabel) return customLabel.slice(0, 10).toUpperCase();
-  if (target.matches("input, textarea")) return "TYPE";
+  if (target.matches("input[type='range']")) return "ADJUST";
+  if (
+    target.matches(
+      "input:not([type='range']), textarea, [contenteditable='true']",
+    )
+  ) {
+    return "TYPE";
+  }
   if (target.matches("select")) return "CHOOSE";
   if (target.matches("button")) return "SELECT";
   if (target.getAttribute("href")?.startsWith("mailto:")) return "EMAIL";
@@ -100,6 +108,7 @@ export function PointerAtmosphere() {
       let frame = 0;
       let visible = false;
       let pressed = false;
+      let refreshTargets = false;
 
       document.documentElement.classList.add("has-spatial-pointer");
       root.dataset.enabled = "true";
@@ -128,9 +137,11 @@ export function PointerAtmosphere() {
         element.dataset.pointerDepthActive = "false";
       };
 
-      const updateTargets = (event: PointerEvent) => {
-        const eventTarget =
-          event.target instanceof Element ? event.target : null;
+      const updateTargets = (
+        eventTarget: Element | null,
+        clientX: number,
+        clientY: number,
+      ) => {
         const nextInteractive =
           eventTarget?.closest<HTMLElement>(INTERACTIVE_SELECTOR) ?? null;
         const nextMagnetic =
@@ -141,6 +152,13 @@ export function PointerAtmosphere() {
         if (nextInteractive !== activeInteractive) {
           activeInteractive = nextInteractive;
           root.dataset.interactive = String(Boolean(nextInteractive));
+          root.dataset.nativeText = String(
+            Boolean(
+              nextInteractive?.matches(
+                "input:not([type='range']), textarea, [contenteditable='true']",
+              ),
+            ),
+          );
           label.textContent = cursorLabel(nextInteractive);
         }
 
@@ -162,8 +180,8 @@ export function PointerAtmosphere() {
             targetX: 0,
             targetY: 0,
           };
-          const localX = (event.clientX - bounds.left) / bounds.width - 0.5;
-          const localY = (event.clientY - bounds.top) / bounds.height - 0.5;
+          const localX = (clientX - bounds.left) / bounds.width - 0.5;
+          const localY = (clientY - bounds.top) / bounds.height - 0.5;
           state.targetX = Math.max(-5, Math.min(5, localX * 8));
           state.targetY = Math.max(-4, Math.min(4, localY * 6));
           magneticStates.set(activeMagnetic, state);
@@ -184,11 +202,11 @@ export function PointerAtmosphere() {
           };
           const localX = Math.max(
             0,
-            Math.min(1, (event.clientX - bounds.left) / bounds.width),
+            Math.min(1, (clientX - bounds.left) / bounds.width),
           );
           const localY = Math.max(
             0,
-            Math.min(1, (event.clientY - bounds.top) / bounds.height),
+            Math.min(1, (clientY - bounds.top) / bounds.height),
           );
           state.targetX = (localY - 0.5) * -1.9;
           state.targetY = (localX - 0.5) * 2.4;
@@ -213,7 +231,17 @@ export function PointerAtmosphere() {
           light.y = pointer.y;
           root.dataset.visible = "true";
         }
-        updateTargets(event);
+        updateTargets(
+          event.target instanceof Element ? event.target : null,
+          event.clientX,
+          event.clientY,
+        );
+        requestTick();
+      };
+
+      const onViewportMove = () => {
+        if (!visible) return;
+        refreshTargets = true;
         requestTick();
       };
 
@@ -235,6 +263,7 @@ export function PointerAtmosphere() {
         root.dataset.visible = "false";
         root.dataset.pressed = "false";
         root.dataset.interactive = "false";
+        root.dataset.nativeText = "false";
         label.textContent = "";
         resetMagnetic(activeMagnetic);
         resetDepth(activeDepth);
@@ -250,6 +279,14 @@ export function PointerAtmosphere() {
 
       function tick() {
         frame = 0;
+        if (refreshTargets) {
+          refreshTargets = false;
+          updateTargets(
+            document.elementFromPoint(pointer.x, pointer.y),
+            pointer.x,
+            pointer.y,
+          );
+        }
         previousRing.x = ring.x;
         previousRing.y = ring.y;
         ring.x = damp(ring.x, pointer.x, pressed ? 0.28 : 0.18);
@@ -266,6 +303,7 @@ export function PointerAtmosphere() {
 
         reticle!.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0) rotate(${angle}rad) scale(${stretchX}, ${stretchY})`;
         glow!.style.transform = `translate3d(${light.x}px, ${light.y}px, 0)`;
+        label!.style.rotate = `${-angle}rad`;
 
         const worldX =
           -((light.x / Math.max(window.innerWidth, 1) - 0.5) * 14);
@@ -356,6 +394,11 @@ export function PointerAtmosphere() {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       window.addEventListener("pointerdown", onPointerDown, { passive: true });
       window.addEventListener("pointerup", onPointerUp, { passive: true });
+      document.addEventListener("scroll", onViewportMove, {
+        capture: true,
+        passive: true,
+      });
+      window.addEventListener("resize", onViewportMove, { passive: true });
       document.documentElement.addEventListener(
         "pointerleave",
         onPointerLeave,
@@ -366,6 +409,10 @@ export function PointerAtmosphere() {
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerdown", onPointerDown);
         window.removeEventListener("pointerup", onPointerUp);
+        document.removeEventListener("scroll", onViewportMove, {
+          capture: true,
+        });
+        window.removeEventListener("resize", onViewportMove);
         document.documentElement.removeEventListener(
           "pointerleave",
           onPointerLeave,
@@ -389,6 +436,7 @@ export function PointerAtmosphere() {
         root.dataset.enabled = "false";
         root.dataset.visible = "false";
         root.dataset.interactive = "false";
+        root.dataset.nativeText = "false";
         root.dataset.pressed = "false";
       };
     };
@@ -419,6 +467,7 @@ export function PointerAtmosphere() {
       data-enabled="false"
       data-visible="false"
       data-interactive="false"
+      data-native-text="false"
       data-pressed="false"
       aria-hidden="true"
     >
