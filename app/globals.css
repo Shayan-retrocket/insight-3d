@@ -14,6 +14,17 @@
   --nav-height: 68px;
   --gutter: clamp(20px, 4vw, 72px);
   --section-space: clamp(96px, 13vw, 210px);
+  --type-meta: clamp(0.75rem, 0.08vw + 0.73rem, 0.8125rem);
+  --type-label: clamp(0.8125rem, 0.12vw + 0.78rem, 0.9rem);
+  --type-control: clamp(0.875rem, 0.14vw + 0.84rem, 1rem);
+  --type-body: clamp(1rem, 0.2vw + 0.95rem, 1.125rem);
+  --type-body-large: clamp(1.0625rem, 0.3vw + 0.98rem, 1.25rem);
+  --reading-leading: 1.68;
+  --text-light-strong: rgba(255, 255, 255, 0.96);
+  --text-light-muted: rgba(255, 255, 255, 0.8);
+  --text-dark-muted: rgba(17, 22, 19, 0.76);
+  --surface-readable-dark: rgba(10, 15, 12, 0.86);
+  --surface-readable-light: rgba(242, 239, 231, 0.93);
 }
 
 * {
@@ -5875,5 +5886,447 @@ body.villa-route .continuous-world {
   .continuous-world-photo {
     transform: translate3d(var(--world-x, 0%), var(--world-y, 0%), 0)
       scale(var(--world-scale, 1.08));
+  }
+}
+
+/* Readability system
+   Architectural restraint stays in the typeface and spacing—not in tiny text. */
+
+body {
+  font-size: var(--type-body);
+}
+
+body:has(#insight-experience) .site-nav {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(10, 15, 12, 0.84);
+  box-shadow: 0 16px 52px rgba(4, 8, 5, 0.24);
+  backdrop-filter: blur(18px) saturate(0.92);
+  -webkit-backdrop-filter: blur(18px) saturate(0.92);
+}
+
+.site-nav {
+  background: rgba(10, 15, 12, 0.84);
+}
+
+.wordmark {
+  font-size: var(--type-control);
+}
+
+.desktop-nav a,
+.nav-enquire {
+  color: var(--text-light-muted);
+  font-size: var(--type-control);
+  letter-spacing: 0.045em;
+}
+
+.nav-enquire {
+  color: var(--lime);
+}
+
+.mobile-menu nav a span,
+.mobile-menu > p,
+.eyebrow {
+  font-size: var(--type-meta);
+  letter-spacing: 0.14em;
+}
+
+.eyebrow span {
+  opacity: 0.72;
+}
+
+.hero-rule {
+  color: var(--text-light-muted);
+  font-size: var(--type-meta);
+  letter-spacing: 0.09em;
+}
+
+.button,
+.text-link {
+  font-size: var(--type-control);
+  letter-spacing: 0.035em;
+}
+
+.button {
+  min-height: 52px;
+  padding-inline: 22px;
+}
+
+.button.ghost {
+  border-color: rgba(255, 255, 255, 0.62);
+  background: rgba(10, 15, 12, 0.62);
+}
+
+.text-link.light {
+  color: var(--text-light-strong);
+}
+
+:is(
+    .split-heading > div:last-child > p,
+    .split-heading > p,
+    .district-copy > p:last-child,
+    .district-cta > p:not(.eyebrow),
+    .policy-grid article > p:not(.eyebrow)
+  ) {
+  color: var(--text-dark-muted);
+  font-size: var(--type-body-large);
+  line-height: var(--reading-leading);
+}
+
+:is(
+    .editorial-hero-grid > div p,
+    .detail-hero-copy > p:last-child,
+    .districts-hero-copy > p:not(.eyebrow),
+    .studio-intro p,
+    .contact-hero > p,
+    .policy-hero > p:last-child
+  ) {
+  color: var(--text-light-muted);
+  font-size: var(--type-body-large);
+  line-height: var(--reading-leading);
+}
+
+/* Story HUD and dormant home journey */
+
+:is(
+    .story-coordinate,
+    .scroll-cue,
+    .depth-rail > p,
+    .journey-coordinate,
+    .journey-material,
+    .journey-rail > p,
+    .journey-scroll-cue,
+    .journey-specs dt,
+    .journey-residence-list a > span,
+    .journey-residence-list small,
+    .journey-residence-list em,
+    .journey-detail-line span,
+    .journey-location-grid span
+  ) {
+  color: var(--text-light-muted);
+  font-size: var(--type-meta);
+  letter-spacing: 0.11em;
+}
+
+:is(.depth-rail button, .journey-rail button) {
+  min-height: 44px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--type-meta);
+  letter-spacing: 0.09em;
+}
+
+:is(.motion-toggle, .journey-skip, .journey-gesture-instruction) {
+  min-height: 48px;
+  color: var(--text-light-strong);
+  font-size: var(--type-label);
+  letter-spacing: 0.09em;
+}
+
+:is(
+    .story-chapter-card > p:not(.eyebrow),
+    .journey-chapter-card > p:not(.eyebrow),
+    .journey-panel-heading > p,
+    .journey-final-card blockquote
+  ) {
+  color: var(--text-light-muted);
+  font-size: var(--type-body-large);
+  line-height: 1.62;
+}
+
+.story-chapter-2 .story-chapter-card,
+.story-chapter-3 .story-chapter-card,
+.story-chapter-4 .story-chapter-card {
+  background: var(--surface-readable-dark);
+  box-shadow: 0 24px 68px rgba(2, 6, 4, 0.22);
+}
+
+:is(
+    .journey-spatial-card,
+    .journey-location-card,
+    .journey-gesture-card,
+    .journey-final-card
+  ) {
+  background: linear-gradient(
+    135deg,
+    rgba(14, 21, 17, 0.9),
+    rgba(7, 11, 9, 0.76)
+  );
+}
+
+.journey-residence-panel {
+  background: rgba(7, 11, 9, 0.82);
+}
+
+.journey-material {
+  width: 100%;
+  min-height: 44px;
+  background: rgba(8, 12, 10, 0.86);
+}
+
+.journey-materials {
+  width: 204px;
+}
+
+.journey-location-grid span {
+  background: rgba(7, 11, 9, 0.9);
+}
+
+.journey-gesture-instruction {
+  padding-inline: 16px;
+}
+
+/* Residence browser and detail */
+
+:is(.residence-index, .residence-status, .approach-grid span, .material-grid article > span) {
+  font-size: var(--type-meta);
+}
+
+.residence-index {
+  width: 42px;
+  height: 42px;
+}
+
+.residence-status {
+  padding: 9px 12px;
+  background: rgba(10, 15, 12, 0.9);
+  color: var(--text-light-strong);
+}
+
+:is(.residence-card-copy p, .residence-facts span, .filter-label) {
+  color: var(--text-dark-muted);
+  font-size: var(--type-label);
+  letter-spacing: 0.08em;
+}
+
+.residence-facts span {
+  letter-spacing: 0.025em;
+}
+
+.filter-row > p {
+  color: var(--text-dark-muted);
+  font-size: var(--type-label);
+}
+
+.filter-chips button {
+  min-height: 48px;
+  padding-inline: 18px;
+  color: var(--text-dark-muted);
+  font-size: var(--type-control);
+}
+
+.approach-grid p {
+  color: var(--text-dark-muted);
+  font-size: var(--type-body);
+  line-height: var(--reading-leading);
+}
+
+:is(.detail-back, .detail-scroll) {
+  color: var(--text-light-strong);
+  font-size: var(--type-label);
+}
+
+.detail-hero-copy > p:last-child {
+  color: var(--text-light-muted);
+}
+
+.detail-facts dt {
+  color: var(--text-dark-muted);
+  font-size: var(--type-label);
+  letter-spacing: 0.09em;
+}
+
+.model-caption {
+  color: var(--text-light-muted);
+  font-size: var(--type-label);
+}
+
+.model-expand {
+  min-height: 54px;
+  font-size: var(--type-control);
+}
+
+.floor-tabs button {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.floor-tabs button span {
+  font-size: var(--type-meta);
+}
+
+.next-residence > div > p:last-child {
+  color: var(--text-light-muted);
+  font-size: var(--type-body);
+}
+
+.next-residence > a {
+  font-size: var(--type-control);
+}
+
+/* District, studio and contact */
+
+:is(.districts-scale, .district-number, .principles-grid article > span) {
+  font-size: var(--type-meta);
+}
+
+.districts-scale {
+  color: var(--text-light-muted);
+}
+
+.district-copy h3 {
+  font-size: var(--type-label);
+}
+
+.district-facts > span {
+  color: var(--text-dark-muted);
+  font-size: var(--type-control);
+}
+
+.founder-copy > p:last-child {
+  color: var(--text-light-muted);
+  font-size: var(--type-body);
+  line-height: var(--reading-leading);
+}
+
+.principles-grid p {
+  color: var(--text-dark-muted);
+  font-size: var(--type-body);
+  line-height: var(--reading-leading);
+}
+
+.contact-form label > span {
+  font-size: var(--type-label);
+  letter-spacing: 0.08em;
+}
+
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  font-size: var(--type-body);
+}
+
+.form-helper {
+  color: var(--text-dark-muted);
+  font-size: var(--type-label);
+}
+
+.contact-details p {
+  color: var(--text-dark-muted);
+  font-size: var(--type-control);
+}
+
+/* Gesture villa */
+
+:is(.villa-back, .gesture-depth-rail) {
+  color: var(--text-light-strong);
+  font-size: var(--type-label);
+}
+
+.gesture-copy > p:last-child {
+  color: var(--text-light-muted);
+  font-size: var(--type-body);
+  line-height: 1.6;
+}
+
+.screen-controls {
+  background: rgba(10, 15, 12, 0.9);
+}
+
+.screen-controls button {
+  min-height: 56px;
+  font-size: var(--type-control);
+}
+
+.screen-controls label {
+  min-height: 56px;
+}
+
+.tracking-status {
+  padding: 15px;
+  background: rgba(10, 15, 12, 0.92);
+}
+
+.tracking-status strong {
+  font-size: var(--type-label);
+}
+
+.tracking-status p {
+  color: var(--text-light-muted);
+  font-size: var(--type-label);
+}
+
+.tracking-status button {
+  font-size: var(--type-label);
+}
+
+.gate-intro {
+  color: var(--text-dark-muted);
+  font-size: var(--type-body);
+}
+
+.privacy-row span {
+  color: var(--text-dark-muted);
+  font-size: var(--type-label);
+}
+
+.gate-footnote {
+  color: var(--text-dark-muted);
+  font-size: var(--type-label);
+}
+
+/* Footer and pointer feedback */
+
+.footer-label {
+  color: var(--text-light-muted);
+  font-size: var(--type-label);
+}
+
+.footer-grid > div:not(:first-child) a,
+.footer-grid > div:not(:first-child) p:not(.footer-label) {
+  color: var(--text-light-muted);
+  font-size: var(--type-control);
+}
+
+.footer-base {
+  color: var(--text-light-muted);
+  font-size: var(--type-meta);
+}
+
+.pointer-label {
+  color: #fff;
+  font-size: var(--type-meta);
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.66);
+}
+
+.pointer-experience[data-interactive="true"] .pointer-reticle {
+  width: 78px;
+  height: 78px;
+  background: rgba(10, 15, 12, 0.7);
+  mix-blend-mode: normal;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --type-body-large: 1.0625rem;
+  }
+
+  .site-nav {
+    padding-inline: 14px;
+  }
+
+  .wordmark {
+    font-size: var(--type-label);
+  }
+
+  .journey-materials {
+    width: 188px;
+  }
+
+  .gesture-copy {
+    max-width: calc(100vw - 48px);
+  }
+
+  .privacy-row {
+    grid-template-columns: 1fr;
   }
 }

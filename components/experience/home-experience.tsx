@@ -222,6 +222,7 @@ export function HomeExperience() {
           "--story-chapters": STORY_LENGTH,
         } as React.CSSProperties
       }
+      data-active-chapter={VILLA_STORY_CHAPTERS[activeChapter].id}
     >
       <div className={styles.stage}>
         <div
@@ -425,10 +426,10 @@ export function HomeExperience() {
               {index === STORY_LENGTH - 1 ? (
                 <div className={styles.finalActions}>
                   <Link className={styles.primaryAction} href="/contact">
-                    Meet us at the table <ArrowUpRight size={17} />
+                    Meet the team <ArrowUpRight size={17} />
                   </Link>
                   <Link className={styles.secondaryAction} href="/studio">
-                    Read our studio story <ArrowRight size={17} />
+                    Studio story <ArrowRight size={17} />
                   </Link>
                   <div className={styles.contactLine}>
                     <span>Limassol · Cyprus</span>

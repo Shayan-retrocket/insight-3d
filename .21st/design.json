@@ -33,7 +33,20 @@
         "source": "components/experience/home-experience.module.css"
       }
     },
-    "typography": {},
+    "typography": {
+      "metadata": {
+        "value": "12px minimum",
+        "source": "app/globals.css"
+      },
+      "interface": {
+        "value": "14px minimum",
+        "source": "app/globals.css"
+      },
+      "body": {
+        "value": "16px mobile / 18px desktop",
+        "source": "app/globals.css"
+      }
+    },
     "spacing": {
       "--gutter": {
         "value": "20px",
@@ -94,6 +107,12 @@
       "decision": "End the villa journey inside the Insight studio with an editorial five-person roster beside the persistent 3D office scene.",
       "reason": "The team becomes part of the same spatial story instead of appearing as a disconnected profile-card section.",
       "source": "components/experience/home-experience.tsx"
+    },
+    {
+      "id": "readable-spatial-interface",
+      "decision": "Keep essential copy at 16px or larger and spatial metadata at 12px or larger, with stable dark veils behind text over moving 3D.",
+      "reason": "The interface must remain comfortably readable through every camera, lighting and material state.",
+      "source": "components/experience/home-experience.module.css"
     }
   ],
   "evidence": [
