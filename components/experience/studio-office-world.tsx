@@ -34,6 +34,7 @@ import {
   StudioTabletopDetails,
 } from "./studio-office-details";
 import { StudioTeamCutouts } from "./studio-team-cutouts";
+import { VILLA_CAR_ROUTE } from "./villa-site-boundary";
 
 type StudioOfficeWorldProps = {
   progress: MutableRefObject<number>;
@@ -59,12 +60,10 @@ type OfficeSurfaceMaps = Readonly<{
 
 const OFFICE_POSITION: Vec3 = [-32, 0, -15];
 
-const CAR_START: Vec3 = [-2.2, 0.12, 8.1];
-const CAR_CONTROL_A: Vec3 = [-9.7, 0.12, 3.5];
-const CAR_CONTROL_B: Vec3 = [-22.7, 0.12, -4.8];
-const CAR_END: Vec3 = [-28.8, 0.12, -8.65];
-
-const ROAD_ANGLE = -2.129;
+const CAR_START = VILLA_CAR_ROUTE.startInside;
+const CAR_CONTROL_A = VILLA_CAR_ROUTE.gate;
+const CAR_CONTROL_B = VILLA_CAR_ROUTE.roadControl;
+const CAR_END = VILLA_CAR_ROUTE.officeApron;
 
 const FRONT_GLASS_PANELS: ReadonlyArray<Vec3> = [
   [-5.35, 2.55, 4.88],
@@ -195,114 +194,6 @@ function cubicTangent(
     3 * inverse * inverse * (controlA - start) +
     6 * inverse * t * (controlB - controlA) +
     3 * t * t * (end - controlB)
-  );
-}
-
-function ArrivalRoad({
-  compact,
-  surfaceMaps,
-}: {
-  compact: boolean;
-  surfaceMaps: OfficeSurfaceMaps;
-}) {
-  return (
-    <group>
-      <RoundedBox
-        args={[4.1, 0.16, 29.5]}
-        radius={0.08}
-        smoothness={3}
-        position={[-14.5, 0.04, 0.2]}
-        rotation={[0, ROAD_ANGLE, 0]}
-        receiveShadow
-      >
-        <meshStandardMaterial
-          color="#4f5250"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.16, 0.16)}
-          roughnessMap={surfaceMaps.concrete.roughness}
-          roughness={0.98}
-        />
-      </RoundedBox>
-
-      <RoundedBox
-        args={[0.3, 0.23, 29.6]}
-        radius={0.05}
-        smoothness={3}
-        position={[-15.56, 0.08, 1.9]}
-        rotation={[0, ROAD_ANGLE, 0]}
-        receiveShadow
-      >
-        <meshStandardMaterial
-          color="#b3aca0"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.24, 0.24)}
-          roughnessMap={surfaceMaps.concrete.roughness}
-          roughness={0.94}
-        />
-      </RoundedBox>
-      <RoundedBox
-        args={[0.3, 0.23, 29.6]}
-        radius={0.05}
-        smoothness={3}
-        position={[-13.44, 0.08, -1.5]}
-        rotation={[0, ROAD_ANGLE, 0]}
-        receiveShadow
-      >
-        <meshStandardMaterial
-          color="#b3aca0"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.24, 0.24)}
-          roughnessMap={surfaceMaps.concrete.roughness}
-          roughness={0.94}
-        />
-      </RoundedBox>
-
-      {!compact && (
-        <Instances limit={11} receiveShadow>
-          <boxGeometry args={[0.08, 0.018, 1.18]} />
-          <meshStandardMaterial
-            color="#c9c3b7"
-            roughness={0.88}
-            transparent
-            opacity={0.62}
-          />
-          {Array.from({ length: 11 }, (_, index) => {
-            const amount = (index + 0.65) / 11.8;
-            return (
-              <Instance
-                key={index}
-                position={[
-                  MathUtils.lerp(-2.2, -27.1, amount),
-                  0.112,
-                  MathUtils.lerp(8.1, -7.45, amount),
-                ]}
-                rotation={[0, ROAD_ANGLE, 0]}
-              />
-            );
-          })}
-        </Instances>
-      )}
-
-      <RoundedBox
-        args={[12.8, 0.2, 5.4]}
-        radius={0.12}
-        smoothness={4}
-        position={[-31.25, 0.02, -8.65]}
-        receiveShadow
-      >
-        <meshStandardMaterial
-          color="#aaa397"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.3, 0.3)}
-          roughnessMap={surfaceMaps.concrete.roughness}
-          roughness={0.92}
-        />
-      </RoundedBox>
-    </group>
   );
 }
 
@@ -930,7 +821,6 @@ export function StudioOfficeWorld({
 
   return (
     <group>
-      <ArrivalRoad compact={compact} surfaceMaps={surfaceMaps} />
       <ArchitecturalCar
         carRef={car}
         compact={compact}

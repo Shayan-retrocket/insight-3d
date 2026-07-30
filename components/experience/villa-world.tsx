@@ -25,6 +25,7 @@ import { useEffect, useMemo, useRef } from "react";
 import {
   Color,
   DirectionalLight,
+  Float32BufferAttribute,
   Group,
   MathUtils,
   Mesh,
@@ -42,6 +43,8 @@ import {
 } from "three";
 import { InsightVillaModel } from "./insight-villa-model";
 import { StudioOfficeWorld } from "./studio-office-world";
+import { VillaInteriorDetails } from "./villa-interior-details";
+import { VillaSiteBoundary } from "./villa-site-boundary";
 
 type VillaWorldProps = {
   progress: MutableRefObject<number>;
@@ -61,18 +64,16 @@ type SurfaceMapSet = Readonly<{
 
 type VillaSurfaceMaps = Readonly<{
   concrete: SurfaceMapSet;
+  fabric: SurfaceMapSet;
   marble: SurfaceMapSet;
   wood: SurfaceMapSet;
 }>;
 
 type AnimatedNodes = {
-  roof?: Object3D;
-  upper?: Object3D;
   leftDoor?: Object3D;
   rightDoor?: Object3D;
   entryDoor?: Object3D;
   water?: Object3D;
-  lowerCeiling?: Object3D;
   arrivalResident?: Object3D;
   livingResident?: Object3D;
   terraceResident?: Object3D;
@@ -80,8 +81,6 @@ type AnimatedNodes = {
   glassMaterials: MeshStandardMaterial[];
   metalMaterials: MeshStandardMaterial[];
   waterMaterial?: MeshStandardMaterial;
-  roofY: number;
-  upperY: number;
   leftDoorX: number;
   rightDoorX: number;
   entryRotation: number;
@@ -157,6 +156,9 @@ function useVillaSurfaceMaps(): VillaSurfaceMaps {
     "/materials/wood-floor/albedo-1k.jpg",
     "/materials/wood-floor/normal-gl-1k.jpg",
     "/materials/wood-floor/roughness-1k.jpg",
+    "/materials/fabric/diff-640.webp",
+    "/materials/fabric/normal-640.webp",
+    "/materials/fabric/roughness-640.webp",
   ]);
 
   useEffect(() => {
@@ -167,12 +169,19 @@ function useVillaSurfaceMaps(): VillaSurfaceMaps {
       texture.wrapT = RepeatWrapping;
       texture.anisotropy = maxAnisotropy;
       texture.colorSpace =
-        index === 0 || index === 3 || index === 6
+        index === 0 || index === 3 || index === 6 || index === 9
           ? SRGBColorSpace
           : NoColorSpace;
 
       const materialIndex = Math.floor(index / 3);
-      const repeat = materialIndex === 0 ? 3.5 : materialIndex === 1 ? 2.2 : 3;
+      const repeat =
+        materialIndex === 0
+          ? 3.5
+          : materialIndex === 1
+            ? 2.2
+            : materialIndex === 2
+              ? 3
+              : 4.5;
       texture.repeat.set(repeat, repeat);
       texture.needsUpdate = true;
     });
@@ -184,6 +193,11 @@ function useVillaSurfaceMaps(): VillaSurfaceMaps {
         color: textures[0],
         normal: textures[1],
         roughness: textures[2],
+      },
+      fabric: {
+        color: textures[9],
+        normal: textures[10],
+        roughness: textures[11],
       },
       marble: {
         color: textures[3],
@@ -219,6 +233,47 @@ function namedObject(root: Object3D, names: readonly string[]) {
     if (match) return match;
   }
   return undefined;
+}
+
+function ensureBoxProjectedUvs(mesh: Mesh) {
+  const geometry = mesh.geometry;
+  if (geometry.getAttribute("uv")) return;
+
+  const position = geometry.getAttribute("position");
+  const normal = geometry.getAttribute("normal");
+  if (!position || !normal) return;
+
+  geometry.computeBoundingBox();
+  const bounds = geometry.boundingBox;
+  if (!bounds) return;
+
+  const rangeX = Math.max(bounds.max.x - bounds.min.x, 0.0001);
+  const rangeY = Math.max(bounds.max.y - bounds.min.y, 0.0001);
+  const rangeZ = Math.max(bounds.max.z - bounds.min.z, 0.0001);
+  const uv = new Float32Array(position.count * 2);
+
+  for (let index = 0; index < position.count; index += 1) {
+    const x = position.getX(index);
+    const y = position.getY(index);
+    const z = position.getZ(index);
+    const nx = Math.abs(normal.getX(index));
+    const ny = Math.abs(normal.getY(index));
+    const nz = Math.abs(normal.getZ(index));
+    const offset = index * 2;
+
+    if (ny >= nx && ny >= nz) {
+      uv[offset] = (x - bounds.min.x) / rangeX;
+      uv[offset + 1] = (z - bounds.min.z) / rangeZ;
+    } else if (nx >= nz) {
+      uv[offset] = (z - bounds.min.z) / rangeZ;
+      uv[offset + 1] = (y - bounds.min.y) / rangeY;
+    } else {
+      uv[offset] = (x - bounds.min.x) / rangeX;
+      uv[offset + 1] = (y - bounds.min.y) / rangeY;
+    }
+  }
+
+  geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2));
 }
 
 function OliveTree({
@@ -362,7 +417,7 @@ function Landscape() {
       </mesh>
 
       <RoundedBox
-        args={[23.8, 0.5, 24]}
+        args={[19, 0.5, 20.4]}
         radius={0.16}
         smoothness={5}
         position={[0, -0.28, 0]}
@@ -392,41 +447,6 @@ function Landscape() {
         >
           <meshStandardMaterial color="#dfd8ca" roughness={0.8} />
         </RoundedBox>
-      ))}
-
-      <RoundedBox
-        args={[0.46, 1.9, 15.8]}
-        radius={0.055}
-        smoothness={4}
-        position={[-8.1, 0.55, -0.2]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color="#9d9586" roughness={0.9} />
-      </RoundedBox>
-      <RoundedBox
-        args={[0.42, 1.6, 13.5]}
-        radius={0.05}
-        smoothness={4}
-        position={[8.15, 0.42, -1.25]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color="#9d9586" roughness={0.9} />
-      </RoundedBox>
-
-      {[-6.8, -4.4, -2, 0.4, 2.8, 5.2].map((z, index) => (
-        <mesh
-          key={z}
-          position={[-8.34, 0.58, z]}
-          receiveShadow
-        >
-          <boxGeometry args={[0.02, 1.45, 0.035]} />
-          <meshStandardMaterial
-            color={index % 2 ? "#c8bca7" : "#887f71"}
-            roughness={0.92}
-          />
-        </mesh>
       ))}
 
       {OLIVE_TREES.map((tree, index) => (
@@ -468,16 +488,6 @@ function Landscape() {
       </group>
       <DistantRidge />
 
-      <RoundedBox
-        args={[23.8, 0.72, 0.72]}
-        radius={0.08}
-        smoothness={4}
-        position={[0, -0.08, -11.65]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color="#81796d" roughness={0.92} />
-      </RoundedBox>
     </group>
   );
 }
@@ -562,8 +572,6 @@ function VillaAsset({
     warmMaterials: [],
     glassMaterials: [],
     metalMaterials: [],
-    roofY: 0,
-    upperY: 0,
     leftDoorX: 0,
     rightDoorX: 0,
     entryRotation: 0,
@@ -576,13 +584,6 @@ function VillaAsset({
     const model = root.current;
     if (!model) return;
 
-    const roof = namedObject(model, [
-      "RoofCanopy",
-      "Roof",
-      "RoofAssembly",
-      "UpperRoof",
-    ]);
-    const upper = namedObject(model, ["UpperFloor", "UpperStorey"]);
     const leftDoor = namedObject(model, [
       "Door_Sliding_Left",
       "DoorLeft",
@@ -599,7 +600,6 @@ function VillaAsset({
       "WaterSurface",
       "PoolWater",
     ]);
-    const lowerCeiling = namedObject(model, ["LowerFloor_Ceiling"]);
     const arrivalResident = namedObject(model, ["Resident_Arrival"]);
     const livingResident = namedObject(model, ["Resident_Living"]);
     const terraceResident = namedObject(model, ["Resident_Terrace"]);
@@ -635,6 +635,17 @@ function VillaAsset({
       const materials = Array.isArray(object.material)
         ? object.material
         : [object.material];
+      if (
+        materials.some(
+          (material) =>
+            material instanceof MeshStandardMaterial &&
+            /board_marked_concrete|mineral_plaster|travertine|oak|thermowood|basalt|ground_clay|fabric_/i.test(
+              material.name,
+            ),
+        )
+      ) {
+        ensureBoxProjectedUvs(object);
+      }
       for (const material of materials) {
         if (!(material instanceof MeshStandardMaterial)) continue;
         if (seenMaterials.has(material)) continue;
@@ -658,6 +669,24 @@ function VillaAsset({
           material.color.set(
             /smoked/i.test(material.name) ? "#6c4d38" : "#aa7952",
           );
+        } else if (/thermowood/i.test(material.name)) {
+          applySurfaceMaps(material, surfaceMaps.wood, 0.18);
+          material.roughness = 0.72;
+          material.color.set("#8b6448");
+        } else if (/fabric_/i.test(material.name)) {
+          applySurfaceMaps(material, surfaceMaps.fabric, 0.22);
+          material.roughness = 0.92;
+          material.color.set(
+            /moss/i.test(material.name) ? "#7f8378" : "#ddd6c9",
+          );
+        } else if (/basalt/i.test(material.name)) {
+          applySurfaceMaps(material, surfaceMaps.concrete, 0.12);
+          material.roughness = 0.8;
+          material.color.set("#4d514e");
+        } else if (/ground_clay/i.test(material.name)) {
+          applySurfaceMaps(material, surfaceMaps.concrete, 0.1);
+          material.roughness = 0.96;
+          material.color.set("#82786c");
         }
 
         if (/glass/i.test(material.name)) {
@@ -710,13 +739,10 @@ function VillaAsset({
     });
 
     nodes.current = {
-      roof,
-      upper,
       leftDoor,
       rightDoor,
       entryDoor,
       water,
-      lowerCeiling,
       arrivalResident,
       livingResident,
       terraceResident,
@@ -724,8 +750,6 @@ function VillaAsset({
       glassMaterials,
       metalMaterials,
       waterMaterial,
-      roofY: roof?.position.y ?? 0,
-      upperY: upper?.position.y ?? 0,
       leftDoorX: leftDoor?.position.x ?? 0,
       rightDoorX: rightDoor?.position.x ?? 0,
       entryRotation: entryDoor?.rotation.y ?? 0,
@@ -742,15 +766,13 @@ function VillaAsset({
       rangeValue(p, 0.18, 0.29) * (1 - rangeValue(p, 0.61, 0.73));
     const entryOpen =
       rangeValue(p, 0.33, 0.44) * (1 - rangeValue(p, 0.58, 0.7));
-    const cutaway =
-      rangeValue(p, 0.56, 0.65) * (1 - rangeValue(p, 0.69, 0.78));
     const dusk = rangeValue(p, 0.66, 0.84);
     const stateNodes = nodes.current;
 
     if (stateNodes.leftDoor) {
       stateNodes.leftDoor.position.x = MathUtils.damp(
         stateNodes.leftDoor.position.x,
-        stateNodes.leftDoorX + facadeOpen * 2.05,
+        stateNodes.leftDoorX - facadeOpen * 2.05,
         8,
         delta,
       );
@@ -770,31 +792,6 @@ function VillaAsset({
         8,
         delta,
       );
-    }
-    if (stateNodes.roof) {
-      stateNodes.roof.position.y = MathUtils.damp(
-        stateNodes.roof.position.y,
-        stateNodes.roofY + cutaway * 4.1,
-        6,
-        delta,
-      );
-      stateNodes.roof.rotation.z = MathUtils.damp(
-        stateNodes.roof.rotation.z,
-        cutaway * -0.035,
-        6,
-        delta,
-      );
-    }
-    if (stateNodes.upper) {
-      stateNodes.upper.position.y = MathUtils.damp(
-        stateNodes.upper.position.y,
-        stateNodes.upperY + cutaway * 3.25,
-        6,
-        delta,
-      );
-    }
-    if (stateNodes.lowerCeiling) {
-      stateNodes.lowerCeiling.visible = cutaway < 0.42;
     }
     if (stateNodes.water && !paused) {
       stateNodes.water.position.y =
@@ -1031,10 +1028,20 @@ export function VillaWorld({
       />
 
       <Landscape />
+      <VillaSiteBoundary
+        compact={isCompact}
+        progress={progress}
+        activeChapter={activeChapter}
+        reducedMotion={reducedMotion}
+      />
       <VillaAsset
         progress={progress}
         paused={paused}
         onReady={onReady}
+      />
+      <VillaInteriorDetails
+        compact={isCompact}
+        castShadow
       />
       <SurveyLines progress={progress} />
       <StudioOfficeWorld
