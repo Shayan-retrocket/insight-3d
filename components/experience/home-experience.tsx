@@ -295,6 +295,21 @@ export function HomeExperience() {
           </strong>
         </div>
 
+        <aside
+          className={styles.sceneFacts}
+          aria-label={`${VILLA_STORY_CHAPTERS[activeChapter].label} details`}
+        >
+          <span>Material + measure</span>
+          <dl>
+            {VILLA_STORY_CHAPTERS[activeChapter].details.map((detail) => (
+              <div key={detail.label}>
+                <dt>{detail.label}</dt>
+                <dd>{detail.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+
         {activeChapter === 5 ? (
           <>
             <div className={styles.motionCompass} aria-hidden="true">
@@ -314,7 +329,7 @@ export function HomeExperience() {
         ) : null}
 
         <p className={styles.loadingState} aria-live="polite">
-          {canvasReady ? "3D villa ready" : "Building the villa…"}
+          {canvasReady ? "3D residence ready" : "Preparing the architecture…"}
         </p>
       </div>
 

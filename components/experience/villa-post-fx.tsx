@@ -23,42 +23,40 @@ export function VillaPostFx({
   activeChapter,
   compact,
 }: VillaPostFxProps) {
-  const interiorFocus = activeChapter === 4 ? 0.045 : 0;
-  const bloomIntensity =
-    activeChapter === 6 ? (compact ? 0.17 : 0.32) : compact ? 0.035 : 0.06;
+  if (compact) return null;
+
+  const interiorFocus =
+    activeChapter === 4 || activeChapter === 5 ? 0.16 : 0;
+  const bloomIntensity = activeChapter === 6 ? 0.28 : 0.032;
 
   return (
     <EffectComposer
       multisampling={0}
       enableNormalPass={false}
-      resolutionScale={compact ? 0.72 : 1}
+      resolutionScale={1}
     >
       <SMAA />
       <Bloom
         mipmapBlur
         intensity={bloomIntensity}
-        luminanceThreshold={0.9}
-        luminanceSmoothing={0.18}
+        luminanceThreshold={0.86}
+        luminanceSmoothing={0.14}
       />
-      {!compact ? (
-        <DepthOfField
-          focusDistance={0.012}
-          focalLength={0.008}
-          bokehScale={interiorFocus}
-          resolutionScale={0.72}
-        />
-      ) : (
-        <></>
-      )}
+      <DepthOfField
+        focusDistance={0.016}
+        focalLength={0.012}
+        bokehScale={interiorFocus}
+        resolutionScale={0.68}
+      />
       <Noise
         premultiply
         blendFunction={BlendFunction.SOFT_LIGHT}
-        opacity={compact ? 0.018 : 0.028}
+        opacity={0.014}
       />
       <Vignette
         eskil={false}
-        offset={0.14}
-        darkness={compact ? 0.34 : 0.46}
+        offset={0.24}
+        darkness={0.27}
       />
     </EffectComposer>
   );

@@ -1,16 +1,24 @@
 "use client";
 
 import {
+  CAMERA_CHAPTER_STOP_INDEXES,
+  CAMERA_STOP_PROGRESS,
   CHAPTER_RANGES,
   DESKTOP_CAMERA_STOPS,
   DESKTOP_TARGET_STOPS,
   MOBILE_CAMERA_STOPS,
   MOBILE_TARGET_STOPS,
-  clamp01,
   interpolateStops,
   smoothstep01,
 } from "@/lib/villa-story";
-import { Line } from "@react-three/drei";
+import {
+  Environment,
+  Instance,
+  Instances,
+  Line,
+  RoundedBox,
+  useTexture,
+} from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
 import { useEffect, useMemo, useRef } from "react";
@@ -20,8 +28,16 @@ import {
   Group,
   MathUtils,
   Mesh,
+  MeshPhysicalMaterial,
   MeshStandardMaterial,
+  NoColorSpace,
   Object3D,
+  PointLight,
+  PerspectiveCamera,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Texture,
+  Vector2,
   Vector3,
 } from "three";
 import { InsightVillaModel } from "./insight-villa-model";
@@ -36,6 +52,18 @@ type VillaWorldProps = {
 
 type Vec3 = [number, number, number];
 
+type SurfaceMapSet = Readonly<{
+  color: Texture;
+  normal: Texture;
+  roughness: Texture;
+}>;
+
+type VillaSurfaceMaps = Readonly<{
+  concrete: SurfaceMapSet;
+  marble: SurfaceMapSet;
+  wood: SurfaceMapSet;
+}>;
+
 type AnimatedNodes = {
   roof?: Object3D;
   upper?: Object3D;
@@ -48,6 +76,9 @@ type AnimatedNodes = {
   livingResident?: Object3D;
   terraceResident?: Object3D;
   warmMaterials: MeshStandardMaterial[];
+  glassMaterials: MeshStandardMaterial[];
+  metalMaterials: MeshStandardMaterial[];
+  waterMaterial?: MeshStandardMaterial;
   roofY: number;
   upperY: number;
   leftDoorX: number;
@@ -63,14 +94,8 @@ const OLIVE_TREES: ReadonlyArray<{
   scale: number;
   rotation: number;
 }> = [
-  { position: [-8.8, -0.15, 6.6], scale: 1.18, rotation: -0.4 },
-  { position: [-10.2, -0.15, 0.6], scale: 0.92, rotation: 0.7 },
-  { position: [-8.4, -0.15, -6.7], scale: 1.12, rotation: 0.2 },
-  { position: [9.2, -0.15, 5.7], scale: 1.04, rotation: -0.8 },
-  { position: [10.5, -0.15, -0.4], scale: 1.2, rotation: 0.1 },
-  { position: [8.7, -0.15, -7.4], scale: 0.9, rotation: 0.62 },
-  { position: [-4.9, -0.15, 10.9], scale: 0.75, rotation: -0.2 },
-  { position: [5.5, -0.15, 11.6], scale: 0.82, rotation: 0.48 },
+  { position: [-10.8, -0.06, -9.2], scale: 0.58, rotation: 0.2 },
+  { position: [10.9, -0.06, -9.4], scale: 0.54, rotation: 0.62 },
 ] as const;
 
 const STONES: ReadonlyArray<{ position: Vec3; scale: Vec3; rotation: number }> = [
@@ -91,8 +116,100 @@ const STONES: ReadonlyArray<{ position: Vec3; scale: Vec3; rotation: number }> =
   },
 ] as const;
 
+const GROUNDCOVER = Array.from({ length: 54 }, (_, index) => {
+  const side = index % 2 === 0 ? -1 : 1;
+  const laneIndex = Math.floor(index / 2);
+  return {
+    position: [
+      side * (7.5 + (laneIndex % 5) * 0.46),
+      0.04,
+      -8.2 + laneIndex * 0.64,
+    ] as Vec3,
+    scale: 0.22 + (index % 4) * 0.055,
+    rotation: index * 1.71,
+  };
+});
+
+const CYPRESS_TREES: ReadonlyArray<{
+  position: Vec3;
+  scale: number;
+}> = [
+  { position: [-9.2, 0.02, -9.4], scale: 1.15 },
+  { position: [-7.9, 0.02, -10.1], scale: 0.82 },
+  { position: [8.7, 0.02, -9.7], scale: 1.02 },
+  { position: [10.1, 0.02, -8.8], scale: 0.76 },
+] as const;
+
 function rangeValue(progress: number, start: number, end: number) {
   return smoothstep01((progress - start) / Math.max(end - start, 0.0001));
+}
+
+function useVillaSurfaceMaps(): VillaSurfaceMaps {
+  const gl = useThree((state) => state.gl);
+  const textures = useTexture([
+    "/materials/concrete/albedo-1k.jpg",
+    "/materials/concrete/normal-gl-1k.jpg",
+    "/materials/concrete/roughness-1k.jpg",
+    "/materials/marble/albedo-1k.jpg",
+    "/materials/marble/normal-gl-1k.jpg",
+    "/materials/marble/roughness-1k.jpg",
+    "/materials/wood-floor/albedo-1k.jpg",
+    "/materials/wood-floor/normal-gl-1k.jpg",
+    "/materials/wood-floor/roughness-1k.jpg",
+  ]);
+
+  useEffect(() => {
+    const maxAnisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    textures.forEach((texture, index) => {
+      texture.flipY = false;
+      texture.wrapS = RepeatWrapping;
+      texture.wrapT = RepeatWrapping;
+      texture.anisotropy = maxAnisotropy;
+      texture.colorSpace =
+        index === 0 || index === 3 || index === 6
+          ? SRGBColorSpace
+          : NoColorSpace;
+
+      const materialIndex = Math.floor(index / 3);
+      const repeat = materialIndex === 0 ? 3.5 : materialIndex === 1 ? 2.2 : 3;
+      texture.repeat.set(repeat, repeat);
+      texture.needsUpdate = true;
+    });
+  }, [gl, textures]);
+
+  return useMemo(
+    () => ({
+      concrete: {
+        color: textures[0],
+        normal: textures[1],
+        roughness: textures[2],
+      },
+      marble: {
+        color: textures[3],
+        normal: textures[4],
+        roughness: textures[5],
+      },
+      wood: {
+        color: textures[6],
+        normal: textures[7],
+        roughness: textures[8],
+      },
+    }),
+    [textures],
+  );
+}
+
+function applySurfaceMaps(
+  material: MeshStandardMaterial,
+  maps: SurfaceMapSet,
+  normalStrength: number,
+) {
+  material.map = maps.color;
+  material.normalMap = maps.normal;
+  material.normalScale = new Vector2(normalStrength, normalStrength);
+  material.roughnessMap = maps.roughness;
+  material.envMapIntensity = 1.08;
+  material.needsUpdate = true;
 }
 
 function namedObject(root: Object3D, names: readonly string[]) {
@@ -119,24 +236,24 @@ function OliveTree({
       scale={scale}
     >
       <mesh position={[0, 1.12, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.16, 0.28, 2.35, 9]} />
-        <meshStandardMaterial color="#625342" roughness={0.98} />
+        <cylinderGeometry args={[0.14, 0.29, 2.35, 14]} />
+        <meshStandardMaterial color="#5b4c3f" roughness={0.94} />
       </mesh>
       <mesh
         position={[-0.16, 2.12, 0]}
         rotation={[0, 0, -0.34]}
         castShadow
       >
-        <cylinderGeometry args={[0.09, 0.16, 1.55, 8]} />
-        <meshStandardMaterial color="#625342" roughness={1} />
+        <cylinderGeometry args={[0.075, 0.15, 1.55, 12]} />
+        <meshStandardMaterial color="#625044" roughness={0.96} />
       </mesh>
       <mesh
         position={[0.22, 2.05, 0.02]}
         rotation={[0.12, 0, 0.48]}
         castShadow
       >
-        <cylinderGeometry args={[0.08, 0.15, 1.35, 8]} />
-        <meshStandardMaterial color="#594c3e" roughness={1} />
+        <cylinderGeometry args={[0.07, 0.14, 1.35, 12]} />
+        <meshStandardMaterial color="#594a3e" roughness={0.96} />
       </mesh>
       {[
         [-0.52, 2.75, 0.03, 0.86],
@@ -151,11 +268,79 @@ function OliveTree({
           castShadow
           receiveShadow
         >
-          <dodecahedronGeometry args={[0.92, 1]} />
+          <sphereGeometry args={[0.92, 18, 12]} />
           <meshStandardMaterial
-            color={index % 2 === 0 ? "#66705a" : "#79806a"}
-            roughness={0.94}
+            color={index % 2 === 0 ? "#596653" : "#727b67"}
+            roughness={0.9}
             metalness={0}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function CypressTree({
+  position,
+  scale,
+}: {
+  position: Vec3;
+  scale: number;
+}) {
+  return (
+    <group position={position} scale={scale}>
+      <mesh position={[0, 1.2, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.14, 2.4, 12]} />
+        <meshStandardMaterial color="#51473c" roughness={0.96} />
+      </mesh>
+      <mesh position={[0, 2.55, 0]} castShadow receiveShadow>
+        <capsuleGeometry args={[0.48, 2.7, 10, 18]} />
+        <meshStandardMaterial color="#35493e" roughness={0.9} />
+      </mesh>
+      <mesh position={[-0.12, 3.18, 0.08]} scale={[0.68, 1.18, 0.68]}>
+        <sphereGeometry args={[0.48, 16, 12]} />
+        <meshStandardMaterial color="#425548" roughness={0.92} />
+      </mesh>
+    </group>
+  );
+}
+
+function MediterraneanGroundcover() {
+  return (
+    <Instances limit={GROUNDCOVER.length} castShadow receiveShadow>
+      <icosahedronGeometry args={[1, 2]} />
+      <meshStandardMaterial color="#69725e" roughness={0.98} />
+      {GROUNDCOVER.map((plant, index) => (
+        <Instance
+          key={index}
+          position={plant.position}
+          rotation={[0, plant.rotation, 0]}
+          scale={[
+            plant.scale * 1.45,
+            plant.scale * 0.58,
+            plant.scale,
+          ]}
+          color={index % 3 === 0 ? "#7b8068" : "#616d59"}
+        />
+      ))}
+    </Instances>
+  );
+}
+
+function DistantRidge() {
+  return (
+    <group position={[0, -1.2, 43]}>
+      {[-28, -18, -8, 4, 16, 28].map((x, index) => (
+        <mesh
+          key={x}
+          position={[x, index % 2 ? 2.5 : 1.7, index % 3]}
+          scale={[10.5, 2.6 + (index % 3) * 0.42, 3.8]}
+          receiveShadow
+        >
+          <icosahedronGeometry args={[1, 3]} />
+          <meshStandardMaterial
+            color={index % 2 ? "#657068" : "#707971"}
+            roughness={1}
           />
         </mesh>
       ))}
@@ -171,44 +356,85 @@ function Landscape() {
         rotation={[-Math.PI / 2, 0, 0]}
         receiveShadow
       >
-        <planeGeometry args={[90, 90]} />
-        <meshStandardMaterial color="#7b806f" roughness={1} />
+        <planeGeometry args={[120, 120]} />
+        <meshStandardMaterial color="#687064" roughness={1} />
       </mesh>
 
-      <mesh position={[0, -0.3, 0]} receiveShadow>
-        <boxGeometry args={[22.8, 0.38, 23]} />
-        <meshStandardMaterial color="#b5ad9e" roughness={0.93} />
-      </mesh>
+      <RoundedBox
+        args={[23.8, 0.5, 24]}
+        radius={0.16}
+        smoothness={5}
+        position={[0, -0.28, 0]}
+        receiveShadow
+      >
+        <meshStandardMaterial color="#aaa493" roughness={0.88} />
+      </RoundedBox>
 
-      <mesh position={[0, -0.07, 8.35]} receiveShadow>
-        <boxGeometry args={[7.1, 0.12, 7.2]} />
-        <meshStandardMaterial color="#cec6b8" roughness={0.89} />
-      </mesh>
+      <RoundedBox
+        args={[7.2, 0.12, 7.4]}
+        radius={0.045}
+        smoothness={4}
+        position={[-0.2, 0.035, 8.45]}
+        receiveShadow
+      >
+        <meshStandardMaterial color="#d3ccbe" roughness={0.78} />
+      </RoundedBox>
 
       {[-2.7, -1.35, 0, 1.35, 2.7].map((x) => (
-        <mesh
+        <RoundedBox
           key={x}
           position={[x, 0.01, 8.4]}
-          rotation={[-Math.PI / 2, 0, 0]}
+          args={[1.08, 0.065, 6.8]}
+          radius={0.025}
+          smoothness={3}
           receiveShadow
         >
-          <planeGeometry args={[1.08, 6.8]} />
-          <meshStandardMaterial color="#d8d1c4" roughness={0.9} />
-        </mesh>
+          <meshStandardMaterial color="#dfd8ca" roughness={0.8} />
+        </RoundedBox>
       ))}
 
-      <mesh position={[-7.85, 0.55, -0.2]} castShadow receiveShadow>
-        <boxGeometry args={[0.42, 1.9, 15.8]} />
-        <meshStandardMaterial color="#aaa18f" roughness={0.98} />
-      </mesh>
-      <mesh position={[7.85, 0.42, -1.25]} castShadow receiveShadow>
-        <boxGeometry args={[0.38, 1.6, 13.5]} />
-        <meshStandardMaterial color="#aaa18f" roughness={0.98} />
-      </mesh>
+      <RoundedBox
+        args={[0.46, 1.9, 15.8]}
+        radius={0.055}
+        smoothness={4}
+        position={[-8.1, 0.55, -0.2]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial color="#9d9586" roughness={0.9} />
+      </RoundedBox>
+      <RoundedBox
+        args={[0.42, 1.6, 13.5]}
+        radius={0.05}
+        smoothness={4}
+        position={[8.15, 0.42, -1.25]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial color="#9d9586" roughness={0.9} />
+      </RoundedBox>
+
+      {[-6.8, -4.4, -2, 0.4, 2.8, 5.2].map((z, index) => (
+        <mesh
+          key={z}
+          position={[-8.34, 0.58, z]}
+          receiveShadow
+        >
+          <boxGeometry args={[0.02, 1.45, 0.035]} />
+          <meshStandardMaterial
+            color={index % 2 ? "#c8bca7" : "#887f71"}
+            roughness={0.92}
+          />
+        </mesh>
+      ))}
 
       {OLIVE_TREES.map((tree, index) => (
         <OliveTree key={index} {...tree} />
       ))}
+      {CYPRESS_TREES.map((tree, index) => (
+        <CypressTree key={index} {...tree} />
+      ))}
+      <MediterraneanGroundcover />
 
       {STONES.map((stone, index) => (
         <mesh
@@ -219,31 +445,38 @@ function Landscape() {
           castShadow
           receiveShadow
         >
-          <dodecahedronGeometry args={[1, 1]} />
-          <meshStandardMaterial color="#9c9588" roughness={1} />
+          <icosahedronGeometry args={[1, 2]} />
+          <meshStandardMaterial color="#938c80" roughness={0.95} />
         </mesh>
       ))}
 
-      <group position={[0, -0.28, 18]}>
+      <group position={[0, -0.22, 28]}>
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
           receiveShadow
         >
-          <planeGeometry args={[90, 28, 1, 1]} />
+          <planeGeometry args={[140, 54, 1, 1]} />
           <meshPhysicalMaterial
-            color="#688987"
-            roughness={0.18}
-            metalness={0.05}
-            clearcoat={0.72}
-            clearcoatRoughness={0.13}
+            color="#547778"
+            roughness={0.13}
+            metalness={0.04}
+            clearcoat={0.88}
+            clearcoatRoughness={0.1}
           />
         </mesh>
       </group>
+      <DistantRidge />
 
-      <mesh position={[0, -0.12, -11.3]} castShadow receiveShadow>
-        <boxGeometry args={[22.8, 0.62, 0.65]} />
-        <meshStandardMaterial color="#8f8777" roughness={0.98} />
-      </mesh>
+      <RoundedBox
+        args={[23.8, 0.72, 0.72]}
+        radius={0.08}
+        smoothness={4}
+        position={[0, -0.08, -11.65]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial color="#81796d" roughness={0.92} />
+      </RoundedBox>
     </group>
   );
 }
@@ -323,8 +556,11 @@ function VillaAsset({
   onReady: () => void;
 }) {
   const root = useRef<Group>(null);
+  const surfaceMaps = useVillaSurfaceMaps();
   const nodes = useRef<AnimatedNodes>({
     warmMaterials: [],
+    glassMaterials: [],
+    metalMaterials: [],
     roofY: 0,
     upperY: 0,
     leftDoorX: 0,
@@ -357,25 +593,118 @@ function VillaAsset({
       "EntryDoorRight",
     ]);
     const entryDoor = namedObject(model, ["Door_Entry_Pivot", "EntryDoor"]);
-    const water = namedObject(model, ["WaterSurface", "PoolWater"]);
+    const water = namedObject(model, [
+      "Pool_WaterSurface",
+      "WaterSurface",
+      "PoolWater",
+    ]);
     const lowerCeiling = namedObject(model, ["LowerFloor_Ceiling"]);
     const arrivalResident = namedObject(model, ["Resident_Arrival"]);
     const livingResident = namedObject(model, ["Resident_Living"]);
     const terraceResident = namedObject(model, ["Resident_Terrace"]);
+    for (const resident of [
+      arrivalResident,
+      livingResident,
+      terraceResident,
+    ]) {
+      if (resident) resident.visible = false;
+    }
+    for (const treeName of [
+      "OliveTree_Courtyard",
+      "OliveTree_East",
+    ]) {
+      const tree = model.getObjectByName(treeName);
+      if (tree) tree.visible = false;
+    }
     const warmMaterials: MeshStandardMaterial[] = [];
+    const glassMaterials: MeshStandardMaterial[] = [];
+    const metalMaterials: MeshStandardMaterial[] = [];
+    const seenMaterials = new Set<MeshStandardMaterial>();
+    let waterMaterial: MeshStandardMaterial | undefined;
 
     model.traverse((object) => {
       if (!(object instanceof Mesh)) return;
+      object.castShadow =
+        !/glass|water|light|flute|reveal|artwork|handle/i.test(object.name) &&
+        /slab|wall|roof|canopy|parapet|sofa|bed|island|table|tree|planter|boulder|door|lounger|pergola|core|console/i.test(
+          object.name,
+        );
+      object.receiveShadow = !/water/i.test(object.name);
+
       const materials = Array.isArray(object.material)
         ? object.material
         : [object.material];
       for (const material of materials) {
+        if (!(material instanceof MeshStandardMaterial)) continue;
+        if (seenMaterials.has(material)) continue;
+        seenMaterials.add(material);
+
+        if (/board_marked_concrete|mineral_plaster/i.test(material.name)) {
+          applySurfaceMaps(material, surfaceMaps.concrete, 0.17);
+          material.roughness = 0.82;
+          material.color.set(
+            /mineral_plaster/i.test(material.name) ? "#e8e3da" : "#a5a197",
+          );
+        } else if (/travertine/i.test(material.name)) {
+          applySurfaceMaps(material, surfaceMaps.marble, 0.12);
+          material.roughness = 0.68;
+          material.color.set(
+            /light/i.test(material.name) ? "#e4d8c5" : "#c5ae8b",
+          );
+        } else if (/oak/i.test(material.name)) {
+          applySurfaceMaps(material, surfaceMaps.wood, 0.2);
+          material.roughness = 0.66;
+          material.color.set(
+            /smoked/i.test(material.name) ? "#6c4d38" : "#aa7952",
+          );
+        }
+
+        if (/glass/i.test(material.name)) {
+          material.transparent = true;
+          material.opacity = 0.2;
+          material.depthWrite = false;
+          material.roughness = 0.08;
+          material.metalness = 0;
+          material.envMapIntensity = 1.75;
+          if (material instanceof MeshPhysicalMaterial) {
+            material.transmission = 0.54;
+            material.thickness = 0.14;
+            material.ior = 1.46;
+            material.clearcoat = 0.48;
+            material.clearcoatRoughness = 0.1;
+          }
+          glassMaterials.push(material);
+        }
+
+        if (/bronze|metal|charcoal/i.test(material.name)) {
+          material.envMapIntensity = 1.42;
+          material.roughness = Math.min(material.roughness, 0.38);
+          metalMaterials.push(material);
+        }
+
         if (
-          material instanceof MeshStandardMaterial &&
-          /warm|light|emissive/i.test(material.name)
+          material.emissive.getHex() !== 0 ||
+          /interior_light|lamp|emissive/i.test(material.name)
         ) {
           warmMaterials.push(material);
         }
+
+        if (/pool_water/i.test(material.name)) {
+          waterMaterial = material;
+          material.transparent = true;
+          material.opacity = 0.82;
+          material.depthWrite = false;
+          material.roughness = 0.09;
+          material.envMapIntensity = 1.65;
+          if (material instanceof MeshPhysicalMaterial) {
+            material.transmission = 0.4;
+            material.thickness = 0.28;
+            material.ior = 1.333;
+            material.clearcoat = 1;
+            material.clearcoatRoughness = 0.06;
+          }
+        }
+        material.needsUpdate = true;
       }
     });
 
@@ -391,6 +720,9 @@ function VillaAsset({
       livingResident,
       terraceResident,
       warmMaterials,
+      glassMaterials,
+      metalMaterials,
+      waterMaterial,
       roofY: roof?.position.y ?? 0,
       upperY: upper?.position.y ?? 0,
       leftDoorX: leftDoor?.position.x ?? 0,
@@ -401,21 +733,23 @@ function VillaAsset({
       arrivalZ: arrivalResident?.position.z ?? 0,
     };
     onReady();
-  }, [onReady]);
+  }, [onReady, surfaceMaps]);
 
   useFrame((state, delta) => {
     const p = progress.current;
-    const doorOpen =
-      rangeValue(p, 0.34, 0.47) * (1 - rangeValue(p, 0.84, 0.96));
+    const facadeOpen =
+      rangeValue(p, 0.23, 0.36) * (1 - rangeValue(p, 0.82, 0.96));
+    const entryOpen =
+      rangeValue(p, 0.44, 0.57) * (1 - rangeValue(p, 0.76, 0.91));
     const cutaway =
-      rangeValue(p, 0.48, 0.62) * (1 - rangeValue(p, 0.75, 0.9));
-    const dusk = rangeValue(p, 0.79, 0.98);
+      rangeValue(p, 0.69, 0.78) * (1 - rangeValue(p, 0.84, 0.94));
+    const dusk = rangeValue(p, 0.82, 0.98);
     const stateNodes = nodes.current;
 
     if (stateNodes.leftDoor) {
       stateNodes.leftDoor.position.x = MathUtils.damp(
         stateNodes.leftDoor.position.x,
-        stateNodes.leftDoorX - doorOpen * 2.05,
+        stateNodes.leftDoorX + facadeOpen * 2.05,
         8,
         delta,
       );
@@ -423,7 +757,7 @@ function VillaAsset({
     if (stateNodes.rightDoor) {
       stateNodes.rightDoor.position.x = MathUtils.damp(
         stateNodes.rightDoor.position.x,
-        stateNodes.rightDoorX + doorOpen * 2.05,
+        stateNodes.rightDoorX + facadeOpen * 2.05,
         8,
         delta,
       );
@@ -431,7 +765,7 @@ function VillaAsset({
     if (stateNodes.entryDoor) {
       stateNodes.entryDoor.rotation.y = MathUtils.damp(
         stateNodes.entryDoor.rotation.y,
-        stateNodes.entryRotation - doorOpen * 1.05,
+        stateNodes.entryRotation - entryOpen * 1.32,
         8,
         delta,
       );
@@ -465,32 +799,16 @@ function VillaAsset({
       stateNodes.water.position.y =
         stateNodes.waterY + Math.sin(state.clock.elapsedTime * 0.55) * 0.008;
     }
+    if (stateNodes.waterMaterial && !paused) {
+      stateNodes.waterMaterial.roughness =
+        0.085 + Math.sin(state.clock.elapsedTime * 0.42) * 0.012;
+    }
     for (const material of stateNodes.warmMaterials) {
       // Three.js materials are intentionally updated inside the render loop.
       // eslint-disable-next-line react-hooks/immutability
-      material.emissiveIntensity = MathUtils.lerp(0.055, 1.6, dusk);
+      material.emissiveIntensity = MathUtils.lerp(0.12, 1.85, dusk);
     }
 
-    if (stateNodes.arrivalResident) {
-      const walk = smoothstep01(clamp01(p / 0.38));
-      stateNodes.arrivalResident.visible = p < 0.49;
-      stateNodes.arrivalResident.position.x = MathUtils.lerp(
-        stateNodes.arrivalX,
-        -2.35,
-        walk,
-      );
-      stateNodes.arrivalResident.position.z = MathUtils.lerp(
-        stateNodes.arrivalZ,
-        2.8,
-        walk,
-      );
-    }
-    if (stateNodes.livingResident) {
-      stateNodes.livingResident.visible = false;
-    }
-    if (stateNodes.terraceResident) {
-      stateNodes.terraceResident.visible = p > 0.86;
-    }
   });
 
   return (
@@ -513,10 +831,12 @@ export function VillaWorld({
   const desiredPosition = useRef(new Vector3());
   const desiredTarget = useRef(new Vector3());
   const morningSky = useMemo(() => new Color("#aebbb5"), []);
-  const afternoonSky = useMemo(() => new Color("#b8aa94"), []);
-  const duskSky = useMemo(() => new Color("#555b58"), []);
+  const afternoonSky = useMemo(() => new Color("#c0ad91"), []);
+  const duskSky = useMemo(() => new Color("#3c4647"), []);
   const colorScratch = useMemo(() => new Color(), []);
   const sun = useRef<DirectionalLight>(null);
+  const livingGlow = useRef<PointLight>(null);
+  const kitchenGlow = useRef<PointLight>(null);
   const isCompact = size.width < 760;
 
   useEffect(() => {
@@ -534,12 +854,34 @@ export function VillaWorld({
     camera.lookAt(currentTarget.current);
   }, [camera, isCompact]);
 
+  useEffect(() => {
+    if (!reducedMotion) return;
+    const cameraStops = isCompact
+      ? MOBILE_CAMERA_STOPS
+      : DESKTOP_CAMERA_STOPS;
+    const targetStops = isCompact
+      ? MOBILE_TARGET_STOPS
+      : DESKTOP_TARGET_STOPS;
+    const index =
+      CAMERA_CHAPTER_STOP_INDEXES[
+        Math.min(activeChapter, CAMERA_CHAPTER_STOP_INDEXES.length - 1)
+      ];
+    const position = cameraStops[index];
+    const target = targetStops[index];
+
+    currentPosition.current.set(...position);
+    currentTarget.current.set(...target);
+    camera.position.copy(currentPosition.current);
+    camera.lookAt(currentTarget.current);
+  }, [activeChapter, camera, isCompact, reducedMotion]);
+
+  // R3F owns a mutable Three.js camera; its pose and lens animate per frame.
+  // eslint-disable-next-line react-hooks/immutability
   useFrame((_, delta) => {
     const sourceProgress = progress.current;
-    const chapterRange = CHAPTER_RANGES[activeChapter];
     const p =
-      reducedMotion && chapterRange
-        ? (chapterRange.start + chapterRange.end) * 0.5
+      reducedMotion
+        ? activeChapter / Math.max(CHAPTER_RANGES.length - 1, 1)
         : sourceProgress;
     const cameraStops = isCompact
       ? MOBILE_CAMERA_STOPS
@@ -547,8 +889,16 @@ export function VillaWorld({
     const targetStops = isCompact
       ? MOBILE_TARGET_STOPS
       : DESKTOP_TARGET_STOPS;
-    const cameraPoint = interpolateStops(p, cameraStops);
-    const targetPoint = interpolateStops(p, targetStops);
+    const cameraPoint = interpolateStops(
+      p,
+      cameraStops,
+      CAMERA_STOP_PROGRESS,
+    );
+    const targetPoint = interpolateStops(
+      p,
+      targetStops,
+      CAMERA_STOP_PROGRESS,
+    );
 
     const nextPosition = desiredPosition.current;
     const nextTarget = desiredTarget.current;
@@ -573,6 +923,26 @@ export function VillaWorld({
     );
     camera.position.copy(currentPosition.current);
     camera.lookAt(currentTarget.current);
+    if (camera instanceof PerspectiveCamera) {
+      const interiorWide =
+        rangeValue(p, 0.54, 0.64) * (1 - rangeValue(p, 0.87, 0.97));
+      const desiredFov = MathUtils.lerp(
+        isCompact ? 31 : 27,
+        48,
+        interiorWide,
+      );
+      const nextFov = MathUtils.damp(
+        camera.fov,
+        desiredFov,
+        reducedMotion ? 12 : 5.4,
+        Math.min(delta, 0.05),
+      );
+      if (Math.abs(nextFov - camera.fov) > 0.001) {
+        // eslint-disable-next-line react-hooks/immutability
+        camera.fov = nextFov;
+        camera.updateProjectionMatrix();
+      }
+    }
 
     const dusk = rangeValue(p, 0.72, 1);
     const afternoon = rangeValue(p, 0.22, 0.54);
@@ -586,48 +956,75 @@ export function VillaWorld({
     if (sun.current) {
       sun.current.position.x = MathUtils.lerp(-8, 7, p);
       sun.current.position.y = MathUtils.lerp(13, 5.8, dusk);
-      sun.current.intensity = MathUtils.lerp(4.3, 2.25, dusk);
+      sun.current.intensity = MathUtils.lerp(3.1, 1.65, dusk);
       sun.current.color.setRGB(
         MathUtils.lerp(1, 1, dusk),
         MathUtils.lerp(0.96, 0.67, dusk),
         MathUtils.lerp(0.84, 0.43, dusk),
       );
     }
+    if (livingGlow.current) {
+      livingGlow.current.intensity = MathUtils.lerp(1.2, 8.5, dusk);
+    }
+    if (kitchenGlow.current) {
+      kitchenGlow.current.intensity = MathUtils.lerp(0.9, 6.5, dusk);
+    }
   });
 
   return (
     <>
       <color attach="background" args={["#aebbb5"]} />
-      <fog attach="fog" args={["#aebbb5", 23, 74]} />
-      <hemisphereLight args={["#eef3ec", "#544a3d", 1.55]} />
-      <ambientLight color="#c9d0c8" intensity={0.32} />
+      <fog attach="fog" args={["#aebbb5", 34, 105]} />
+      <Environment
+        files="/environments/kloppenheim-03-puresky-1k.hdr"
+        environmentIntensity={0.8}
+      />
+      <hemisphereLight args={["#eef3ec", "#51483e", 1.25]} />
+      <ambientLight color="#cfd5ce" intensity={0.22} />
       <directionalLight
         ref={sun}
         position={[-8, 13, 8]}
-        intensity={4.3}
+        intensity={3.1}
         castShadow
         shadow-bias={-0.00016}
-        shadow-normalBias={0.028}
-        shadow-mapSize={isCompact ? [1024, 1024] : [1536, 1536]}
+        shadow-normalBias={0.021}
+        shadow-mapSize={isCompact ? [1024, 1024] : [2048, 2048]}
         shadow-camera-near={0.5}
-        shadow-camera-far={46}
-        shadow-camera-left={-16}
-        shadow-camera-right={16}
-        shadow-camera-top={16}
-        shadow-camera-bottom={-16}
+        shadow-camera-far={54}
+        shadow-camera-left={-18}
+        shadow-camera-right={18}
+        shadow-camera-top={18}
+        shadow-camera-bottom={-18}
       />
       <pointLight
+        ref={livingGlow}
         position={[-2.3, 1.7, -1.8]}
         color="#ffb86b"
-        intensity={11}
-        distance={5.5}
+        intensity={1.2}
+        distance={6.5}
         decay={2}
       />
       <pointLight
+        ref={kitchenGlow}
         position={[2.3, 2.15, -2.2]}
         color="#ffd09a"
-        intensity={8}
-        distance={5}
+        intensity={0.9}
+        distance={6}
+        decay={2}
+      />
+      <rectAreaLight
+        position={[0, 2.62, 1.85]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        width={6.4}
+        height={2.2}
+        color="#fff1dd"
+        intensity={2.6}
+      />
+      <pointLight
+        position={[0.4, 0.24, 5]}
+        color="#67c5c3"
+        intensity={1.6}
+        distance={7}
         decay={2}
       />
 

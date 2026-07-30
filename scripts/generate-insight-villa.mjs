@@ -2,10 +2,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  BoxGeometry,
-  CapsuleGeometry,
+  ConeGeometry,
   CylinderGeometry,
   Group,
+  IcosahedronGeometry,
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -15,6 +15,7 @@ import {
   TorusGeometry,
 } from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 class NodeFileReader {
   result = null;
@@ -46,29 +47,37 @@ const sourcePath = resolve(
 );
 
 const materials = {
-  travertine: new MeshStandardMaterial({
+  travertine: new MeshPhysicalMaterial({
     name: "Travertine_Warm",
     color: "#c9b89d",
-    roughness: 0.82,
+    roughness: 0.78,
     metalness: 0.01,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.72,
   }),
-  travertineLight: new MeshStandardMaterial({
+  travertineLight: new MeshPhysicalMaterial({
     name: "Travertine_Light",
     color: "#e7ddcc",
-    roughness: 0.74,
+    roughness: 0.7,
     metalness: 0.01,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.68,
   }),
-  bronze: new MeshStandardMaterial({
+  bronze: new MeshPhysicalMaterial({
     name: "Bronze_Architectural",
     color: "#54483c",
-    roughness: 0.32,
-    metalness: 0.72,
+    roughness: 0.28,
+    metalness: 0.78,
+    clearcoat: 0.14,
+    clearcoatRoughness: 0.34,
   }),
-  bronzeWarm: new MeshStandardMaterial({
+  bronzeWarm: new MeshPhysicalMaterial({
     name: "Bronze_Warm",
     color: "#8e6747",
-    roughness: 0.28,
-    metalness: 0.68,
+    roughness: 0.25,
+    metalness: 0.76,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.28,
   }),
   glass: new MeshStandardMaterial({
     name: "Low_Iron_Glass",
@@ -79,17 +88,21 @@ const materials = {
     opacity: 0.42,
     depthWrite: false,
   }),
-  oak: new MeshStandardMaterial({
+  oak: new MeshPhysicalMaterial({
     name: "Smoked_Oak",
     color: "#574235",
-    roughness: 0.68,
+    roughness: 0.62,
     metalness: 0,
+    clearcoat: 0.07,
+    clearcoatRoughness: 0.74,
   }),
-  oakLight: new MeshStandardMaterial({
+  oakLight: new MeshPhysicalMaterial({
     name: "Natural_Oak",
     color: "#a77c54",
-    roughness: 0.72,
+    roughness: 0.66,
     metalness: 0,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.78,
   }),
   charcoal: new MeshStandardMaterial({
     name: "Charcoal_Metal",
@@ -150,17 +163,23 @@ const materials = {
     roughness: 0.94,
     metalness: 0,
   }),
-  fabric: new MeshStandardMaterial({
+  fabric: new MeshPhysicalMaterial({
     name: "Fabric_Bone",
     color: "#d7cdbd",
     roughness: 1,
     metalness: 0,
+    sheen: 0.4,
+    sheenColor: "#efe4d5",
+    sheenRoughness: 0.82,
   }),
-  fabricDark: new MeshStandardMaterial({
+  fabricDark: new MeshPhysicalMaterial({
     name: "Fabric_Moss",
     color: "#6e7464",
     roughness: 1,
     metalness: 0,
+    sheen: 0.34,
+    sheenColor: "#9ba18e",
+    sheenRoughness: 0.86,
   }),
   warmLight: new MeshStandardMaterial({
     name: "Warm_Interior_Light",
@@ -186,6 +205,51 @@ const materials = {
     name: "Resident_Rust",
     color: "#9a6650",
     roughness: 0.86,
+    metalness: 0,
+  }),
+  deck: new MeshPhysicalMaterial({
+    name: "Thermowood_Deck",
+    color: "#76563f",
+    roughness: 0.64,
+    metalness: 0,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.76,
+  }),
+  stoneDark: new MeshPhysicalMaterial({
+    name: "Basalt_Honed",
+    color: "#343935",
+    roughness: 0.54,
+    metalness: 0.08,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.48,
+  }),
+  terracotta: new MeshPhysicalMaterial({
+    name: "Terracotta_Accent",
+    color: "#a9654c",
+    roughness: 0.78,
+    metalness: 0,
+    clearcoat: 0.04,
+  }),
+  ceramic: new MeshPhysicalMaterial({
+    name: "Ceramic_OffWhite",
+    color: "#eee5d7",
+    roughness: 0.34,
+    metalness: 0,
+    clearcoat: 0.46,
+    clearcoatRoughness: 0.22,
+  }),
+  foliageLight: new MeshStandardMaterial({
+    name: "Foliage_SilverSage",
+    color: "#89927a",
+    roughness: 0.94,
+    metalness: 0,
+  }),
+  waterLight: new MeshStandardMaterial({
+    name: "Pool_SubmergedLight",
+    color: "#8ac3ba",
+    emissive: "#63d6cc",
+    emissiveIntensity: 1.5,
+    roughness: 0.5,
     metalness: 0,
   }),
 };
@@ -223,10 +287,35 @@ function addMesh(
 }
 
 function addBox(parent, name, size, position, material, options = {}) {
-  return addMesh(parent, name, new BoxGeometry(...size), material, {
+  const {
+    radius = Math.min(Math.min(...size) * 0.16, 0.085),
+    segments = 2,
+    ...meshOptions
+  } = options;
+  const architecturalRadiusLimit =
+    /floor|wall|roof|slab|soffit|facade|portal|entry|door|canopy|parapet|pergola|pool|coping|deck_base|site|path|paver|planter/i.test(
+      name,
+    )
+      ? 0.026
+      : 0.09;
+  const safeRadius = Math.max(
+    0.0015,
+    Math.min(radius, architecturalRadiusLimit, Math.min(...size) * 0.45),
+  );
+  return addMesh(
+    parent,
+    name,
+    new RoundedBoxGeometry(
+      ...size,
+      Math.max(1, Math.min(segments, 3)),
+      safeRadius,
+    ),
+    material,
+    {
     position,
-    ...options,
-  });
+      ...meshOptions,
+    },
+  );
 }
 
 function addCylinder(
@@ -314,6 +403,7 @@ function addPlanter(parent, name, position, width = 1.4, depth = 0.72) {
     [width, 0.38, depth],
     [0, 0.19, 0],
     materials.concrete,
+    { radius: 0.055, segments: 4 },
   );
   addBox(
     planter,
@@ -321,6 +411,23 @@ function addPlanter(parent, name, position, width = 1.4, depth = 0.72) {
     [width - 0.14, 0.055, depth - 0.14],
     [0, 0.4, 0],
     materials.soil,
+    { radius: 0.025, segments: 3 },
+  );
+  addBox(
+    planter,
+    `${name}_RimFront`,
+    [width + 0.04, 0.06, 0.09],
+    [0, 0.4, depth / 2 - 0.025],
+    materials.travertine,
+    { radius: 0.018 },
+  );
+  addBox(
+    planter,
+    `${name}_RimBack`,
+    [width + 0.04, 0.06, 0.09],
+    [0, 0.4, -depth / 2 + 0.025],
+    materials.travertine,
+    { radius: 0.018 },
   );
 
   const plantCount = Math.max(3, Math.round(width * 4));
@@ -341,11 +448,64 @@ function addPlanter(parent, name, position, width = 1.4, depth = 0.72) {
   return planter;
 }
 
-function addOliveTree(parent, position) {
-  const tree = createGroup(parent, "OliveTree_Courtyard", {
+function addGrassCluster(parent, name, position, scale = 1) {
+  const cluster = createGroup(parent, name, { role: "ornamental-grass" });
+  cluster.position.set(...position);
+  for (let index = 0; index < 7; index += 1) {
+    const angle = (index / 7) * Math.PI * 2;
+    const material =
+      index % 3 === 0 ? materials.foliageLight : materials.sage;
+    addMesh(
+      cluster,
+      `${name}_Blade_${String(index + 1).padStart(2, "0")}`,
+      new ConeGeometry(0.045, 0.72 + (index % 2) * 0.16, 7),
+      material,
+      {
+        position: [
+          Math.cos(angle) * 0.09,
+          (0.36 + (index % 2) * 0.08) * scale,
+          Math.sin(angle) * 0.09,
+        ],
+        rotation: [
+          Math.cos(angle) * 0.15,
+          angle,
+          Math.sin(angle) * 0.18,
+        ],
+        scale: [scale, scale, scale],
+      },
+    );
+  }
+  return cluster;
+}
+
+function addBoulder(parent, name, position, scale) {
+  return addMesh(
+    parent,
+    name,
+    new IcosahedronGeometry(0.5, 1),
+    materials.travertine,
+    {
+      position,
+      rotation: [0.17, 0.42, -0.08],
+      scale,
+    },
+  );
+}
+
+function addOliveTree(parent, name, position) {
+  const tree = createGroup(parent, name, {
     role: "landmark",
   });
   tree.position.set(...position);
+  addCylinder(
+    tree,
+    "OliveTree_StoneRing",
+    0.72,
+    0.76,
+    0.22,
+    [0, 0.11, 0],
+    materials.travertine,
+  );
   addCylinder(
     tree,
     "OliveTree_Trunk",
@@ -355,6 +515,22 @@ function addOliveTree(parent, position) {
     [0, 1.02, 0],
     materials.oak,
   );
+  [
+    [-0.13, 1.7, 0.04, 0.12, 0, 0.48],
+    [0.16, 1.83, -0.04, -0.18, 0.06, -0.42],
+    [0.02, 1.92, 0.1, 0.38, 0.03, 0.05],
+  ].forEach(([x, y, z, rx, ry, rz], index) => {
+    addCylinder(
+      tree,
+      `OliveTree_Branch_${index + 1}`,
+      0.055,
+      0.09,
+      1.0,
+      [x, y, z],
+      materials.oak,
+      { rotation: [rx, ry, rz] },
+    );
+  });
   [
     [-0.34, 2.0, 0.05, 0.62],
     [0.3, 2.18, -0.08, 0.7],
@@ -376,17 +552,114 @@ function addOliveTree(parent, position) {
   return tree;
 }
 
+function addPottedPlant(parent, name, position, scale = 1) {
+  const plant = createGroup(parent, name, { role: "interior-plant" });
+  plant.position.set(...position);
+  plant.scale.setScalar(scale);
+  addCylinder(
+    plant,
+    `${name}_Pot`,
+    0.3,
+    0.22,
+    0.46,
+    [0, 0.23, 0],
+    materials.terracotta,
+  );
+  addCylinder(
+    plant,
+    `${name}_Soil`,
+    0.26,
+    0.26,
+    0.035,
+    [0, 0.46, 0],
+    materials.soil,
+  );
+  for (let index = 0; index < 8; index += 1) {
+    const angle = (index / 8) * Math.PI * 2;
+    const radius = 0.12 + (index % 2) * 0.07;
+    addCylinder(
+      plant,
+      `${name}_Stem_${String(index + 1).padStart(2, "0")}`,
+      0.018,
+      0.024,
+      0.72 + (index % 3) * 0.12,
+      [
+        Math.cos(angle) * radius * 0.4,
+        0.79 + (index % 3) * 0.06,
+        Math.sin(angle) * radius * 0.4,
+      ],
+      materials.olive,
+      { rotation: [Math.cos(angle) * 0.18, angle, Math.sin(angle) * 0.2] },
+    );
+    addMesh(
+      plant,
+      `${name}_Leaf_${String(index + 1).padStart(2, "0")}`,
+      new SphereGeometry(0.2, 12, 8),
+      index % 2 ? materials.olive : materials.foliageLight,
+      {
+        position: [
+          Math.cos(angle) * radius,
+          1.13 + (index % 3) * 0.08,
+          Math.sin(angle) * radius,
+        ],
+        rotation: [0, angle, 0],
+        scale: [1.65, 0.34, 0.72],
+      },
+    );
+  }
+  return plant;
+}
+
+function addOutdoorLounger(parent, name, position, rotation = 0) {
+  const lounger = createGroup(parent, name, { role: "outdoor-furniture" });
+  lounger.position.set(...position);
+  lounger.rotation.y = rotation;
+  addBox(
+    lounger,
+    `${name}_Frame`,
+    [0.9, 0.12, 2.25],
+    [0, 0.24, 0],
+    materials.deck,
+    { radius: 0.04, segments: 4 },
+  );
+  addBox(
+    lounger,
+    `${name}_Cushion`,
+    [0.8, 0.16, 1.45],
+    [0, 0.37, 0.32],
+    materials.fabric,
+    { radius: 0.075, segments: 5 },
+  );
+  addBox(
+    lounger,
+    `${name}_Backrest`,
+    [0.8, 0.18, 0.9],
+    [0, 0.68, -0.73],
+    materials.fabricDark,
+    {
+      rotation: [0.5, 0, 0],
+      radius: 0.075,
+      segments: 5,
+    },
+  );
+  return lounger;
+}
+
 function addSofa(parent) {
   const sofa = createGroup(parent, "Living_Sofa", { role: "furniture" });
-  sofa.position.set(-1.55, 0.24, -0.92);
+  sofa.position.set(-2.05, 0.24, -0.92);
   sofa.rotation.y = -0.08;
-  addBox(sofa, "Sofa_Base", [2.48, 0.28, 0.92], [0, 0, 0], materials.oak);
+  addBox(sofa, "Sofa_Base", [2.48, 0.28, 0.92], [0, 0, 0], materials.oak, {
+    radius: 0.07,
+    segments: 5,
+  });
   addBox(
     sofa,
     "Sofa_Seat_Left",
     [1.08, 0.18, 0.72],
     [-0.58, 0.25, 0.03],
     materials.fabric,
+    { radius: 0.08, segments: 5 },
   );
   addBox(
     sofa,
@@ -394,6 +667,7 @@ function addSofa(parent) {
     [1.08, 0.18, 0.72],
     [0.58, 0.25, 0.03],
     materials.fabric,
+    { radius: 0.08, segments: 5 },
   );
   addBox(
     sofa,
@@ -401,7 +675,7 @@ function addSofa(parent) {
     [1.08, 0.68, 0.18],
     [-0.58, 0.56, -0.38],
     materials.fabricDark,
-    { rotation: [-0.1, 0, 0] },
+    { rotation: [-0.1, 0, 0], radius: 0.08, segments: 5 },
   );
   addBox(
     sofa,
@@ -409,14 +683,49 @@ function addSofa(parent) {
     [1.08, 0.68, 0.18],
     [0.58, 0.56, -0.38],
     materials.fabricDark,
-    { rotation: [-0.1, 0, 0] },
+    { rotation: [-0.1, 0, 0], radius: 0.08, segments: 5 },
   );
+  addBox(
+    sofa,
+    "Sofa_Arm_Left",
+    [0.18, 0.48, 0.86],
+    [-1.18, 0.27, 0],
+    materials.fabricDark,
+    { radius: 0.07, segments: 4 },
+  );
+  addBox(
+    sofa,
+    "Sofa_Arm_Right",
+    [0.18, 0.48, 0.86],
+    [1.18, 0.27, 0],
+    materials.fabricDark,
+    { radius: 0.07, segments: 4 },
+  );
+  addBox(
+    sofa,
+    "Sofa_ThrowPillow",
+    [0.42, 0.42, 0.13],
+    [0.72, 0.62, -0.22],
+    materials.terracotta,
+    { rotation: [-0.05, 0.12, -0.12], radius: 0.1, segments: 5 },
+  );
+  [-0.95, 0.95].forEach((x, index) => {
+    addCylinder(
+      sofa,
+      `Sofa_Foot_${index + 1}`,
+      0.035,
+      0.035,
+      0.18,
+      [x, -0.2, 0],
+      materials.bronze,
+    );
+  });
   return sofa;
 }
 
 function addDiningSetting(parent) {
   const dining = createGroup(parent, "Dining_Setting", { role: "furniture" });
-  dining.position.set(1.65, 0, -0.45);
+  dining.position.set(2.0, 0, -0.45);
   addCylinder(
     dining,
     "Dining_Table_Top",
@@ -435,6 +744,26 @@ function addDiningSetting(parent) {
     [0, 0.38, 0],
     materials.bronzeWarm,
   );
+  addCylinder(
+    dining,
+    "Dining_CentreVase",
+    0.12,
+    0.09,
+    0.34,
+    [0, 1.0, 0],
+    materials.ceramic,
+  );
+  addMesh(
+    dining,
+    "Dining_CentreBranch",
+    new SphereGeometry(0.2, 12, 8),
+    materials.foliageLight,
+    {
+      position: [0.08, 1.25, 0],
+      scale: [0.85, 0.25, 0.42],
+      rotation: [0, 0.5, -0.18],
+    },
+  );
 
   [
     [-1.1, 0, 0],
@@ -449,19 +778,28 @@ function addDiningSetting(parent) {
     );
     chair.position.set(x, 0, z);
     chair.rotation.y = rotation;
-    addBox(chair, "Seat", [0.48, 0.1, 0.48], [0, 0.48, 0], materials.fabric);
+    const chairName = `Dining_Chair_${String(index + 1).padStart(2, "0")}`;
     addBox(
       chair,
-      "Back",
+      `${chairName}_Seat`,
+      [0.48, 0.1, 0.48],
+      [0, 0.48, 0],
+      materials.fabric,
+      { radius: 0.04, segments: 4 },
+    );
+    addBox(
+      chair,
+      `${chairName}_Back`,
       [0.48, 0.56, 0.09],
       [0, 0.74, -0.21],
       materials.fabricDark,
+      { radius: 0.04, segments: 4 },
     );
     [-0.19, 0.19].forEach((legX) => {
       [-0.17, 0.17].forEach((legZ) => {
         addCylinder(
           chair,
-          `Leg_${legX}_${legZ}`,
+          `${chairName}_Leg_${legX}_${legZ}`,
           0.025,
           0.025,
           0.45,
@@ -482,6 +820,7 @@ function addKitchen(parent) {
     [3.42, 1.82, 0.48],
     [1.45, 1.02, -2.75],
     materials.oak,
+    { radius: 0.055, segments: 4 },
   );
   addBox(
     kitchen,
@@ -489,6 +828,35 @@ function addKitchen(parent) {
     [3.58, 0.09, 0.62],
     [1.45, 0.92, -2.48],
     materials.travertineLight,
+    { radius: 0.035, segments: 4 },
+  );
+  for (let index = 0; index < 5; index += 1) {
+    addBox(
+      kitchen,
+      `Kitchen_CabinetFront_${String(index + 1).padStart(2, "0")}`,
+      [0.6, 0.72, 0.035],
+      [-0.01 + index * 0.72, 0.55, -2.49],
+      index === 2 ? materials.stoneDark : materials.oakLight,
+      { radius: 0.016, segments: 3 },
+    );
+    if (index !== 2) {
+      addBox(
+        kitchen,
+        `Kitchen_CabinetHandle_${String(index + 1).padStart(2, "0")}`,
+        [0.22, 0.025, 0.04],
+        [-0.01 + index * 0.72, 0.58, -2.455],
+        materials.bronzeWarm,
+        { radius: 0.008, segments: 3 },
+      );
+    }
+  }
+  addBox(
+    kitchen,
+    "Kitchen_Backsplash",
+    [3.5, 0.62, 0.035],
+    [1.45, 1.34, -2.48],
+    materials.travertine,
+    { radius: 0.012, segments: 2 },
   );
   addBox(
     kitchen,
@@ -496,6 +864,7 @@ function addKitchen(parent) {
     [2.45, 0.76, 0.86],
     [1.2, 0.44, -1.55],
     materials.oak,
+    { radius: 0.06, segments: 4 },
   );
   addBox(
     kitchen,
@@ -503,6 +872,45 @@ function addKitchen(parent) {
     [2.6, 0.09, 1.0],
     [1.2, 0.86, -1.55],
     materials.travertineLight,
+    { radius: 0.04, segments: 4 },
+  );
+  addBox(
+    kitchen,
+    "Kitchen_Cooktop",
+    [0.8, 0.025, 0.54],
+    [1.58, 0.925, -1.55],
+    materials.stoneDark,
+    { radius: 0.02, segments: 4 },
+  );
+  [-0.22, 0.22].forEach((x, index) => {
+    addMesh(
+      kitchen,
+      `Kitchen_CooktopRing_${index + 1}`,
+      new TorusGeometry(0.13, 0.012, 8, 28),
+      materials.bronze,
+      {
+        position: [1.58 + x, 0.942, -1.55],
+        rotation: [-Math.PI / 2, 0, 0],
+      },
+    );
+  });
+  addBox(
+    kitchen,
+    "Kitchen_Sink",
+    [0.62, 0.035, 0.42],
+    [0.72, 0.93, -1.55],
+    materials.charcoal,
+    { radius: 0.04, segments: 4 },
+  );
+  addMesh(
+    kitchen,
+    "Kitchen_Faucet",
+    new TorusGeometry(0.17, 0.018, 8, 24, Math.PI),
+    materials.bronzeWarm,
+    {
+      position: [0.72, 1.13, -1.78],
+      rotation: [0, Math.PI / 2, 0],
+    },
   );
   [-0.7, 0, 0.7].forEach((x, index) => {
     addCylinder(
@@ -524,6 +932,32 @@ function addKitchen(parent) {
       materials.charcoal,
     );
   });
+  [-0.72, 0, 0.72].forEach((x, index) => {
+    const stool = createGroup(
+      kitchen,
+      `Kitchen_Stool_${String(index + 1).padStart(2, "0")}`,
+      { role: "furniture" },
+    );
+    stool.position.set(0.5 + x, 0, -0.88);
+    addCylinder(
+      stool,
+      `Kitchen_Stool_Seat_${index + 1}`,
+      0.22,
+      0.22,
+      0.1,
+      [0, 0.67, 0],
+      materials.fabricDark,
+    );
+    addCylinder(
+      stool,
+      `Kitchen_Stool_Base_${index + 1}`,
+      0.13,
+      0.18,
+      0.62,
+      [0, 0.34, 0],
+      materials.bronze,
+    );
+  });
   return kitchen;
 }
 
@@ -538,6 +972,7 @@ function addBedroom(parent) {
     [2.45, 0.28, 2.25],
     [0, 0.22, -0.24],
     materials.oak,
+    { radius: 0.075, segments: 5 },
   );
   addBox(
     bedroom,
@@ -545,6 +980,7 @@ function addBedroom(parent) {
     [2.3, 0.24, 2.08],
     [0, 0.47, -0.16],
     materials.fabric,
+    { radius: 0.1, segments: 5 },
   );
   addBox(
     bedroom,
@@ -552,6 +988,15 @@ function addBedroom(parent) {
     [2.55, 0.9, 0.16],
     [0, 0.83, -1.22],
     materials.fabricDark,
+    { radius: 0.08, segments: 5 },
+  );
+  addBox(
+    bedroom,
+    "Bed_Duvet",
+    [2.18, 0.16, 1.32],
+    [0, 0.66, 0.18],
+    materials.plaster,
+    { radius: 0.12, segments: 6 },
   );
   [-0.55, 0.55].forEach((x, index) => {
     addBox(
@@ -560,7 +1005,11 @@ function addBedroom(parent) {
       [0.82, 0.16, 0.48],
       [x, 0.66, -0.55],
       materials.plaster,
-      { rotation: [0.04, x * 0.035, 0] },
+      {
+        rotation: [0.04, x * 0.035, 0],
+        radius: 0.11,
+        segments: 6,
+      },
     );
   });
   [-1.55, 1.55].forEach((x, index) => {
@@ -573,7 +1022,53 @@ function addBedroom(parent) {
       [x, 0.28, -0.5],
       materials.travertine,
     );
+    addCylinder(
+      bedroom,
+      `Bedside_LampBase_${index + 1}`,
+      0.09,
+      0.14,
+      0.26,
+      [x, 0.62, -0.5],
+      materials.bronzeWarm,
+    );
+    addCylinder(
+      bedroom,
+      `Bedside_LampShade_${index + 1}`,
+      0.16,
+      0.23,
+      0.28,
+      [x, 0.88, -0.5],
+      materials.warmLight,
+    );
   });
+  addMesh(
+    bedroom,
+    "Bedroom_Rug",
+    new PlaneGeometry(3.25, 2.8),
+    materials.fabricDark,
+    {
+      position: [0, 0.15, -0.02],
+      rotation: [-Math.PI / 2, 0, 0],
+      receiveShadow: true,
+    },
+  );
+  addBox(
+    bedroom,
+    "Bedroom_ArtFrame",
+    [1.55, 0.92, 0.06],
+    [0, 1.72, -1.35],
+    materials.bronze,
+    { radius: 0.025, segments: 4 },
+  );
+  addBox(
+    bedroom,
+    "Bedroom_Artwork",
+    [1.39, 0.76, 0.035],
+    [0, 1.72, -1.31],
+    materials.terracotta,
+    { radius: 0.018, segments: 3 },
+  );
+  addPottedPlant(bedroom, "Bedroom_Plant", [2.02, 0.14, -1.05], 0.72);
   return bedroom;
 }
 
@@ -594,24 +1089,24 @@ function addResident(
   resident.rotation.y = rotation;
 
   const seated = pose === "seated";
-  const bodyY = seated ? 0.96 : 1.18;
+  const bodyY = seated ? 0.9 : 1.08;
   addMesh(
     resident,
     `${name}_Torso`,
-    new CapsuleGeometry(0.18, 0.54, 6, 12),
+    new CylinderGeometry(0.16, 0.22, 0.7, 12, 1, false),
     clothingMaterial,
     {
       position: [0, bodyY, 0],
-      scale: [0.92, 1, 0.68],
+      scale: [0.94, 1, 0.72],
     },
   );
   addMesh(
     resident,
     `${name}_Head`,
-    new SphereGeometry(0.15, 16, 12),
+    new IcosahedronGeometry(0.115, 2),
     materials.residentStone,
     {
-      position: [0, bodyY + 0.58, 0],
+      position: [0, bodyY + 0.49, 0],
       scale: [0.92, 1.08, 0.92],
     },
   );
@@ -620,20 +1115,20 @@ function addResident(
     addCylinder(
       resident,
       `${name}_Arm_${side < 0 ? "Left" : "Right"}`,
-      0.045,
-      0.055,
-      0.58,
-      [side * 0.24, bodyY - 0.02, 0.02],
+      0.028,
+      0.04,
+      0.57,
+      [side * 0.205, bodyY - 0.04, 0.02],
       clothingMaterial,
-      { rotation: [0.12, 0, side * 0.18] },
+      { rotation: [0.08, 0, side * 0.13] },
     );
     addCylinder(
       resident,
       `${name}_Leg_${side < 0 ? "Left" : "Right"}`,
-      0.055,
-      0.065,
-      0.78,
-      [side * 0.1, seated ? 0.46 : 0.42, seated ? 0.2 : 0],
+      0.035,
+      0.047,
+      0.72,
+      [side * 0.085, seated ? 0.42 : 0.38, seated ? 0.2 : 0],
       materials.residentInk,
       {
         rotation: seated ? [Math.PI / 2.75, 0, 0] : [0, 0, side * 0.025],
@@ -664,45 +1159,167 @@ function buildVillaScene() {
     [18, 0.36, 14],
     [0, -0.24, 0],
     materials.ground,
+    { radius: 0.18, segments: 5 },
   );
   addBox(
     site,
     "Arrival_Path",
-    [3.1, 0.08, 8.2],
-    [-5.55, 0, 1.75],
+    [2.35, 0.08, 6.8],
+    [-4.7, 0, 2.18],
     materials.concrete,
-    { rotation: [0, -0.08, 0] },
+    { rotation: [0, -0.2, 0], radius: 0.04, segments: 4 },
   );
+  for (let index = 0; index < 7; index += 1) {
+    const progress = index / 6;
+    addBox(
+      site,
+      `Arrival_Paver_${String(index + 1).padStart(2, "0")}`,
+      [1.75, 0.075, 0.62],
+      [
+        -5.35 + progress * 1.8,
+        0.075,
+        6.72 - progress * 3.12,
+      ],
+      index % 2 ? materials.travertine : materials.travertineLight,
+      {
+        rotation: [0, -0.22 + progress * 0.22, 0],
+        radius: 0.045,
+        segments: 4,
+      },
+    );
+  }
 
   const pool = createGroup(site, "Pool", { role: "water-feature" });
-  addBox(pool, "Pool_Basin", [8.4, 0.38, 3.15], [0.4, -0.02, 5.0], materials.waterEdge);
+  addBox(
+    pool,
+    "Pool_Basin",
+    [6.25, 0.38, 3.15],
+    [1.45, -0.02, 5.0],
+    materials.waterEdge,
+    { radius: 0.16, segments: 6 },
+  );
   addBox(
     pool,
     "Pool_WaterSurface",
-    [8.12, 0.06, 2.88],
-    [0.4, 0.19, 5.0],
+    [6.0, 0.06, 2.88],
+    [1.45, 0.19, 5.0],
     materials.water,
-    { receiveShadow: false },
+    { receiveShadow: false, radius: 0.13, segments: 6 },
   );
   addBox(
     pool,
     "Pool_Coping_North",
-    [8.65, 0.12, 0.22],
-    [0.4, 0.23, 3.43],
+    [6.5, 0.12, 0.22],
+    [1.45, 0.23, 3.43],
     materials.travertineLight,
+    { radius: 0.045, segments: 4 },
   );
   addBox(
     pool,
     "Pool_Coping_South",
-    [8.65, 0.12, 0.22],
-    [0.4, 0.23, 6.57],
+    [6.5, 0.12, 0.22],
+    [1.45, 0.23, 6.57],
     materials.travertineLight,
+    { radius: 0.045, segments: 4 },
+  );
+  addBox(
+    pool,
+    "Pool_Coping_West",
+    [0.22, 0.12, 3.25],
+    [-1.72, 0.23, 5.0],
+    materials.travertineLight,
+    { radius: 0.045, segments: 4 },
+  );
+  addBox(
+    pool,
+    "Pool_Coping_East",
+    [0.22, 0.12, 3.25],
+    [4.62, 0.23, 5.0],
+    materials.travertineLight,
+    { radius: 0.045, segments: 4 },
+  );
+  addBox(
+    pool,
+    "Pool_SunShelf",
+    [1.8, 0.18, 2.28],
+    [3.55, 0.12, 5.0],
+    materials.travertine,
+    { radius: 0.11, segments: 5 },
+  );
+  for (let index = 0; index < 3; index += 1) {
+    addBox(
+      pool,
+      `Pool_SubmergedStep_${index + 1}`,
+      [1.15 - index * 0.14, 0.16, 0.42],
+      [3.65, 0.26 - index * 0.1, 4.25 + index * 0.32],
+      materials.travertineLight,
+      { radius: 0.045, segments: 4 },
+    );
+  }
+  [-1.3, 0.15, 1.6].forEach((x, index) => {
+    addBox(
+      pool,
+      `Pool_SubmergedLight_${index + 1}`,
+      [0.34, 0.08, 0.06],
+      [x, 0.02, 3.48],
+      materials.waterLight,
+      { radius: 0.025, segments: 4, castShadow: false },
+    );
+  });
+
+  const poolDeck = createGroup(site, "Pool_Deck", {
+    role: "outdoor-living",
+  });
+  addBox(
+    poolDeck,
+    "Pool_Deck_Base",
+    [2.05, 0.13, 5.2],
+    [5.8, 0.08, 4.42],
+    materials.stoneDark,
+    { radius: 0.065, segments: 4 },
+  );
+  for (let index = 0; index < 15; index += 1) {
+    addBox(
+      poolDeck,
+      `Pool_Deck_Slat_${String(index + 1).padStart(2, "0")}`,
+      [1.82, 0.055, 0.24],
+      [5.8, 0.18, 2.76 + index * 0.235],
+      materials.deck,
+      { radius: 0.025, segments: 3 },
+    );
+  }
+  addOutdoorLounger(poolDeck, "Pool_Lounger_01", [5.8, 0.18, 3.62], 0);
+  addOutdoorLounger(poolDeck, "Pool_Lounger_02", [5.8, 0.18, 5.7], Math.PI);
+  addCylinder(
+    poolDeck,
+    "Pool_SideTable",
+    0.28,
+    0.32,
+    0.46,
+    [6.6, 0.42, 4.66],
+    materials.ceramic,
   );
 
   addPlanter(site, "Planter_West", [-7.0, 0, -2.3], 1.6, 4.6);
   addPlanter(site, "Planter_East", [6.9, 0, 0.2], 1.45, 5.4);
-  addPlanter(site, "Planter_Pool", [5.65, 0, 5.2], 1.5, 2.75);
-  addOliveTree(site, [-5.95, 0, -1.55]);
+  addPlanter(site, "Planter_Pool", [7.4, 0, 5.2], 1.25, 2.75);
+  addOliveTree(site, "OliveTree_Courtyard", [-5.95, 0, -1.55]);
+  addOliveTree(site, "OliveTree_East", [6.55, 0, -2.6]);
+  [
+    [-7.55, 0.04, 3.7, 1.05],
+    [6.0, 0.04, 3.25, 0.9],
+    [7.45, 0.04, 1.35, 1.15],
+    [-7.15, 0.04, -4.65, 0.82],
+  ].forEach(([x, y, z, scale], index) => {
+    addGrassCluster(
+      site,
+      `Exterior_Grass_${String(index + 1).padStart(2, "0")}`,
+      [x, y, z],
+      scale,
+    );
+  });
+  addBoulder(site, "Landscape_Boulder_01", [7.2, 0.14, 4.8], [1.1, 0.55, 0.82]);
+  addBoulder(site, "Landscape_Boulder_02", [-7.45, 0.11, -0.25], [0.78, 0.42, 0.62]);
 
   const architecture = createGroup(root, "Villa_Architecture", {
     role: "architecture",
@@ -718,6 +1335,7 @@ function buildVillaScene() {
     [10.8, 0.24, 7.15],
     [0, 0.12, -0.35],
     materials.travertineLight,
+    { radius: 0.07, segments: 4 },
   );
   addBox(
     lowerFloor,
@@ -725,6 +1343,7 @@ function buildVillaScene() {
     [10.8, 2.78, 0.28],
     [0, 1.5, -3.8],
     materials.plaster,
+    { radius: 0.055, segments: 4 },
   );
   addBox(
     lowerFloor,
@@ -732,6 +1351,7 @@ function buildVillaScene() {
     [1.18, 2.78, 7.15],
     [-4.82, 1.5, -0.35],
     materials.travertine,
+    { radius: 0.07, segments: 4 },
   );
   addBox(
     lowerFloor,
@@ -739,13 +1359,15 @@ function buildVillaScene() {
     [1.18, 2.78, 7.15],
     [4.82, 1.5, -0.35],
     materials.travertine,
+    { radius: 0.07, segments: 4 },
   );
   addBox(
     lowerFloor,
     "LowerFloor_Core",
     [1.12, 2.78, 2.5],
-    [-0.45, 1.5, -2.4],
+    [-3.45, 1.5, -2.4],
     materials.travertine,
+    { radius: 0.055, segments: 4 },
   );
   addBox(
     lowerFloor,
@@ -753,7 +1375,28 @@ function buildVillaScene() {
     [10.95, 0.26, 7.32],
     [0, 2.98, -0.35],
     materials.travertineLight,
+    { radius: 0.08, segments: 4 },
   );
+  addBox(
+    lowerFloor,
+    "LowerFloor_SoffitShadow",
+    [10.4, 0.055, 6.9],
+    [0, 2.82, -0.3],
+    materials.stoneDark,
+    { radius: 0.018, segments: 3 },
+  );
+  [-4.82, 4.82].forEach((x, wallIndex) => {
+    [0.62, 1.24, 1.86, 2.48].forEach((y, courseIndex) => {
+      addBox(
+        lowerFloor,
+        `LowerFloor_StoneReveal_${wallIndex === 0 ? "West" : "East"}_${courseIndex + 1}`,
+        [1.08, 0.028, 0.045],
+        [x, y, 3.22],
+        materials.stoneDark,
+        { radius: 0.006, segments: 2 },
+      );
+    });
+  });
 
   const frontFacade = createGroup(lowerFloor, "LowerFloor_Facade", {
     role: "glazed-facade",
@@ -772,7 +1415,7 @@ function buildVillaScene() {
     [0, 0.2, 3.2],
     materials.bronze,
   );
-  [-4.25, -2.15, 0, 2.15, 4.25].forEach((x, index) => {
+  [-4.25, -2.55, 2.55, 4.25].forEach((x, index) => {
     addBox(
       frontFacade,
       `Facade_Mullion_${String(index + 1).padStart(2, "0")}`,
@@ -782,37 +1425,152 @@ function buildVillaScene() {
     );
   });
 
+  const cameraPortal = createGroup(lowerFloor, "Camera_Entry_Portal", {
+    role: "living-facade-opening",
+    clearWidth: 4.7,
+    clearHeight: 2.68,
+  });
+  addBox(
+    cameraPortal,
+    "Entry_Portal_LeftJamb",
+    [0.28, 2.78, 0.36],
+    [-2.52, 1.5, 3.18],
+    materials.travertineLight,
+    { radius: 0.035, segments: 4 },
+  );
+  addBox(
+    cameraPortal,
+    "Entry_Portal_RightJamb",
+    [0.28, 2.78, 0.36],
+    [2.52, 1.5, 3.18],
+    materials.travertineLight,
+    { radius: 0.035, segments: 4 },
+  );
+  addBox(
+    cameraPortal,
+    "Entry_Portal_Header",
+    [5.32, 0.3, 0.48],
+    [0, 2.94, 3.12],
+    materials.travertineLight,
+    { radius: 0.055, segments: 4 },
+  );
+  addBox(
+    cameraPortal,
+    "Entry_Portal_Threshold",
+    [5.18, 0.09, 1.05],
+    [0, 0.24, 2.9],
+    materials.travertineLight,
+    { radius: 0.045, segments: 4 },
+  );
+  [-1.55, 0, 1.55].forEach((x, index) => {
+    addBox(
+      cameraPortal,
+      `Entry_Portal_Downlight_${index + 1}`,
+      [0.28, 0.045, 0.12],
+      [x, 2.76, 2.94],
+      materials.warmLight,
+      { radius: 0.025, segments: 4, castShadow: false },
+    );
+  });
+
   const doorLeft = createGroup(lowerFloor, "Door_Sliding_Left", {
     role: "sliding-door",
     animatable: true,
     axis: "x",
-    openOffset: -2.15,
+    openOffset: -2.9,
   });
-  doorLeft.position.set(-1.08, 1.52, 3.17);
-  addWindow(doorLeft, "Door_Sliding_Left_Panel", 2.08, 2.58, [0, 0, 0]);
+  doorLeft.position.set(-1.2, 1.52, 3.17);
+  addWindow(doorLeft, "Door_Sliding_Left_Panel", 2.3, 2.58, [0, 0, 0]);
 
   const doorRight = createGroup(lowerFloor, "Door_Sliding_Right", {
     role: "sliding-door",
     animatable: true,
     axis: "x",
-    openOffset: 2.15,
+    openOffset: 2.9,
   });
-  doorRight.position.set(1.08, 1.52, 3.17);
-  addWindow(doorRight, "Door_Sliding_Right_Panel", 2.08, 2.58, [0, 0, 0]);
+  doorRight.position.set(1.2, 1.52, 3.17);
+  addWindow(doorRight, "Door_Sliding_Right_Panel", 2.3, 2.58, [0, 0, 0]);
 
   addWindow(
     frontFacade,
-    "Facade_Window_West",
-    2.0,
-    2.58,
-    [-3.22, 1.52, 3.17],
-  );
-  addWindow(
-    frontFacade,
     "Facade_Window_East",
-    2.0,
+    1.45,
     2.58,
-    [3.22, 1.52, 3.17],
+    [3.58, 1.52, 3.17],
+  );
+
+  const primaryEntry = createGroup(lowerFloor, "Primary_Entry_Corridor", {
+    role: "primary-camera-entry",
+    clearWidth: 1.62,
+    clearHeight: 2.58,
+    approachAxis: "-z",
+    cameraTarget: [-3.44, 1.5, 1.65],
+  });
+  addBox(
+    primaryEntry,
+    "Primary_Entry_Floor",
+    [1.94, 0.1, 1.84],
+    [-3.4, 0.27, 2.43],
+    materials.travertineLight,
+    { radius: 0.035, segments: 4 },
+  );
+  addBox(
+    primaryEntry,
+    "Primary_Entry_RightReturn",
+    [0.18, 2.68, 1.74],
+    [-2.48, 1.54, 2.43],
+    materials.travertine,
+    { radius: 0.035, segments: 4 },
+  );
+  addBox(
+    primaryEntry,
+    "Primary_Entry_OakLining",
+    [0.055, 2.46, 1.48],
+    [-4.205, 1.51, 2.45],
+    materials.oak,
+    { radius: 0.018, segments: 3 },
+  );
+  for (let index = 0; index < 6; index += 1) {
+    addBox(
+      primaryEntry,
+      `Primary_Entry_LiningReveal_${String(index + 1).padStart(2, "0")}`,
+      [0.018, 2.32, 0.025],
+      [-4.168, 1.51, 1.86 + index * 0.23],
+      materials.bronzeWarm,
+      { radius: 0.005, segments: 2 },
+    );
+  }
+  addBox(
+    primaryEntry,
+    "Primary_Entry_DoorJamb_Left",
+    [0.16, 2.68, 0.28],
+    [-4.25, 1.55, 1.72],
+    materials.stoneDark,
+    { radius: 0.025, segments: 3 },
+  );
+  addBox(
+    primaryEntry,
+    "Primary_Entry_DoorJamb_Right",
+    [0.16, 2.68, 0.28],
+    [-2.55, 1.55, 1.72],
+    materials.stoneDark,
+    { radius: 0.025, segments: 3 },
+  );
+  addBox(
+    primaryEntry,
+    "Primary_Entry_DoorHeader",
+    [1.86, 0.17, 0.28],
+    [-3.4, 2.85, 1.72],
+    materials.stoneDark,
+    { radius: 0.03, segments: 3 },
+  );
+  addBox(
+    primaryEntry,
+    "Primary_Entry_HouseNumber",
+    [0.22, 0.08, 0.035],
+    [-2.375, 1.7, 2.62],
+    materials.bronzeWarm,
+    { radius: 0.014, segments: 3, rotation: [0, Math.PI / 2, 0] },
   );
 
   const entryDoor = createGroup(lowerFloor, "Door_Entry_Pivot", {
@@ -820,22 +1578,59 @@ function buildVillaScene() {
     animatable: true,
     axis: "y",
     openAngleRadians: -1.35,
+    clearWidth: 1.62,
+    clearHeight: 2.58,
   });
-  entryDoor.position.set(-4.2, 1.43, 1.65);
+  entryDoor.position.set(-4.25, 1.53, 1.72);
   addBox(
     entryDoor,
     "Door_Entry_Leaf",
-    [1.35, 2.5, 0.12],
-    [0.675, 0, 0],
+    [1.62, 2.58, 0.14],
+    [0.81, 0, 0],
     materials.oak,
+    { radius: 0.045, segments: 4 },
   );
+  for (let index = 0; index < 5; index += 1) {
+    addBox(
+      entryDoor,
+      `Door_Entry_Flute_${String(index + 1).padStart(2, "0")}`,
+      [0.018, 2.3, 0.022],
+      [0.29 + index * 0.25, 0, 0.078],
+      materials.oakLight,
+      { radius: 0.006, segments: 2 },
+    );
+  }
   addBox(
     entryDoor,
     "Door_Entry_Handle",
     [0.055, 0.72, 0.08],
-    [1.18, 0, 0.1],
+    [1.42, 0, 0.12],
     materials.bronzeWarm,
+    { radius: 0.018, segments: 3 },
   );
+  addBox(
+    lowerFloor,
+    "Entry_Door_Canopy",
+    [2.1, 0.16, 1.88],
+    [-3.4, 2.94, 2.42],
+    materials.stoneDark,
+    { radius: 0.045, segments: 4 },
+  );
+  [
+    [-3.75, 2.845, 2.15],
+    [-3.05, 2.845, 2.15],
+    [-3.75, 2.845, 2.72],
+    [-3.05, 2.845, 2.72],
+  ].forEach(([x, y, z], index) => {
+    addBox(
+      primaryEntry,
+      `Primary_Entry_Downlight_${String(index + 1).padStart(2, "0")}`,
+      [0.18, 0.035, 0.18],
+      [x, y, z],
+      materials.warmLight,
+      { radius: 0.03, segments: 4, castShadow: false },
+    );
+  });
 
   const lowerInterior = createGroup(lowerFloor, "LowerFloor_Interior", {
     role: "interior",
@@ -864,6 +1659,58 @@ function buildVillaScene() {
       receiveShadow: true,
     },
   );
+  addBox(
+    livingRoom,
+    "Living_MediaConsole",
+    [2.7, 0.42, 0.48],
+    [-1.75, 0.47, -3.46],
+    materials.oak,
+    { radius: 0.055, segments: 4 },
+  );
+  addBox(
+    livingRoom,
+    "Living_ArtFrame",
+    [2.35, 1.25, 0.07],
+    [-1.75, 1.62, -3.53],
+    materials.bronze,
+    { radius: 0.025, segments: 4 },
+  );
+  addBox(
+    livingRoom,
+    "Living_Artwork",
+    [2.16, 1.06, 0.035],
+    [-1.75, 1.62, -3.47],
+    materials.terracotta,
+    { radius: 0.018, segments: 3 },
+  );
+  addCylinder(
+    livingRoom,
+    "Living_FloorLamp_Base",
+    0.2,
+    0.24,
+    0.08,
+    [-3.76, 0.3, -0.2],
+    materials.bronze,
+  );
+  addCylinder(
+    livingRoom,
+    "Living_FloorLamp_Stem",
+    0.024,
+    0.024,
+    1.65,
+    [-3.76, 1.13, -0.2],
+    materials.bronze,
+  );
+  addCylinder(
+    livingRoom,
+    "Living_FloorLamp_Shade",
+    0.24,
+    0.38,
+    0.42,
+    [-3.76, 1.98, -0.2],
+    materials.warmLight,
+  );
+  addPottedPlant(livingRoom, "Living_Plant", [-4.05, 0.25, -2.72], 0.9);
   addDiningSetting(lowerInterior);
   addKitchen(lowerInterior);
 
@@ -901,6 +1748,7 @@ function buildVillaScene() {
     [8.9, 0.24, 5.75],
     [0.45, 3.18, -0.72],
     materials.travertineLight,
+    { radius: 0.07, segments: 4 },
   );
   addBox(
     upperFloor,
@@ -908,6 +1756,7 @@ function buildVillaScene() {
     [8.9, 2.52, 0.25],
     [0.45, 4.45, -3.47],
     materials.plaster,
+    { radius: 0.05, segments: 4 },
   );
   addBox(
     upperFloor,
@@ -915,6 +1764,7 @@ function buildVillaScene() {
     [0.62, 2.52, 5.5],
     [-3.7, 4.45, -0.72],
     materials.travertine,
+    { radius: 0.065, segments: 4 },
   );
   addBox(
     upperFloor,
@@ -922,6 +1772,7 @@ function buildVillaScene() {
     [0.62, 2.52, 5.5],
     [4.6, 4.45, -0.72],
     materials.travertine,
+    { radius: 0.065, segments: 4 },
   );
   addBox(
     upperFloor,
@@ -929,6 +1780,7 @@ function buildVillaScene() {
     [0.26, 2.52, 3.2],
     [0.2, 4.45, -1.9],
     materials.plaster,
+    { radius: 0.045, segments: 4 },
   );
   addWindow(
     upperFloor,
@@ -950,6 +1802,15 @@ function buildVillaScene() {
     [9.7, 0.18, 1.65],
     [0.45, 3.25, 2.72],
     materials.travertineLight,
+    { radius: 0.065, segments: 4 },
+  );
+  addBox(
+    upperFloor,
+    "UpperFloor_BalconySoffit",
+    [9.25, 0.055, 1.35],
+    [0.45, 3.12, 2.72],
+    materials.stoneDark,
+    { radius: 0.018, segments: 3 },
   );
   addBox(
     upperFloor,
@@ -957,6 +1818,7 @@ function buildVillaScene() {
     [9.3, 1.0, 0.06],
     [0.45, 3.8, 3.45],
     materials.glass,
+    { radius: 0.018, segments: 3 },
   );
   [-4.2, -2.1, 0, 2.1, 4.2].forEach((x, index) => {
     addBox(
@@ -965,8 +1827,46 @@ function buildVillaScene() {
       [0.045, 1.0, 0.085],
       [0.45 + x, 3.8, 3.46],
       materials.bronze,
+      { radius: 0.012, segments: 3 },
     );
   });
+  const balconyPlanter = createGroup(upperFloor, "UpperFloor_Planter", {
+    role: "balcony-landscape",
+  });
+  addBox(
+    balconyPlanter,
+    "UpperFloor_PlanterBasin",
+    [2.2, 0.42, 0.55],
+    [-2.38, 3.52, 2.82],
+    materials.travertine,
+    { radius: 0.06, segments: 4 },
+  );
+  addBox(
+    balconyPlanter,
+    "UpperFloor_PlanterSoil",
+    [2.02, 0.055, 0.4],
+    [-2.38, 3.74, 2.82],
+    materials.soil,
+    { radius: 0.025, segments: 3 },
+  );
+  [-3.06, -2.6, -2.14, -1.7].forEach((x, index) => {
+    addMesh(
+      balconyPlanter,
+      `UpperFloor_PlanterLeaf_${index + 1}`,
+      new SphereGeometry(0.24, 12, 8),
+      index % 2 ? materials.olive : materials.foliageLight,
+      {
+        position: [x, 3.92 + (index % 2) * 0.08, 2.82],
+        scale: [1.2, 0.72, 0.8],
+      },
+    );
+  });
+  addOutdoorLounger(
+    upperFloor,
+    "UpperFloor_Daybed",
+    [2.95, 3.33, 2.62],
+    Math.PI / 2,
+  );
   addBedroom(upperFloor);
 
   const roofCanopy = createGroup(architecture, "RoofCanopy", {
@@ -980,7 +1880,23 @@ function buildVillaScene() {
     [9.45, 0.28, 6.1],
     [0.45, 5.85, -0.62],
     materials.travertineLight,
+    { radius: 0.085, segments: 4 },
   );
+  [
+    [0.45, 6.08, -3.58, 9.2, 0.2],
+    [0.45, 6.08, 2.34, 9.2, 0.2],
+    [-4.12, 6.08, -0.62, 0.2, 5.75],
+    [5.02, 6.08, -0.62, 0.2, 5.75],
+  ].forEach(([x, y, z, width, depth], index) => {
+    addBox(
+      roofCanopy,
+      `Roof_Parapet_${index + 1}`,
+      [width, 0.34, depth],
+      [x, y, z],
+      materials.travertine,
+      { radius: 0.045, segments: 4 },
+    );
+  });
   const pergola = createGroup(roofCanopy, "Roof_Pergola", {
     role: "solar-shade",
   });
@@ -990,22 +1906,46 @@ function buildVillaScene() {
       pergola,
       `Pergola_Rail_${index + 1}`,
       [0.12, 0.16, 3.5],
-      [x, 0, 0],
+      [x, 1.32, 0],
       materials.bronze,
+      { radius: 0.03, segments: 3 },
     );
+  });
+  [-4.1, 4.1].forEach((x, xIndex) => {
+    [-1.65, 1.65].forEach((z, zIndex) => {
+      addBox(
+        pergola,
+        `Pergola_Post_${xIndex + 1}_${zIndex + 1}`,
+        [0.14, 1.35, 0.14],
+        [x, 0.66, z],
+        materials.bronze,
+        { radius: 0.03, segments: 3 },
+      );
+    });
   });
   for (let index = 0; index < 13; index += 1) {
     addBox(
       pergola,
       `Pergola_Beam_${String(index + 1).padStart(2, "0")}`,
       [0.12, 0.13, 3.5],
-      [-3.9 + index * 0.65, 0.07, 0],
+      [-3.9 + index * 0.65, 1.39, 0],
       materials.bronze,
+      { radius: 0.028, segments: 3 },
     );
   }
+  addBox(
+    roofCanopy,
+    "Roof_LightSlot",
+    [5.8, 0.045, 0.12],
+    [0.45, 5.67, 1.72],
+    materials.warmLight,
+    { radius: 0.02, segments: 3, castShadow: false },
+  );
 
   const residents = createGroup(root, "Residents", {
     role: "scale-and-life",
+    optional: true,
+    canHide: true,
   });
   addResident(
     residents,
@@ -1017,7 +1957,7 @@ function buildVillaScene() {
   addResident(
     residents,
     "Resident_Living",
-    [-1.46, 0.26, -0.78],
+    [-2.0, 0.26, -0.78],
     0.75,
     materials.residentStone,
     "seated",
@@ -1025,7 +1965,7 @@ function buildVillaScene() {
   addResident(
     residents,
     "Resident_Terrace",
-    [3.1, 3.34, 2.7],
+    [1.55, 3.34, 2.78],
     -0.65,
     materials.residentInk,
   );

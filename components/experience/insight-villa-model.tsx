@@ -4,9 +4,10 @@ Command: npx gltfjsx@6.5.3 public/models/insight-villa.glb --output components/e
 */
 
 import * as THREE from 'three'
-import type { ThreeElements } from '@react-three/fiber'
+import React from 'react'
 import { useGLTF } from '@react-three/drei'
-import type { GLTF } from 'three-stdlib'
+import type { ThreeElements } from '@react-three/fiber'
+import { GLTF } from 'three-stdlib'
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -14,8 +15,42 @@ type GLTFResult = GLTF & {
     Pool_WaterSurface: THREE.Mesh
     Pool_Coping_North: THREE.Mesh
     Pool_Coping_South: THREE.Mesh
+    Pool_Coping_West: THREE.Mesh
+    Pool_Coping_East: THREE.Mesh
+    Pool_SunShelf: THREE.Mesh
+    Pool_SubmergedStep_1: THREE.Mesh
+    Pool_SubmergedStep_2: THREE.Mesh
+    Pool_SubmergedStep_3: THREE.Mesh
+    Pool_SubmergedLight_1: THREE.Mesh
+    Pool_SubmergedLight_2: THREE.Mesh
+    Pool_SubmergedLight_3: THREE.Mesh
+    Pool_Lounger_01_Frame: THREE.Mesh
+    Pool_Lounger_01_Cushion: THREE.Mesh
+    Pool_Lounger_01_Backrest: THREE.Mesh
+    Pool_Lounger_02_Frame: THREE.Mesh
+    Pool_Lounger_02_Cushion: THREE.Mesh
+    Pool_Lounger_02_Backrest: THREE.Mesh
+    Pool_Deck_Base: THREE.Mesh
+    Pool_Deck_Slat_01: THREE.Mesh
+    Pool_Deck_Slat_02: THREE.Mesh
+    Pool_Deck_Slat_03: THREE.Mesh
+    Pool_Deck_Slat_04: THREE.Mesh
+    Pool_Deck_Slat_05: THREE.Mesh
+    Pool_Deck_Slat_06: THREE.Mesh
+    Pool_Deck_Slat_07: THREE.Mesh
+    Pool_Deck_Slat_08: THREE.Mesh
+    Pool_Deck_Slat_09: THREE.Mesh
+    Pool_Deck_Slat_10: THREE.Mesh
+    Pool_Deck_Slat_11: THREE.Mesh
+    Pool_Deck_Slat_12: THREE.Mesh
+    Pool_Deck_Slat_13: THREE.Mesh
+    Pool_Deck_Slat_14: THREE.Mesh
+    Pool_Deck_Slat_15: THREE.Mesh
+    Pool_SideTable: THREE.Mesh
     Planter_West_Basin: THREE.Mesh
     Planter_West_Soil: THREE.Mesh
+    Planter_West_RimFront: THREE.Mesh
+    Planter_West_RimBack: THREE.Mesh
     Planter_West_Sage_01: THREE.Mesh
     Planter_West_Sage_02: THREE.Mesh
     Planter_West_Sage_06: THREE.Mesh
@@ -30,28 +65,76 @@ type GLTFResult = GLTF & {
     Planter_East_Sage_04: THREE.Mesh
     Planter_East_Basin: THREE.Mesh
     Planter_East_Soil: THREE.Mesh
+    Planter_East_RimFront: THREE.Mesh
+    Planter_East_RimBack: THREE.Mesh
     Planter_Pool_Sage_01: THREE.Mesh
     Planter_Pool_Sage_02: THREE.Mesh
-    Planter_Pool_Sage_06: THREE.Mesh
     Planter_Pool_Sage_03: THREE.Mesh
     Planter_Pool_Sage_05: THREE.Mesh
     Planter_Pool_Sage_04: THREE.Mesh
     Planter_Pool_Basin: THREE.Mesh
     Planter_Pool_Soil: THREE.Mesh
+    Planter_Pool_RimFront: THREE.Mesh
+    Planter_Pool_RimBack: THREE.Mesh
+    OliveTree_StoneRing: THREE.Mesh
     OliveTree_Trunk: THREE.Mesh
+    OliveTree_Branch_1: THREE.Mesh
+    OliveTree_Branch_2: THREE.Mesh
+    OliveTree_Branch_3: THREE.Mesh
     OliveTree_Canopy_01: THREE.Mesh
     OliveTree_Canopy_03: THREE.Mesh
     OliveTree_Canopy_05: THREE.Mesh
     OliveTree_Canopy_02: THREE.Mesh
     OliveTree_Canopy_04: THREE.Mesh
+    OliveTree_StoneRing_1: THREE.Mesh
+    OliveTree_Trunk_1: THREE.Mesh
+    OliveTree_Branch_1_1: THREE.Mesh
+    OliveTree_Branch_2_1: THREE.Mesh
+    OliveTree_Branch_3_1: THREE.Mesh
+    OliveTree_Canopy_01_1: THREE.Mesh
+    OliveTree_Canopy_03_1: THREE.Mesh
+    OliveTree_Canopy_05_1: THREE.Mesh
+    OliveTree_Canopy_02_1: THREE.Mesh
+    OliveTree_Canopy_04_1: THREE.Mesh
+    Exterior_Grass_01_Blade_01: THREE.Mesh
+    Exterior_Grass_01_Blade_07: THREE.Mesh
+    Exterior_Grass_01_Blade_03: THREE.Mesh
+    Exterior_Grass_01_Blade_05: THREE.Mesh
+    Exterior_Grass_01_Blade_02: THREE.Mesh
+    Exterior_Grass_01_Blade_06: THREE.Mesh
+    Exterior_Grass_01_Blade_04: THREE.Mesh
+    Exterior_Grass_02_Blade_01: THREE.Mesh
+    Exterior_Grass_02_Blade_07: THREE.Mesh
+    Exterior_Grass_02_Blade_03: THREE.Mesh
+    Exterior_Grass_02_Blade_05: THREE.Mesh
+    Exterior_Grass_02_Blade_02: THREE.Mesh
+    Exterior_Grass_02_Blade_06: THREE.Mesh
+    Exterior_Grass_02_Blade_04: THREE.Mesh
+    Exterior_Grass_03_Blade_01: THREE.Mesh
+    Exterior_Grass_03_Blade_07: THREE.Mesh
+    Exterior_Grass_03_Blade_03: THREE.Mesh
+    Exterior_Grass_03_Blade_05: THREE.Mesh
+    Exterior_Grass_03_Blade_02: THREE.Mesh
+    Exterior_Grass_03_Blade_06: THREE.Mesh
+    Exterior_Grass_03_Blade_04: THREE.Mesh
+    Exterior_Grass_04_Blade_01: THREE.Mesh
+    Exterior_Grass_04_Blade_07: THREE.Mesh
+    Exterior_Grass_04_Blade_03: THREE.Mesh
+    Exterior_Grass_04_Blade_05: THREE.Mesh
+    Exterior_Grass_04_Blade_02: THREE.Mesh
+    Exterior_Grass_04_Blade_06: THREE.Mesh
+    Exterior_Grass_04_Blade_04: THREE.Mesh
     Site_Plinth: THREE.Mesh
     Arrival_Path: THREE.Mesh
-    Facade_Window_West_Glass: THREE.Mesh
-    Facade_Window_West_TopFrame: THREE.Mesh
-    Facade_Window_West_BottomFrame: THREE.Mesh
-    Facade_Window_West_LeftFrame: THREE.Mesh
-    Facade_Window_West_RightFrame: THREE.Mesh
-    Facade_Window_West_Mullion: THREE.Mesh
+    Arrival_Paver_01: THREE.Mesh
+    Arrival_Paver_02: THREE.Mesh
+    Arrival_Paver_04: THREE.Mesh
+    Arrival_Paver_06: THREE.Mesh
+    Arrival_Paver_03: THREE.Mesh
+    Arrival_Paver_05: THREE.Mesh
+    Arrival_Paver_07: THREE.Mesh
+    Landscape_Boulder_01: THREE.Mesh
+    Landscape_Boulder_02: THREE.Mesh
     Facade_Window_East_Glass: THREE.Mesh
     Facade_Window_East_TopFrame: THREE.Mesh
     Facade_Window_East_BottomFrame: THREE.Mesh
@@ -64,7 +147,13 @@ type GLTFResult = GLTF & {
     Facade_Mullion_02: THREE.Mesh
     Facade_Mullion_03: THREE.Mesh
     Facade_Mullion_04: THREE.Mesh
-    Facade_Mullion_05: THREE.Mesh
+    Entry_Portal_LeftJamb: THREE.Mesh
+    Entry_Portal_RightJamb: THREE.Mesh
+    Entry_Portal_Header: THREE.Mesh
+    Entry_Portal_Threshold: THREE.Mesh
+    Entry_Portal_Downlight_1: THREE.Mesh
+    Entry_Portal_Downlight_2: THREE.Mesh
+    Entry_Portal_Downlight_3: THREE.Mesh
     Door_Sliding_Left_Panel_LeftFrame: THREE.Mesh
     Door_Sliding_Left_Panel_RightFrame: THREE.Mesh
     Door_Sliding_Left_Panel_Mullion: THREE.Mesh
@@ -77,45 +166,119 @@ type GLTFResult = GLTF & {
     Door_Sliding_Right_Panel_Glass: THREE.Mesh
     Door_Sliding_Right_Panel_TopFrame: THREE.Mesh
     Door_Sliding_Right_Panel_BottomFrame: THREE.Mesh
+    Primary_Entry_Floor: THREE.Mesh
+    Primary_Entry_RightReturn: THREE.Mesh
+    Primary_Entry_OakLining: THREE.Mesh
+    Primary_Entry_LiningReveal_01: THREE.Mesh
+    Primary_Entry_LiningReveal_02: THREE.Mesh
+    Primary_Entry_LiningReveal_03: THREE.Mesh
+    Primary_Entry_LiningReveal_04: THREE.Mesh
+    Primary_Entry_LiningReveal_05: THREE.Mesh
+    Primary_Entry_LiningReveal_06: THREE.Mesh
+    Primary_Entry_DoorJamb_Left: THREE.Mesh
+    Primary_Entry_DoorJamb_Right: THREE.Mesh
+    Primary_Entry_DoorHeader: THREE.Mesh
+    Primary_Entry_HouseNumber: THREE.Mesh
+    Primary_Entry_Downlight_01: THREE.Mesh
+    Primary_Entry_Downlight_02: THREE.Mesh
+    Primary_Entry_Downlight_03: THREE.Mesh
+    Primary_Entry_Downlight_04: THREE.Mesh
     Door_Entry_Leaf: THREE.Mesh
+    Door_Entry_Flute_01: THREE.Mesh
+    Door_Entry_Flute_02: THREE.Mesh
+    Door_Entry_Flute_03: THREE.Mesh
+    Door_Entry_Flute_04: THREE.Mesh
+    Door_Entry_Flute_05: THREE.Mesh
     Door_Entry_Handle: THREE.Mesh
     Sofa_Base: THREE.Mesh
     Sofa_Seat_Left: THREE.Mesh
     Sofa_Seat_Right: THREE.Mesh
     Sofa_Back_Left: THREE.Mesh
     Sofa_Back_Right: THREE.Mesh
+    Sofa_Arm_Left: THREE.Mesh
+    Sofa_Arm_Right: THREE.Mesh
+    Sofa_ThrowPillow: THREE.Mesh
+    Sofa_Foot_1: THREE.Mesh
+    Sofa_Foot_2: THREE.Mesh
+    Living_Plant_Leaf_01: THREE.Mesh
+    Living_Plant_Leaf_03: THREE.Mesh
+    Living_Plant_Leaf_05: THREE.Mesh
+    Living_Plant_Leaf_07: THREE.Mesh
+    Living_Plant_Leaf_02: THREE.Mesh
+    Living_Plant_Leaf_04: THREE.Mesh
+    Living_Plant_Leaf_06: THREE.Mesh
+    Living_Plant_Leaf_08: THREE.Mesh
+    Living_Plant_Pot: THREE.Mesh
+    Living_Plant_Soil: THREE.Mesh
+    Living_Plant_Stem_01: THREE.Mesh
+    Living_Plant_Stem_04: THREE.Mesh
+    Living_Plant_Stem_07: THREE.Mesh
+    Living_Plant_Stem_02: THREE.Mesh
+    Living_Plant_Stem_05: THREE.Mesh
+    Living_Plant_Stem_08: THREE.Mesh
+    Living_Plant_Stem_03: THREE.Mesh
+    Living_Plant_Stem_06: THREE.Mesh
     Living_CoffeeTable: THREE.Mesh
     Living_Rug: THREE.Mesh
-    Seat: THREE.Mesh
-    Back: THREE.Mesh
-    ['Leg_-019_-017']: THREE.Mesh
-    ['Leg_-019_017']: THREE.Mesh
-    ['Leg_019_-017']: THREE.Mesh
-    Leg_019_017: THREE.Mesh
-    Seat_1: THREE.Mesh
-    Back_1: THREE.Mesh
-    ['Leg_-019_-017_1']: THREE.Mesh
-    ['Leg_-019_017_1']: THREE.Mesh
-    ['Leg_019_-017_1']: THREE.Mesh
-    Leg_019_017_1: THREE.Mesh
-    Seat_2: THREE.Mesh
-    Back_2: THREE.Mesh
-    ['Leg_-019_-017_2']: THREE.Mesh
-    ['Leg_-019_017_2']: THREE.Mesh
-    ['Leg_019_-017_2']: THREE.Mesh
-    Leg_019_017_2: THREE.Mesh
-    Seat_3: THREE.Mesh
-    Back_3: THREE.Mesh
-    ['Leg_-019_-017_3']: THREE.Mesh
-    ['Leg_-019_017_3']: THREE.Mesh
-    ['Leg_019_-017_3']: THREE.Mesh
-    Leg_019_017_3: THREE.Mesh
+    Living_MediaConsole: THREE.Mesh
+    Living_ArtFrame: THREE.Mesh
+    Living_Artwork: THREE.Mesh
+    Living_FloorLamp_Base: THREE.Mesh
+    Living_FloorLamp_Stem: THREE.Mesh
+    Living_FloorLamp_Shade: THREE.Mesh
+    Dining_Chair_01_Seat: THREE.Mesh
+    Dining_Chair_01_Back: THREE.Mesh
+    ['Dining_Chair_01_Leg_-019_-017']: THREE.Mesh
+    ['Dining_Chair_01_Leg_-019_017']: THREE.Mesh
+    ['Dining_Chair_01_Leg_019_-017']: THREE.Mesh
+    Dining_Chair_01_Leg_019_017: THREE.Mesh
+    Dining_Chair_02_Seat: THREE.Mesh
+    Dining_Chair_02_Back: THREE.Mesh
+    ['Dining_Chair_02_Leg_-019_-017']: THREE.Mesh
+    ['Dining_Chair_02_Leg_-019_017']: THREE.Mesh
+    ['Dining_Chair_02_Leg_019_-017']: THREE.Mesh
+    Dining_Chair_02_Leg_019_017: THREE.Mesh
+    Dining_Chair_03_Seat: THREE.Mesh
+    Dining_Chair_03_Back: THREE.Mesh
+    ['Dining_Chair_03_Leg_-019_-017']: THREE.Mesh
+    ['Dining_Chair_03_Leg_-019_017']: THREE.Mesh
+    ['Dining_Chair_03_Leg_019_-017']: THREE.Mesh
+    Dining_Chair_03_Leg_019_017: THREE.Mesh
+    Dining_Chair_04_Seat: THREE.Mesh
+    Dining_Chair_04_Back: THREE.Mesh
+    ['Dining_Chair_04_Leg_-019_-017']: THREE.Mesh
+    ['Dining_Chair_04_Leg_-019_017']: THREE.Mesh
+    ['Dining_Chair_04_Leg_019_-017']: THREE.Mesh
+    Dining_Chair_04_Leg_019_017: THREE.Mesh
+    Dining_CentreBranch: THREE.Mesh
     Dining_Table_Top: THREE.Mesh
     Dining_Table_Base: THREE.Mesh
+    Dining_CentreVase: THREE.Mesh
+    Kitchen_Stool_Seat_1: THREE.Mesh
+    Kitchen_Stool_Base_1: THREE.Mesh
+    Kitchen_Stool_Seat_2: THREE.Mesh
+    Kitchen_Stool_Base_2: THREE.Mesh
+    Kitchen_Stool_Seat_3: THREE.Mesh
+    Kitchen_Stool_Base_3: THREE.Mesh
     Kitchen_BackCabinet: THREE.Mesh
     Kitchen_BackCounter: THREE.Mesh
+    Kitchen_CabinetFront_01: THREE.Mesh
+    Kitchen_CabinetFront_02: THREE.Mesh
+    Kitchen_CabinetFront_04: THREE.Mesh
+    Kitchen_CabinetFront_05: THREE.Mesh
+    Kitchen_CabinetFront_03: THREE.Mesh
+    Kitchen_CabinetHandle_01: THREE.Mesh
+    Kitchen_CabinetHandle_02: THREE.Mesh
+    Kitchen_CabinetHandle_04: THREE.Mesh
+    Kitchen_CabinetHandle_05: THREE.Mesh
+    Kitchen_Backsplash: THREE.Mesh
     Kitchen_Island: THREE.Mesh
     Kitchen_IslandTop: THREE.Mesh
+    Kitchen_Cooktop: THREE.Mesh
+    Kitchen_CooktopRing_1: THREE.Mesh
+    Kitchen_CooktopRing_2: THREE.Mesh
+    Kitchen_Sink: THREE.Mesh
+    Kitchen_Faucet: THREE.Mesh
     Kitchen_Pendant_1: THREE.Mesh
     Kitchen_Pendant_2: THREE.Mesh
     Kitchen_Pendant_3: THREE.Mesh
@@ -138,6 +301,16 @@ type GLTFResult = GLTF & {
     LowerFloor_EastWall: THREE.Mesh
     LowerFloor_Core: THREE.Mesh
     LowerFloor_Ceiling: THREE.Mesh
+    LowerFloor_SoffitShadow: THREE.Mesh
+    LowerFloor_StoneReveal_West_1: THREE.Mesh
+    LowerFloor_StoneReveal_West_2: THREE.Mesh
+    LowerFloor_StoneReveal_West_3: THREE.Mesh
+    LowerFloor_StoneReveal_West_4: THREE.Mesh
+    LowerFloor_StoneReveal_East_1: THREE.Mesh
+    LowerFloor_StoneReveal_East_2: THREE.Mesh
+    LowerFloor_StoneReveal_East_3: THREE.Mesh
+    LowerFloor_StoneReveal_East_4: THREE.Mesh
+    Entry_Door_Canopy: THREE.Mesh
     UpperFloor_Window_West_Glass: THREE.Mesh
     UpperFloor_Window_West_TopFrame: THREE.Mesh
     UpperFloor_Window_West_BottomFrame: THREE.Mesh
@@ -150,19 +323,55 @@ type GLTFResult = GLTF & {
     UpperFloor_Window_East_LeftFrame: THREE.Mesh
     UpperFloor_Window_East_RightFrame: THREE.Mesh
     UpperFloor_Window_East_Mullion: THREE.Mesh
+    UpperFloor_PlanterLeaf_1: THREE.Mesh
+    UpperFloor_PlanterLeaf_3: THREE.Mesh
+    UpperFloor_PlanterLeaf_2: THREE.Mesh
+    UpperFloor_PlanterLeaf_4: THREE.Mesh
+    UpperFloor_PlanterBasin: THREE.Mesh
+    UpperFloor_PlanterSoil: THREE.Mesh
+    UpperFloor_Daybed_Frame: THREE.Mesh
+    UpperFloor_Daybed_Cushion: THREE.Mesh
+    UpperFloor_Daybed_Backrest: THREE.Mesh
+    Bedroom_Plant_Leaf_01: THREE.Mesh
+    Bedroom_Plant_Leaf_03: THREE.Mesh
+    Bedroom_Plant_Leaf_05: THREE.Mesh
+    Bedroom_Plant_Leaf_07: THREE.Mesh
+    Bedroom_Plant_Leaf_02: THREE.Mesh
+    Bedroom_Plant_Leaf_04: THREE.Mesh
+    Bedroom_Plant_Leaf_06: THREE.Mesh
+    Bedroom_Plant_Leaf_08: THREE.Mesh
+    Bedroom_Plant_Pot: THREE.Mesh
+    Bedroom_Plant_Soil: THREE.Mesh
+    Bedroom_Plant_Stem_01: THREE.Mesh
+    Bedroom_Plant_Stem_04: THREE.Mesh
+    Bedroom_Plant_Stem_07: THREE.Mesh
+    Bedroom_Plant_Stem_02: THREE.Mesh
+    Bedroom_Plant_Stem_05: THREE.Mesh
+    Bedroom_Plant_Stem_08: THREE.Mesh
+    Bedroom_Plant_Stem_03: THREE.Mesh
+    Bedroom_Plant_Stem_06: THREE.Mesh
     Bed_Platform: THREE.Mesh
     Bed_Mattress: THREE.Mesh
     Bed_Headboard: THREE.Mesh
+    Bed_Duvet: THREE.Mesh
     Bed_Pillow_1: THREE.Mesh
     Bed_Pillow_2: THREE.Mesh
     Bedside_Table_1: THREE.Mesh
     Bedside_Table_2: THREE.Mesh
+    Bedside_LampBase_1: THREE.Mesh
+    Bedside_LampBase_2: THREE.Mesh
+    Bedside_LampShade_1: THREE.Mesh
+    Bedside_LampShade_2: THREE.Mesh
+    Bedroom_Rug: THREE.Mesh
+    Bedroom_ArtFrame: THREE.Mesh
+    Bedroom_Artwork: THREE.Mesh
     UpperFloor_Slab: THREE.Mesh
     UpperFloor_BackWall: THREE.Mesh
     UpperFloor_WestWall: THREE.Mesh
     UpperFloor_EastWall: THREE.Mesh
     UpperFloor_CentralWall: THREE.Mesh
     UpperFloor_Balcony: THREE.Mesh
+    UpperFloor_BalconySoffit: THREE.Mesh
     UpperFloor_Balustrade: THREE.Mesh
     UpperFloor_BalustradePost_1: THREE.Mesh
     UpperFloor_BalustradePost_2: THREE.Mesh
@@ -171,6 +380,10 @@ type GLTFResult = GLTF & {
     UpperFloor_BalustradePost_5: THREE.Mesh
     Pergola_Rail_1: THREE.Mesh
     Pergola_Rail_2: THREE.Mesh
+    Pergola_Post_1_1: THREE.Mesh
+    Pergola_Post_1_2: THREE.Mesh
+    Pergola_Post_2_1: THREE.Mesh
+    Pergola_Post_2_2: THREE.Mesh
     Pergola_Beam_01: THREE.Mesh
     Pergola_Beam_02: THREE.Mesh
     Pergola_Beam_03: THREE.Mesh
@@ -185,6 +398,11 @@ type GLTFResult = GLTF & {
     Pergola_Beam_12: THREE.Mesh
     Pergola_Beam_13: THREE.Mesh
     Roof_MainSlab: THREE.Mesh
+    Roof_Parapet_1: THREE.Mesh
+    Roof_Parapet_2: THREE.Mesh
+    Roof_Parapet_3: THREE.Mesh
+    Roof_Parapet_4: THREE.Mesh
+    Roof_LightSlot: THREE.Mesh
     Resident_Arrival_Torso: THREE.Mesh
     Resident_Arrival_Head: THREE.Mesh
     Resident_Arrival_Arm_Left: THREE.Mesh
@@ -209,31 +427,37 @@ type GLTFResult = GLTF & {
   materials: {
     Pool_Basin: THREE.MeshStandardMaterial
     Pool_Water: THREE.MeshPhysicalMaterial
-    Travertine_Light: THREE.MeshStandardMaterial
+    Travertine_Light: THREE.MeshPhysicalMaterial
+    Travertine_Warm: THREE.MeshPhysicalMaterial
+    Pool_SubmergedLight: THREE.MeshStandardMaterial
+    Thermowood_Deck: THREE.MeshPhysicalMaterial
+    Fabric_Bone: THREE.MeshStandardMaterial
+    Fabric_Moss: THREE.MeshStandardMaterial
+    Basalt_Honed: THREE.MeshPhysicalMaterial
+    Ceramic_OffWhite: THREE.MeshPhysicalMaterial
     Board_Marked_Concrete: THREE.MeshStandardMaterial
     Soil_Dark: THREE.MeshStandardMaterial
     Olive_Leaf: THREE.MeshStandardMaterial
     Landscape_Sage: THREE.MeshStandardMaterial
-    Smoked_Oak: THREE.MeshStandardMaterial
+    Smoked_Oak: THREE.MeshPhysicalMaterial
+    Foliage_SilverSage: THREE.MeshStandardMaterial
     Ground_Clay: THREE.MeshStandardMaterial
     Low_Iron_Glass: THREE.MeshStandardMaterial
-    Bronze_Architectural: THREE.MeshStandardMaterial
-    Bronze_Warm: THREE.MeshStandardMaterial
-    Fabric_Bone: THREE.MeshStandardMaterial
-    Fabric_Moss: THREE.MeshStandardMaterial
-    Travertine_Warm: THREE.MeshStandardMaterial
-    Charcoal_Metal: THREE.MeshStandardMaterial
+    Bronze_Architectural: THREE.MeshPhysicalMaterial
     Warm_Interior_Light: THREE.MeshStandardMaterial
+    Bronze_Warm: THREE.MeshPhysicalMaterial
+    Natural_Oak: THREE.MeshPhysicalMaterial
+    Terracotta_Accent: THREE.MeshPhysicalMaterial
+    Charcoal_Metal: THREE.MeshStandardMaterial
     Mineral_Plaster: THREE.MeshStandardMaterial
     Resident_Rust: THREE.MeshStandardMaterial
     Resident_Stone: THREE.MeshStandardMaterial
     Resident_Ink: THREE.MeshStandardMaterial
   }
+  animations: THREE.AnimationClip[]
 }
 
-export type InsightVillaModelProps = ThreeElements['group']
-
-export function InsightVillaModel(props: InsightVillaModelProps) {
+export function InsightVillaModel(props: ThreeElements['group']) {
   const { nodes, materials } = useGLTF('/models/insight-villa.glb') as unknown as GLTFResult
   return (
     <group {...props} dispose={null}>
@@ -241,14 +465,54 @@ export function InsightVillaModel(props: InsightVillaModelProps) {
         <group name="InsightVilla_Root">
           <group name="Site">
             <group name="Pool">
-              <mesh name="Pool_Basin" castShadow receiveShadow geometry={nodes.Pool_Basin.geometry} material={materials.Pool_Basin} position={[0.4, -0.02, 5]} scale={4.2} />
-              <mesh name="Pool_WaterSurface" castShadow receiveShadow geometry={nodes.Pool_WaterSurface.geometry} material={materials.Pool_Water} position={[0.4, 0.19, 5]} scale={4.06} />
-              <mesh name="Pool_Coping_North" castShadow receiveShadow geometry={nodes.Pool_Coping_North.geometry} material={materials.Travertine_Light} position={[0.4, 0.23, 3.43]} scale={4.325} />
-              <mesh name="Pool_Coping_South" castShadow receiveShadow geometry={nodes.Pool_Coping_South.geometry} material={materials.Travertine_Light} position={[0.4, 0.23, 6.57]} scale={4.325} />
+              <mesh name="Pool_Basin" castShadow receiveShadow geometry={nodes.Pool_Basin.geometry} material={materials.Pool_Basin} position={[1.45, -0.02, 5]} scale={3.125} />
+              <mesh name="Pool_WaterSurface" castShadow receiveShadow geometry={nodes.Pool_WaterSurface.geometry} material={materials.Pool_Water} position={[1.45, 0.19, 5]} scale={3} />
+              <mesh name="Pool_Coping_North" castShadow receiveShadow geometry={nodes.Pool_Coping_North.geometry} material={materials.Travertine_Light} position={[1.45, 0.23, 3.43]} scale={3.25} />
+              <mesh name="Pool_Coping_South" castShadow receiveShadow geometry={nodes.Pool_Coping_South.geometry} material={materials.Travertine_Light} position={[1.45, 0.23, 6.57]} scale={3.25} />
+              <mesh name="Pool_Coping_West" castShadow receiveShadow geometry={nodes.Pool_Coping_West.geometry} material={materials.Travertine_Light} position={[-1.72, 0.23, 5]} scale={1.625} />
+              <mesh name="Pool_Coping_East" castShadow receiveShadow geometry={nodes.Pool_Coping_East.geometry} material={materials.Travertine_Light} position={[4.62, 0.23, 5]} scale={1.625} />
+              <mesh name="Pool_SunShelf" castShadow receiveShadow geometry={nodes.Pool_SunShelf.geometry} material={materials.Travertine_Warm} position={[3.55, 0.12, 5]} scale={1.14} />
+              <mesh name="Pool_SubmergedStep_1" castShadow receiveShadow geometry={nodes.Pool_SubmergedStep_1.geometry} material={materials.Travertine_Light} position={[3.65, 0.26, 4.25]} scale={0.575} />
+              <mesh name="Pool_SubmergedStep_2" castShadow receiveShadow geometry={nodes.Pool_SubmergedStep_2.geometry} material={materials.Travertine_Light} position={[3.65, 0.16, 4.57]} scale={0.505} />
+              <mesh name="Pool_SubmergedStep_3" castShadow receiveShadow geometry={nodes.Pool_SubmergedStep_3.geometry} material={materials.Travertine_Light} position={[3.65, 0.06, 4.89]} scale={0.435} />
+              <mesh name="Pool_SubmergedLight_1" castShadow receiveShadow geometry={nodes.Pool_SubmergedLight_1.geometry} material={materials.Pool_SubmergedLight} position={[-1.3, 0.02, 3.48]} scale={0.17} />
+              <mesh name="Pool_SubmergedLight_2" castShadow receiveShadow geometry={nodes.Pool_SubmergedLight_2.geometry} material={materials.Pool_SubmergedLight} position={[0.15, 0.02, 3.48]} scale={0.17} />
+              <mesh name="Pool_SubmergedLight_3" castShadow receiveShadow geometry={nodes.Pool_SubmergedLight_3.geometry} material={materials.Pool_SubmergedLight} position={[1.6, 0.02, 3.48]} scale={0.17} />
+            </group>
+            <group name="Pool_Deck">
+              <group name="Pool_Lounger_01" position={[5.8, 0.18, 3.62]}>
+                <mesh name="Pool_Lounger_01_Frame" castShadow receiveShadow geometry={nodes.Pool_Lounger_01_Frame.geometry} material={materials.Thermowood_Deck} position={[0, 0.24, 0]} scale={1.125} />
+                <mesh name="Pool_Lounger_01_Cushion" castShadow receiveShadow geometry={nodes.Pool_Lounger_01_Cushion.geometry} material={materials.Fabric_Bone} position={[0, 0.37, 0.32]} scale={0.725} />
+                <mesh name="Pool_Lounger_01_Backrest" castShadow receiveShadow geometry={nodes.Pool_Lounger_01_Backrest.geometry} material={materials.Fabric_Moss} position={[0, 0.68, -0.73]} rotation={[0.5, 0, 0]} scale={0.45} />
+              </group>
+              <group name="Pool_Lounger_02" position={[5.8, 0.18, 5.7]} rotation={[-Math.PI, 0, -Math.PI]}>
+                <mesh name="Pool_Lounger_02_Frame" castShadow receiveShadow geometry={nodes.Pool_Lounger_02_Frame.geometry} material={materials.Thermowood_Deck} position={[0, 0.24, 0]} scale={1.125} />
+                <mesh name="Pool_Lounger_02_Cushion" castShadow receiveShadow geometry={nodes.Pool_Lounger_02_Cushion.geometry} material={materials.Fabric_Bone} position={[0, 0.37, 0.32]} scale={0.725} />
+                <mesh name="Pool_Lounger_02_Backrest" castShadow receiveShadow geometry={nodes.Pool_Lounger_02_Backrest.geometry} material={materials.Fabric_Moss} position={[0, 0.68, -0.73]} rotation={[0.5, 0, 0]} scale={0.45} />
+              </group>
+              <mesh name="Pool_Deck_Base" castShadow receiveShadow geometry={nodes.Pool_Deck_Base.geometry} material={materials.Basalt_Honed} position={[5.8, 0.08, 4.42]} scale={2.6} />
+              <mesh name="Pool_Deck_Slat_01" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_01.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 2.76]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_02" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_02.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 2.995]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_03" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_03.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 3.23]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_04" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_04.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 3.465]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_05" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_05.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 3.7]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_06" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_06.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 3.935]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_07" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_07.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 4.17]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_08" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_08.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 4.405]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_09" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_09.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 4.64]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_10" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_10.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 4.875]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_11" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_11.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 5.11]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_12" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_12.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 5.345]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_13" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_13.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 5.58]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_14" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_14.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 5.815]} scale={0.91} />
+              <mesh name="Pool_Deck_Slat_15" castShadow receiveShadow geometry={nodes.Pool_Deck_Slat_15.geometry} material={materials.Thermowood_Deck} position={[5.8, 0.18, 6.05]} scale={0.91} />
+              <mesh name="Pool_SideTable" castShadow receiveShadow geometry={nodes.Pool_SideTable.geometry} material={materials.Ceramic_OffWhite} position={[6.6, 0.42, 4.66]} scale={0.32} />
             </group>
             <group name="Planter_West" position={[-7, 0, -2.3]}>
               <mesh name="Planter_West_Basin" castShadow receiveShadow geometry={nodes.Planter_West_Basin.geometry} material={materials.Board_Marked_Concrete} position={[0, 0.19, 0]} scale={2.3} />
               <mesh name="Planter_West_Soil" castShadow receiveShadow geometry={nodes.Planter_West_Soil.geometry} material={materials.Soil_Dark} position={[0, 0.4, 0]} scale={2.23} />
+              <mesh name="Planter_West_RimFront" castShadow receiveShadow geometry={nodes.Planter_West_RimFront.geometry} material={materials.Travertine_Warm} position={[0, 0.4, 2.275]} scale={0.82} />
+              <mesh name="Planter_West_RimBack" castShadow receiveShadow geometry={nodes.Planter_West_RimBack.geometry} material={materials.Travertine_Warm} position={[0, 0.4, -2.275]} scale={0.82} />
               <mesh name="Planter_West_Sage_01" castShadow receiveShadow geometry={nodes.Planter_West_Sage_01.geometry} material={materials.Olive_Leaf} position={[-0.608, 0.53, 0]} scale={[0.16, 0.115, 0.16]} />
               <mesh name="Planter_West_Sage_02" castShadow receiveShadow geometry={nodes.Planter_West_Sage_02.geometry} material={materials.Landscape_Sage} position={[-0.365, 0.57, 0.449]} scale={[0.205, 0.148, 0.205]} />
               <mesh name="Planter_West_Sage_06" castShadow receiveShadow geometry={nodes.Planter_West_Sage_06.geometry} material={materials.Landscape_Sage} position={[0.608, 0.57, -0.423]} scale={[0.205, 0.148, 0.205]} />
@@ -265,132 +529,280 @@ export function InsightVillaModel(props: InsightVillaModelProps) {
               <mesh name="Planter_East_Sage_04" castShadow receiveShadow geometry={nodes.Planter_East_Sage_04.geometry} material={materials.Olive_Leaf} position={[0.11, 0.57, 0.556]} scale={[0.205, 0.148, 0.205]} />
               <mesh name="Planter_East_Basin" castShadow receiveShadow geometry={nodes.Planter_East_Basin.geometry} material={materials.Board_Marked_Concrete} position={[0, 0.19, 0]} scale={2.7} />
               <mesh name="Planter_East_Soil" castShadow receiveShadow geometry={nodes.Planter_East_Soil.geometry} material={materials.Soil_Dark} position={[0, 0.4, 0]} scale={2.63} />
+              <mesh name="Planter_East_RimFront" castShadow receiveShadow geometry={nodes.Planter_East_RimFront.geometry} material={materials.Travertine_Warm} position={[0, 0.4, 2.675]} scale={0.745} />
+              <mesh name="Planter_East_RimBack" castShadow receiveShadow geometry={nodes.Planter_East_RimBack.geometry} material={materials.Travertine_Warm} position={[0, 0.4, -2.675]} scale={0.745} />
             </group>
-            <group name="Planter_Pool" position={[5.65, 0, 5.2]}>
-              <mesh name="Planter_Pool_Sage_01" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_01.geometry} material={materials.Olive_Leaf} position={[-0.57, 0.53, 0]} scale={[0.16, 0.115, 0.16]} />
-              <mesh name="Planter_Pool_Sage_02" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_02.geometry} material={materials.Landscape_Sage} position={[-0.342, 0.57, 0.268]} scale={[0.205, 0.148, 0.205]} />
-              <mesh name="Planter_Pool_Sage_06" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_06.geometry} material={materials.Landscape_Sage} position={[0.57, 0.57, -0.253]} scale={[0.205, 0.148, 0.205]} />
-              <mesh name="Planter_Pool_Sage_03" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_03.geometry} material={materials.Landscape_Sage} position={[-0.114, 0.53, -0.385]} scale={[0.16, 0.115, 0.16]} />
-              <mesh name="Planter_Pool_Sage_05" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_05.geometry} material={materials.Landscape_Sage} position={[0.342, 0.53, -0.021]} scale={[0.16, 0.115, 0.16]} />
-              <mesh name="Planter_Pool_Sage_04" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_04.geometry} material={materials.Olive_Leaf} position={[0.114, 0.57, 0.283]} scale={[0.205, 0.148, 0.205]} />
+            <group name="Planter_Pool" position={[7.4, 0, 5.2]}>
+              <mesh name="Planter_Pool_Sage_01" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_01.geometry} material={materials.Olive_Leaf} position={[-0.475, 0.53, 0]} scale={[0.16, 0.115, 0.16]} />
+              <mesh name="Planter_Pool_Sage_02" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_02.geometry} material={materials.Landscape_Sage} position={[-0.237, 0.57, 0.268]} scale={[0.205, 0.148, 0.205]} />
+              <mesh name="Planter_Pool_Sage_03" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_03.geometry} material={materials.Landscape_Sage} position={[0, 0.53, -0.385]} scale={[0.16, 0.115, 0.16]} />
+              <mesh name="Planter_Pool_Sage_05" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_05.geometry} material={materials.Landscape_Sage} position={[0.475, 0.53, -0.021]} scale={[0.16, 0.115, 0.16]} />
+              <mesh name="Planter_Pool_Sage_04" castShadow receiveShadow geometry={nodes.Planter_Pool_Sage_04.geometry} material={materials.Olive_Leaf} position={[0.238, 0.57, 0.283]} scale={[0.205, 0.148, 0.205]} />
               <mesh name="Planter_Pool_Basin" castShadow receiveShadow geometry={nodes.Planter_Pool_Basin.geometry} material={materials.Board_Marked_Concrete} position={[0, 0.19, 0]} scale={1.375} />
               <mesh name="Planter_Pool_Soil" castShadow receiveShadow geometry={nodes.Planter_Pool_Soil.geometry} material={materials.Soil_Dark} position={[0, 0.4, 0]} scale={1.305} />
+              <mesh name="Planter_Pool_RimFront" castShadow receiveShadow geometry={nodes.Planter_Pool_RimFront.geometry} material={materials.Travertine_Warm} position={[0, 0.4, 1.35]} scale={0.645} />
+              <mesh name="Planter_Pool_RimBack" castShadow receiveShadow geometry={nodes.Planter_Pool_RimBack.geometry} material={materials.Travertine_Warm} position={[0, 0.4, -1.35]} scale={0.645} />
             </group>
             <group name="OliveTree_Courtyard" position={[-5.95, 0, -1.55]}>
+              <mesh name="OliveTree_StoneRing" castShadow receiveShadow geometry={nodes.OliveTree_StoneRing.geometry} material={materials.Travertine_Warm} position={[0, 0.11, 0]} scale={0.76} />
               <mesh name="OliveTree_Trunk" castShadow receiveShadow geometry={nodes.OliveTree_Trunk.geometry} material={materials.Smoked_Oak} position={[0, 1.02, 0]} scale={1.025} />
+              <mesh name="OliveTree_Branch_1" castShadow receiveShadow geometry={nodes.OliveTree_Branch_1.geometry} material={materials.Smoked_Oak} position={[-0.13, 1.7, 0.04]} rotation={[0.12, 0, 0.48]} scale={0.5} />
+              <mesh name="OliveTree_Branch_2" castShadow receiveShadow geometry={nodes.OliveTree_Branch_2.geometry} material={materials.Smoked_Oak} position={[0.16, 1.83, -0.04]} rotation={[-0.18, 0.06, -0.42]} scale={0.5} />
+              <mesh name="OliveTree_Branch_3" castShadow receiveShadow geometry={nodes.OliveTree_Branch_3.geometry} material={materials.Smoked_Oak} position={[0.02, 1.92, 0.1]} rotation={[0.38, 0.03, 0.05]} scale={0.5} />
               <mesh name="OliveTree_Canopy_01" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_01.geometry} material={materials.Olive_Leaf} position={[-0.34, 2, 0.05]} scale={[0.647, 0.446, 0.446]} />
               <mesh name="OliveTree_Canopy_03" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_03.geometry} material={materials.Olive_Leaf} position={[0.02, 2.45, 0.12]} scale={[0.606, 0.418, 0.418]} />
               <mesh name="OliveTree_Canopy_05" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_05.geometry} material={materials.Olive_Leaf} position={[-0.5, 2.32, -0.12]} scale={[0.48, 0.331, 0.331]} />
               <mesh name="OliveTree_Canopy_02" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_02.geometry} material={materials.Landscape_Sage} position={[0.3, 2.18, -0.08]} scale={[0.731, 0.504, 0.504]} />
               <mesh name="OliveTree_Canopy_04" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_04.geometry} material={materials.Landscape_Sage} position={[0.52, 2.06, 0.18]} scale={[0.501, 0.346, 0.346]} />
             </group>
+            <group name="OliveTree_East" position={[6.55, 0, -2.6]}>
+              <mesh name="OliveTree_StoneRing_1" castShadow receiveShadow geometry={nodes.OliveTree_StoneRing_1.geometry} material={materials.Travertine_Warm} position={[0, 0.11, 0]} scale={0.76} />
+              <mesh name="OliveTree_Trunk_1" castShadow receiveShadow geometry={nodes.OliveTree_Trunk_1.geometry} material={materials.Smoked_Oak} position={[0, 1.02, 0]} scale={1.025} />
+              <mesh name="OliveTree_Branch_1_1" castShadow receiveShadow geometry={nodes.OliveTree_Branch_1_1.geometry} material={materials.Smoked_Oak} position={[-0.13, 1.7, 0.04]} rotation={[0.12, 0, 0.48]} scale={0.5} />
+              <mesh name="OliveTree_Branch_2_1" castShadow receiveShadow geometry={nodes.OliveTree_Branch_2_1.geometry} material={materials.Smoked_Oak} position={[0.16, 1.83, -0.04]} rotation={[-0.18, 0.06, -0.42]} scale={0.5} />
+              <mesh name="OliveTree_Branch_3_1" castShadow receiveShadow geometry={nodes.OliveTree_Branch_3_1.geometry} material={materials.Smoked_Oak} position={[0.02, 1.92, 0.1]} rotation={[0.38, 0.03, 0.05]} scale={0.5} />
+              <mesh name="OliveTree_Canopy_01_1" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_01_1.geometry} material={materials.Olive_Leaf} position={[-0.34, 2, 0.05]} scale={[0.647, 0.446, 0.446]} />
+              <mesh name="OliveTree_Canopy_03_1" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_03_1.geometry} material={materials.Olive_Leaf} position={[0.02, 2.45, 0.12]} scale={[0.606, 0.418, 0.418]} />
+              <mesh name="OliveTree_Canopy_05_1" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_05_1.geometry} material={materials.Olive_Leaf} position={[-0.5, 2.32, -0.12]} scale={[0.48, 0.331, 0.331]} />
+              <mesh name="OliveTree_Canopy_02_1" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_02_1.geometry} material={materials.Landscape_Sage} position={[0.3, 2.18, -0.08]} scale={[0.731, 0.504, 0.504]} />
+              <mesh name="OliveTree_Canopy_04_1" castShadow receiveShadow geometry={nodes.OliveTree_Canopy_04_1.geometry} material={materials.Landscape_Sage} position={[0.52, 2.06, 0.18]} scale={[0.501, 0.346, 0.346]} />
+            </group>
+            <group name="Exterior_Grass_01" position={[-7.55, 0.04, 3.7]}>
+              <mesh name="Exterior_Grass_01_Blade_01" castShadow receiveShadow geometry={nodes.Exterior_Grass_01_Blade_01.geometry} material={materials.Foliage_SilverSage} position={[0.09, 0.378, 0.002]} rotation={[0.15, 0, 0]} scale={0.378} />
+              <mesh name="Exterior_Grass_01_Blade_07" castShadow receiveShadow geometry={nodes.Exterior_Grass_01_Blade_07.geometry} material={materials.Foliage_SilverSage} position={[0.054, 0.378, -0.069]} rotation={[0.094, -0.898, -0.141]} scale={0.378} />
+              <mesh name="Exterior_Grass_01_Blade_03" castShadow receiveShadow geometry={nodes.Exterior_Grass_01_Blade_03.geometry} material={materials.Landscape_Sage} position={[-0.018, 0.378, 0.087]} rotation={[3.108, 1.346, -2.966]} scale={0.378} />
+              <mesh name="Exterior_Grass_01_Blade_05" castShadow receiveShadow geometry={nodes.Exterior_Grass_01_Blade_05.geometry} material={materials.Landscape_Sage} position={[-0.082, 0.378, -0.041]} rotation={[3.006, -Math.PI / 7, 3.063]} scale={0.378} />
+              <mesh name="Exterior_Grass_01_Blade_02" castShadow receiveShadow geometry={nodes.Exterior_Grass_01_Blade_02.geometry} material={materials.Landscape_Sage} position={[0.058, 0.462, 0.072]} rotation={[0.094, 0.898, 0.141]} scale={0.462} />
+              <mesh name="Exterior_Grass_01_Blade_06" castShadow receiveShadow geometry={nodes.Exterior_Grass_01_Blade_06.geometry} material={materials.Landscape_Sage} position={[-0.022, 0.462, -0.088]} rotation={[3.108, -1.346, 2.966]} scale={0.462} />
+              <mesh name="Exterior_Grass_01_Blade_04" castShadow receiveShadow geometry={nodes.Exterior_Grass_01_Blade_04.geometry} material={materials.Foliage_SilverSage} position={[-0.08, 0.462, 0.037]} rotation={[3.006, Math.PI / 7, -3.063]} scale={0.462} />
+            </group>
+            <group name="Exterior_Grass_02" position={[6, 0.04, 3.25]}>
+              <mesh name="Exterior_Grass_02_Blade_01" castShadow receiveShadow geometry={nodes.Exterior_Grass_02_Blade_01.geometry} material={materials.Foliage_SilverSage} position={[0.09, 0.324, 0.002]} rotation={[0.15, 0, 0]} scale={0.324} />
+              <mesh name="Exterior_Grass_02_Blade_07" castShadow receiveShadow geometry={nodes.Exterior_Grass_02_Blade_07.geometry} material={materials.Foliage_SilverSage} position={[0.055, 0.324, -0.069]} rotation={[0.094, -0.898, -0.141]} scale={0.324} />
+              <mesh name="Exterior_Grass_02_Blade_03" castShadow receiveShadow geometry={nodes.Exterior_Grass_02_Blade_03.geometry} material={materials.Landscape_Sage} position={[-0.018, 0.324, 0.087]} rotation={[3.108, 1.346, -2.966]} scale={0.324} />
+              <mesh name="Exterior_Grass_02_Blade_05" castShadow receiveShadow geometry={nodes.Exterior_Grass_02_Blade_05.geometry} material={materials.Landscape_Sage} position={[-0.082, 0.324, -0.041]} rotation={[3.006, -Math.PI / 7, 3.063]} scale={0.324} />
+              <mesh name="Exterior_Grass_02_Blade_02" castShadow receiveShadow geometry={nodes.Exterior_Grass_02_Blade_02.geometry} material={materials.Landscape_Sage} position={[0.058, 0.396, 0.072]} rotation={[0.094, 0.898, 0.141]} scale={0.396} />
+              <mesh name="Exterior_Grass_02_Blade_06" castShadow receiveShadow geometry={nodes.Exterior_Grass_02_Blade_06.geometry} material={materials.Landscape_Sage} position={[-0.022, 0.396, -0.088]} rotation={[3.108, -1.346, 2.966]} scale={0.396} />
+              <mesh name="Exterior_Grass_02_Blade_04" castShadow receiveShadow geometry={nodes.Exterior_Grass_02_Blade_04.geometry} material={materials.Foliage_SilverSage} position={[-0.08, 0.396, 0.037]} rotation={[3.006, Math.PI / 7, -3.063]} scale={0.396} />
+            </group>
+            <group name="Exterior_Grass_03" position={[7.45, 0.04, 1.35]}>
+              <mesh name="Exterior_Grass_03_Blade_01" castShadow receiveShadow geometry={nodes.Exterior_Grass_03_Blade_01.geometry} material={materials.Foliage_SilverSage} position={[0.09, 0.414, 0.003]} rotation={[0.15, 0, 0]} scale={0.414} />
+              <mesh name="Exterior_Grass_03_Blade_07" castShadow receiveShadow geometry={nodes.Exterior_Grass_03_Blade_07.geometry} material={materials.Foliage_SilverSage} position={[0.054, 0.414, -0.069]} rotation={[0.094, -0.898, -0.141]} scale={0.414} />
+              <mesh name="Exterior_Grass_03_Blade_03" castShadow receiveShadow geometry={nodes.Exterior_Grass_03_Blade_03.geometry} material={materials.Landscape_Sage} position={[-0.018, 0.414, 0.087]} rotation={[3.108, 1.346, -2.966]} scale={0.414} />
+              <mesh name="Exterior_Grass_03_Blade_05" castShadow receiveShadow geometry={nodes.Exterior_Grass_03_Blade_05.geometry} material={materials.Landscape_Sage} position={[-0.082, 0.414, -0.041]} rotation={[3.006, -Math.PI / 7, 3.063]} scale={0.414} />
+              <mesh name="Exterior_Grass_03_Blade_02" castShadow receiveShadow geometry={nodes.Exterior_Grass_03_Blade_02.geometry} material={materials.Landscape_Sage} position={[0.058, 0.506, 0.072]} rotation={[0.094, 0.898, 0.141]} scale={0.506} />
+              <mesh name="Exterior_Grass_03_Blade_06" castShadow receiveShadow geometry={nodes.Exterior_Grass_03_Blade_06.geometry} material={materials.Landscape_Sage} position={[-0.023, 0.506, -0.088]} rotation={[3.108, -1.346, 2.966]} scale={0.506} />
+              <mesh name="Exterior_Grass_03_Blade_04" castShadow receiveShadow geometry={nodes.Exterior_Grass_03_Blade_04.geometry} material={materials.Foliage_SilverSage} position={[-0.08, 0.506, 0.037]} rotation={[3.006, Math.PI / 7, -3.063]} scale={0.506} />
+            </group>
+            <group name="Exterior_Grass_04" position={[-7.15, 0.04, -4.65]}>
+              <mesh name="Exterior_Grass_04_Blade_01" castShadow receiveShadow geometry={nodes.Exterior_Grass_04_Blade_01.geometry} material={materials.Foliage_SilverSage} position={[0.09, 0.295, 0.002]} rotation={[0.15, 0, 0]} scale={0.295} />
+              <mesh name="Exterior_Grass_04_Blade_07" castShadow receiveShadow geometry={nodes.Exterior_Grass_04_Blade_07.geometry} material={materials.Foliage_SilverSage} position={[0.055, 0.295, -0.069]} rotation={[0.094, -0.898, -0.141]} scale={0.295} />
+              <mesh name="Exterior_Grass_04_Blade_03" castShadow receiveShadow geometry={nodes.Exterior_Grass_04_Blade_03.geometry} material={materials.Landscape_Sage} position={[-0.018, 0.295, 0.087]} rotation={[3.108, 1.346, -2.966]} scale={0.295} />
+              <mesh name="Exterior_Grass_04_Blade_05" castShadow receiveShadow geometry={nodes.Exterior_Grass_04_Blade_05.geometry} material={materials.Landscape_Sage} position={[-0.082, 0.295, -0.041]} rotation={[3.006, -Math.PI / 7, 3.063]} scale={0.295} />
+              <mesh name="Exterior_Grass_04_Blade_02" castShadow receiveShadow geometry={nodes.Exterior_Grass_04_Blade_02.geometry} material={materials.Landscape_Sage} position={[0.058, 0.361, 0.071]} rotation={[0.094, 0.898, 0.141]} scale={0.361} />
+              <mesh name="Exterior_Grass_04_Blade_06" castShadow receiveShadow geometry={nodes.Exterior_Grass_04_Blade_06.geometry} material={materials.Landscape_Sage} position={[-0.022, 0.361, -0.088]} rotation={[3.108, -1.346, 2.966]} scale={0.361} />
+              <mesh name="Exterior_Grass_04_Blade_04" castShadow receiveShadow geometry={nodes.Exterior_Grass_04_Blade_04.geometry} material={materials.Foliage_SilverSage} position={[-0.08, 0.361, 0.037]} rotation={[3.006, Math.PI / 7, -3.063]} scale={0.361} />
+            </group>
             <mesh name="Site_Plinth" castShadow receiveShadow geometry={nodes.Site_Plinth.geometry} material={materials.Ground_Clay} position={[0, -0.24, 0]} scale={9} />
-            <mesh name="Arrival_Path" castShadow receiveShadow geometry={nodes.Arrival_Path.geometry} material={materials.Board_Marked_Concrete} position={[-5.55, 0, 1.75]} rotation={[0, -0.08, 0]} scale={4.1} />
+            <mesh name="Arrival_Path" castShadow receiveShadow geometry={nodes.Arrival_Path.geometry} material={materials.Board_Marked_Concrete} position={[-4.7, 0, 2.18]} rotation={[0, -0.2, 0]} scale={3.4} />
+            <mesh name="Arrival_Paver_01" castShadow receiveShadow geometry={nodes.Arrival_Paver_01.geometry} material={materials.Travertine_Light} position={[-5.35, 0.075, 6.72]} rotation={[0, -0.22, 0]} scale={0.875} />
+            <mesh name="Arrival_Paver_02" castShadow receiveShadow geometry={nodes.Arrival_Paver_02.geometry} material={materials.Travertine_Warm} position={[-5.05, 0.075, 6.2]} rotation={[0, -0.183, 0]} scale={0.875} />
+            <mesh name="Arrival_Paver_04" castShadow receiveShadow geometry={nodes.Arrival_Paver_04.geometry} material={materials.Travertine_Warm} position={[-4.45, 0.075, 5.16]} rotation={[0, -0.11, 0]} scale={0.875} />
+            <mesh name="Arrival_Paver_06" castShadow receiveShadow geometry={nodes.Arrival_Paver_06.geometry} material={materials.Travertine_Warm} position={[-3.85, 0.075, 4.12]} rotation={[0, -0.037, 0]} scale={0.875} />
+            <mesh name="Arrival_Paver_03" castShadow receiveShadow geometry={nodes.Arrival_Paver_03.geometry} material={materials.Travertine_Light} position={[-4.75, 0.075, 5.68]} rotation={[0, -0.147, 0]} scale={0.875} />
+            <mesh name="Arrival_Paver_05" castShadow receiveShadow geometry={nodes.Arrival_Paver_05.geometry} material={materials.Travertine_Light} position={[-4.15, 0.075, 4.64]} rotation={[0, -0.073, 0]} scale={0.875} />
+            <mesh name="Arrival_Paver_07" castShadow receiveShadow geometry={nodes.Arrival_Paver_07.geometry} material={materials.Travertine_Light} position={[-3.55, 0.075, 3.6]} scale={0.875} />
+            <mesh name="Landscape_Boulder_01" castShadow receiveShadow geometry={nodes.Landscape_Boulder_01.geometry} material={materials.Travertine_Warm} position={[7.2, 0.14, 4.8]} rotation={[0.17, 0.42, -0.08]} scale={[0.55, 0.275, 0.41]} />
+            <mesh name="Landscape_Boulder_02" castShadow receiveShadow geometry={nodes.Landscape_Boulder_02.geometry} material={materials.Travertine_Warm} position={[-7.45, 0.11, -0.25]} rotation={[0.17, 0.42, -0.08]} scale={[0.39, 0.21, 0.31]} />
           </group>
           <group name="Villa_Architecture">
             <group name="LowerFloor">
               <group name="LowerFloor_Facade">
-                <group name="Facade_Window_West" position={[-3.22, 1.52, 3.17]}>
-                  <mesh name="Facade_Window_West_Glass" castShadow receiveShadow geometry={nodes.Facade_Window_West_Glass.geometry} material={materials.Low_Iron_Glass} scale={1.29} />
-                  <mesh name="Facade_Window_West_TopFrame" castShadow receiveShadow geometry={nodes.Facade_Window_West_TopFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.29, 0.018]} scale={1.05} />
-                  <mesh name="Facade_Window_West_BottomFrame" castShadow receiveShadow geometry={nodes.Facade_Window_West_BottomFrame.geometry} material={materials.Bronze_Architectural} position={[0, -1.29, 0.018]} scale={1.05} />
-                  <mesh name="Facade_Window_West_LeftFrame" castShadow receiveShadow geometry={nodes.Facade_Window_West_LeftFrame.geometry} material={materials.Bronze_Architectural} position={[-1, 0, 0.018]} scale={1.29} />
-                  <mesh name="Facade_Window_West_RightFrame" castShadow receiveShadow geometry={nodes.Facade_Window_West_RightFrame.geometry} material={materials.Bronze_Architectural} position={[1, 0, 0.018]} scale={1.29} />
-                  <mesh name="Facade_Window_West_Mullion" castShadow receiveShadow geometry={nodes.Facade_Window_West_Mullion.geometry} material={materials.Bronze_Architectural} position={[0, 0, 0.028]} scale={1.29} />
-                </group>
-                <group name="Facade_Window_East" position={[3.22, 1.52, 3.17]}>
+                <group name="Facade_Window_East" position={[3.58, 1.52, 3.17]}>
                   <mesh name="Facade_Window_East_Glass" castShadow receiveShadow geometry={nodes.Facade_Window_East_Glass.geometry} material={materials.Low_Iron_Glass} scale={1.29} />
-                  <mesh name="Facade_Window_East_TopFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_TopFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.29, 0.018]} scale={1.05} />
-                  <mesh name="Facade_Window_East_BottomFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_BottomFrame.geometry} material={materials.Bronze_Architectural} position={[0, -1.29, 0.018]} scale={1.05} />
-                  <mesh name="Facade_Window_East_LeftFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_LeftFrame.geometry} material={materials.Bronze_Architectural} position={[-1, 0, 0.018]} scale={1.29} />
-                  <mesh name="Facade_Window_East_RightFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_RightFrame.geometry} material={materials.Bronze_Architectural} position={[1, 0, 0.018]} scale={1.29} />
+                  <mesh name="Facade_Window_East_TopFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_TopFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.29, 0.018]} scale={0.775} />
+                  <mesh name="Facade_Window_East_BottomFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_BottomFrame.geometry} material={materials.Bronze_Architectural} position={[0, -1.29, 0.018]} scale={0.775} />
+                  <mesh name="Facade_Window_East_LeftFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_LeftFrame.geometry} material={materials.Bronze_Architectural} position={[-0.725, 0, 0.018]} scale={1.29} />
+                  <mesh name="Facade_Window_East_RightFrame" castShadow receiveShadow geometry={nodes.Facade_Window_East_RightFrame.geometry} material={materials.Bronze_Architectural} position={[0.725, 0, 0.018]} scale={1.29} />
                   <mesh name="Facade_Window_East_Mullion" castShadow receiveShadow geometry={nodes.Facade_Window_East_Mullion.geometry} material={materials.Bronze_Architectural} position={[0, 0, 0.028]} scale={1.29} />
                 </group>
                 <mesh name="Facade_Header" castShadow receiveShadow geometry={nodes.Facade_Header.geometry} material={materials.Bronze_Architectural} position={[0, 2.82, 3.2]} scale={4.325} />
                 <mesh name="Facade_Sill" castShadow receiveShadow geometry={nodes.Facade_Sill.geometry} material={materials.Bronze_Architectural} position={[0, 0.2, 3.2]} scale={4.325} />
                 <mesh name="Facade_Mullion_01" castShadow receiveShadow geometry={nodes.Facade_Mullion_01.geometry} material={materials.Bronze_Architectural} position={[-4.25, 1.52, 3.2]} scale={1.34} />
-                <mesh name="Facade_Mullion_02" castShadow receiveShadow geometry={nodes.Facade_Mullion_02.geometry} material={materials.Bronze_Architectural} position={[-2.15, 1.52, 3.2]} scale={1.34} />
-                <mesh name="Facade_Mullion_03" castShadow receiveShadow geometry={nodes.Facade_Mullion_03.geometry} material={materials.Bronze_Architectural} position={[0, 1.52, 3.2]} scale={1.34} />
-                <mesh name="Facade_Mullion_04" castShadow receiveShadow geometry={nodes.Facade_Mullion_04.geometry} material={materials.Bronze_Architectural} position={[2.15, 1.52, 3.2]} scale={1.34} />
-                <mesh name="Facade_Mullion_05" castShadow receiveShadow geometry={nodes.Facade_Mullion_05.geometry} material={materials.Bronze_Architectural} position={[4.25, 1.52, 3.2]} scale={1.34} />
+                <mesh name="Facade_Mullion_02" castShadow receiveShadow geometry={nodes.Facade_Mullion_02.geometry} material={materials.Bronze_Architectural} position={[-2.55, 1.52, 3.2]} scale={1.34} />
+                <mesh name="Facade_Mullion_03" castShadow receiveShadow geometry={nodes.Facade_Mullion_03.geometry} material={materials.Bronze_Architectural} position={[2.55, 1.52, 3.2]} scale={1.34} />
+                <mesh name="Facade_Mullion_04" castShadow receiveShadow geometry={nodes.Facade_Mullion_04.geometry} material={materials.Bronze_Architectural} position={[4.25, 1.52, 3.2]} scale={1.34} />
               </group>
-              <group name="Door_Sliding_Left" position={[-1.08, 1.52, 3.17]}>
+              <group name="Camera_Entry_Portal">
+                <mesh name="Entry_Portal_LeftJamb" castShadow receiveShadow geometry={nodes.Entry_Portal_LeftJamb.geometry} material={materials.Travertine_Light} position={[-2.52, 1.5, 3.18]} scale={1.39} />
+                <mesh name="Entry_Portal_RightJamb" castShadow receiveShadow geometry={nodes.Entry_Portal_RightJamb.geometry} material={materials.Travertine_Light} position={[2.52, 1.5, 3.18]} scale={1.39} />
+                <mesh name="Entry_Portal_Header" castShadow receiveShadow geometry={nodes.Entry_Portal_Header.geometry} material={materials.Travertine_Light} position={[0, 2.94, 3.12]} scale={2.66} />
+                <mesh name="Entry_Portal_Threshold" castShadow receiveShadow geometry={nodes.Entry_Portal_Threshold.geometry} material={materials.Travertine_Light} position={[0, 0.24, 2.9]} scale={2.59} />
+                <mesh name="Entry_Portal_Downlight_1" castShadow receiveShadow geometry={nodes.Entry_Portal_Downlight_1.geometry} material={materials.Warm_Interior_Light} position={[-1.55, 2.76, 2.94]} scale={0.14} />
+                <mesh name="Entry_Portal_Downlight_2" castShadow receiveShadow geometry={nodes.Entry_Portal_Downlight_2.geometry} material={materials.Warm_Interior_Light} position={[0, 2.76, 2.94]} scale={0.14} />
+                <mesh name="Entry_Portal_Downlight_3" castShadow receiveShadow geometry={nodes.Entry_Portal_Downlight_3.geometry} material={materials.Warm_Interior_Light} position={[1.55, 2.76, 2.94]} scale={0.14} />
+              </group>
+              <group name="Door_Sliding_Left" position={[-1.2, 1.52, 3.17]}>
                 <group name="Door_Sliding_Left_Panel">
-                  <mesh name="Door_Sliding_Left_Panel_LeftFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_LeftFrame.geometry} material={materials.Bronze_Architectural} position={[-1.04, 0, 0.018]} scale={1.29} />
-                  <mesh name="Door_Sliding_Left_Panel_RightFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_RightFrame.geometry} material={materials.Bronze_Architectural} position={[1.04, 0, 0.018]} scale={1.29} />
+                  <mesh name="Door_Sliding_Left_Panel_LeftFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_LeftFrame.geometry} material={materials.Bronze_Architectural} position={[-1.15, 0, 0.018]} scale={1.29} />
+                  <mesh name="Door_Sliding_Left_Panel_RightFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_RightFrame.geometry} material={materials.Bronze_Architectural} position={[1.15, 0, 0.018]} scale={1.29} />
                   <mesh name="Door_Sliding_Left_Panel_Mullion" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_Mullion.geometry} material={materials.Bronze_Architectural} position={[0, 0, 0.028]} scale={1.29} />
                   <mesh name="Door_Sliding_Left_Panel_Glass" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_Glass.geometry} material={materials.Low_Iron_Glass} scale={1.29} />
-                  <mesh name="Door_Sliding_Left_Panel_TopFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_TopFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.29, 0.018]} scale={1.09} />
-                  <mesh name="Door_Sliding_Left_Panel_BottomFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_BottomFrame.geometry} material={materials.Bronze_Architectural} position={[0, -1.29, 0.018]} scale={1.09} />
+                  <mesh name="Door_Sliding_Left_Panel_TopFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_TopFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.29, 0.018]} scale={1.2} />
+                  <mesh name="Door_Sliding_Left_Panel_BottomFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Left_Panel_BottomFrame.geometry} material={materials.Bronze_Architectural} position={[0, -1.29, 0.018]} scale={1.2} />
                 </group>
               </group>
-              <group name="Door_Sliding_Right" position={[1.08, 1.52, 3.17]}>
+              <group name="Door_Sliding_Right" position={[1.2, 1.52, 3.17]}>
                 <group name="Door_Sliding_Right_Panel">
-                  <mesh name="Door_Sliding_Right_Panel_LeftFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_LeftFrame.geometry} material={materials.Bronze_Architectural} position={[-1.04, 0, 0.018]} scale={1.29} />
-                  <mesh name="Door_Sliding_Right_Panel_RightFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_RightFrame.geometry} material={materials.Bronze_Architectural} position={[1.04, 0, 0.018]} scale={1.29} />
+                  <mesh name="Door_Sliding_Right_Panel_LeftFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_LeftFrame.geometry} material={materials.Bronze_Architectural} position={[-1.15, 0, 0.018]} scale={1.29} />
+                  <mesh name="Door_Sliding_Right_Panel_RightFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_RightFrame.geometry} material={materials.Bronze_Architectural} position={[1.15, 0, 0.018]} scale={1.29} />
                   <mesh name="Door_Sliding_Right_Panel_Mullion" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_Mullion.geometry} material={materials.Bronze_Architectural} position={[0, 0, 0.028]} scale={1.29} />
                   <mesh name="Door_Sliding_Right_Panel_Glass" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_Glass.geometry} material={materials.Low_Iron_Glass} scale={1.29} />
-                  <mesh name="Door_Sliding_Right_Panel_TopFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_TopFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.29, 0.018]} scale={1.09} />
-                  <mesh name="Door_Sliding_Right_Panel_BottomFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_BottomFrame.geometry} material={materials.Bronze_Architectural} position={[0, -1.29, 0.018]} scale={1.09} />
+                  <mesh name="Door_Sliding_Right_Panel_TopFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_TopFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.29, 0.018]} scale={1.2} />
+                  <mesh name="Door_Sliding_Right_Panel_BottomFrame" castShadow receiveShadow geometry={nodes.Door_Sliding_Right_Panel_BottomFrame.geometry} material={materials.Bronze_Architectural} position={[0, -1.29, 0.018]} scale={1.2} />
                 </group>
               </group>
-              <group name="Door_Entry_Pivot" position={[-4.2, 1.43, 1.65]}>
-                <mesh name="Door_Entry_Leaf" castShadow receiveShadow geometry={nodes.Door_Entry_Leaf.geometry} material={materials.Smoked_Oak} position={[0.675, 0, 0]} scale={1.25} />
-                <mesh name="Door_Entry_Handle" castShadow receiveShadow geometry={nodes.Door_Entry_Handle.geometry} material={materials.Bronze_Warm} position={[1.18, 0, 0.1]} scale={0.36} />
+              <group name="Primary_Entry_Corridor">
+                <mesh name="Primary_Entry_Floor" castShadow receiveShadow geometry={nodes.Primary_Entry_Floor.geometry} material={materials.Travertine_Light} position={[-3.4, 0.27, 2.43]} scale={0.97} />
+                <mesh name="Primary_Entry_RightReturn" castShadow receiveShadow geometry={nodes.Primary_Entry_RightReturn.geometry} material={materials.Travertine_Warm} position={[-2.48, 1.54, 2.43]} scale={1.34} />
+                <mesh name="Primary_Entry_OakLining" castShadow receiveShadow geometry={nodes.Primary_Entry_OakLining.geometry} material={materials.Smoked_Oak} position={[-4.205, 1.51, 2.45]} scale={1.23} />
+                <mesh name="Primary_Entry_LiningReveal_01" castShadow receiveShadow geometry={nodes.Primary_Entry_LiningReveal_01.geometry} material={materials.Bronze_Warm} position={[-4.168, 1.51, 1.86]} scale={1.16} />
+                <mesh name="Primary_Entry_LiningReveal_02" castShadow receiveShadow geometry={nodes.Primary_Entry_LiningReveal_02.geometry} material={materials.Bronze_Warm} position={[-4.168, 1.51, 2.09]} scale={1.16} />
+                <mesh name="Primary_Entry_LiningReveal_03" castShadow receiveShadow geometry={nodes.Primary_Entry_LiningReveal_03.geometry} material={materials.Bronze_Warm} position={[-4.168, 1.51, 2.32]} scale={1.16} />
+                <mesh name="Primary_Entry_LiningReveal_04" castShadow receiveShadow geometry={nodes.Primary_Entry_LiningReveal_04.geometry} material={materials.Bronze_Warm} position={[-4.168, 1.51, 2.55]} scale={1.16} />
+                <mesh name="Primary_Entry_LiningReveal_05" castShadow receiveShadow geometry={nodes.Primary_Entry_LiningReveal_05.geometry} material={materials.Bronze_Warm} position={[-4.168, 1.51, 2.78]} scale={1.16} />
+                <mesh name="Primary_Entry_LiningReveal_06" castShadow receiveShadow geometry={nodes.Primary_Entry_LiningReveal_06.geometry} material={materials.Bronze_Warm} position={[-4.168, 1.51, 3.01]} scale={1.16} />
+                <mesh name="Primary_Entry_DoorJamb_Left" castShadow receiveShadow geometry={nodes.Primary_Entry_DoorJamb_Left.geometry} material={materials.Basalt_Honed} position={[-4.25, 1.55, 1.72]} scale={1.34} />
+                <mesh name="Primary_Entry_DoorJamb_Right" castShadow receiveShadow geometry={nodes.Primary_Entry_DoorJamb_Right.geometry} material={materials.Basalt_Honed} position={[-2.55, 1.55, 1.72]} scale={1.34} />
+                <mesh name="Primary_Entry_DoorHeader" castShadow receiveShadow geometry={nodes.Primary_Entry_DoorHeader.geometry} material={materials.Basalt_Honed} position={[-3.4, 2.85, 1.72]} scale={0.93} />
+                <mesh name="Primary_Entry_HouseNumber" castShadow receiveShadow geometry={nodes.Primary_Entry_HouseNumber.geometry} material={materials.Bronze_Warm} position={[-2.375, 1.7, 2.62]} rotation={[0, Math.PI / 2, 0]} scale={0.11} />
+                <mesh name="Primary_Entry_Downlight_01" castShadow receiveShadow geometry={nodes.Primary_Entry_Downlight_01.geometry} material={materials.Warm_Interior_Light} position={[-3.75, 2.845, 2.15]} scale={0.09} />
+                <mesh name="Primary_Entry_Downlight_02" castShadow receiveShadow geometry={nodes.Primary_Entry_Downlight_02.geometry} material={materials.Warm_Interior_Light} position={[-3.05, 2.845, 2.15]} scale={0.09} />
+                <mesh name="Primary_Entry_Downlight_03" castShadow receiveShadow geometry={nodes.Primary_Entry_Downlight_03.geometry} material={materials.Warm_Interior_Light} position={[-3.75, 2.845, 2.72]} scale={0.09} />
+                <mesh name="Primary_Entry_Downlight_04" castShadow receiveShadow geometry={nodes.Primary_Entry_Downlight_04.geometry} material={materials.Warm_Interior_Light} position={[-3.05, 2.845, 2.72]} scale={0.09} />
+              </group>
+              <group name="Door_Entry_Pivot" position={[-4.25, 1.53, 1.72]}>
+                <mesh name="Door_Entry_Leaf" castShadow receiveShadow geometry={nodes.Door_Entry_Leaf.geometry} material={materials.Smoked_Oak} position={[0.81, 0, 0]} scale={1.29} />
+                <mesh name="Door_Entry_Flute_01" castShadow receiveShadow geometry={nodes.Door_Entry_Flute_01.geometry} material={materials.Natural_Oak} position={[0.29, 0, 0.078]} scale={1.15} />
+                <mesh name="Door_Entry_Flute_02" castShadow receiveShadow geometry={nodes.Door_Entry_Flute_02.geometry} material={materials.Natural_Oak} position={[0.54, 0, 0.078]} scale={1.15} />
+                <mesh name="Door_Entry_Flute_03" castShadow receiveShadow geometry={nodes.Door_Entry_Flute_03.geometry} material={materials.Natural_Oak} position={[0.79, 0, 0.078]} scale={1.15} />
+                <mesh name="Door_Entry_Flute_04" castShadow receiveShadow geometry={nodes.Door_Entry_Flute_04.geometry} material={materials.Natural_Oak} position={[1.04, 0, 0.078]} scale={1.15} />
+                <mesh name="Door_Entry_Flute_05" castShadow receiveShadow geometry={nodes.Door_Entry_Flute_05.geometry} material={materials.Natural_Oak} position={[1.29, 0, 0.078]} scale={1.15} />
+                <mesh name="Door_Entry_Handle" castShadow receiveShadow geometry={nodes.Door_Entry_Handle.geometry} material={materials.Bronze_Warm} position={[1.42, 0, 0.12]} scale={0.36} />
               </group>
               <group name="LowerFloor_Interior">
                 <group name="Living_Room">
-                  <group name="Living_Sofa" position={[-1.55, 0.24, -0.92]} rotation={[0, -0.08, 0]}>
+                  <group name="Living_Sofa" position={[-2.05, 0.24, -0.92]} rotation={[0, -0.08, 0]}>
                     <mesh name="Sofa_Base" castShadow receiveShadow geometry={nodes.Sofa_Base.geometry} material={materials.Smoked_Oak} scale={1.24} />
                     <mesh name="Sofa_Seat_Left" castShadow receiveShadow geometry={nodes.Sofa_Seat_Left.geometry} material={materials.Fabric_Bone} position={[-0.58, 0.25, 0.03]} scale={0.54} />
                     <mesh name="Sofa_Seat_Right" castShadow receiveShadow geometry={nodes.Sofa_Seat_Right.geometry} material={materials.Fabric_Bone} position={[0.58, 0.25, 0.03]} scale={0.54} />
                     <mesh name="Sofa_Back_Left" castShadow receiveShadow geometry={nodes.Sofa_Back_Left.geometry} material={materials.Fabric_Moss} position={[-0.58, 0.56, -0.38]} rotation={[-0.1, 0, 0]} scale={0.54} />
                     <mesh name="Sofa_Back_Right" castShadow receiveShadow geometry={nodes.Sofa_Back_Right.geometry} material={materials.Fabric_Moss} position={[0.58, 0.56, -0.38]} rotation={[-0.1, 0, 0]} scale={0.54} />
+                    <mesh name="Sofa_Arm_Left" castShadow receiveShadow geometry={nodes.Sofa_Arm_Left.geometry} material={materials.Fabric_Moss} position={[-1.18, 0.27, 0]} scale={0.43} />
+                    <mesh name="Sofa_Arm_Right" castShadow receiveShadow geometry={nodes.Sofa_Arm_Right.geometry} material={materials.Fabric_Moss} position={[1.18, 0.27, 0]} scale={0.43} />
+                    <mesh name="Sofa_ThrowPillow" castShadow receiveShadow geometry={nodes.Sofa_ThrowPillow.geometry} material={materials.Terracotta_Accent} position={[0.72, 0.62, -0.22]} rotation={[-0.05, 0.12, -0.12]} scale={0.21} />
+                    <mesh name="Sofa_Foot_1" castShadow receiveShadow geometry={nodes.Sofa_Foot_1.geometry} material={materials.Bronze_Architectural} position={[-0.95, -0.2, 0]} scale={0.09} />
+                    <mesh name="Sofa_Foot_2" castShadow receiveShadow geometry={nodes.Sofa_Foot_2.geometry} material={materials.Bronze_Architectural} position={[0.95, -0.2, 0]} scale={0.09} />
+                  </group>
+                  <group name="Living_Plant" position={[-4.05, 0.25, -2.72]} scale={0.9}>
+                    <mesh name="Living_Plant_Leaf_01" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_01.geometry} material={materials.Foliage_SilverSage} position={[0.12, 1.13, 0]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Leaf_03" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_03.geometry} material={materials.Foliage_SilverSage} position={[0, 1.29, 0.12]} rotation={[0, Math.PI / 2, 0]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Leaf_05" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_05.geometry} material={materials.Foliage_SilverSage} position={[-0.12, 1.21, 0]} rotation={[-Math.PI, 0, -Math.PI]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Leaf_07" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_07.geometry} material={materials.Foliage_SilverSage} position={[0, 1.13, -0.12]} rotation={[0, -Math.PI / 2, 0]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Leaf_02" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_02.geometry} material={materials.Olive_Leaf} position={[0.134, 1.21, 0.134]} rotation={[0, Math.PI / 4, 0]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Leaf_04" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_04.geometry} material={materials.Olive_Leaf} position={[-0.134, 1.13, 0.134]} rotation={[-Math.PI, Math.PI / 4, -Math.PI]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Leaf_06" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_06.geometry} material={materials.Olive_Leaf} position={[-0.134, 1.29, -0.134]} rotation={[-Math.PI, -Math.PI / 4, -Math.PI]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Leaf_08" castShadow receiveShadow geometry={nodes.Living_Plant_Leaf_08.geometry} material={materials.Olive_Leaf} position={[0.134, 1.21, -0.134]} rotation={[0, -Math.PI / 4, 0]} scale={[0.33, 0.068, 0.144]} />
+                    <mesh name="Living_Plant_Pot" castShadow receiveShadow geometry={nodes.Living_Plant_Pot.geometry} material={materials.Terracotta_Accent} position={[0, 0.23, 0]} scale={0.3} />
+                    <mesh name="Living_Plant_Soil" castShadow receiveShadow geometry={nodes.Living_Plant_Soil.geometry} material={materials.Soil_Dark} position={[0, 0.46, 0]} scale={0.26} />
+                    <mesh name="Living_Plant_Stem_01" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_01.geometry} material={materials.Olive_Leaf} position={[0.048, 0.79, 0]} rotation={[0.18, 0, 0]} scale={0.36} />
+                    <mesh name="Living_Plant_Stem_04" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_04.geometry} material={materials.Olive_Leaf} position={[-0.054, 0.79, 0.054]} rotation={[3.014, Math.PI / 4, -3]} scale={0.36} />
+                    <mesh name="Living_Plant_Stem_07" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_07.geometry} material={materials.Olive_Leaf} position={[0, 0.79, -0.048]} rotation={[0.2, -Math.PI / 2, 0]} scale={0.36} />
+                    <mesh name="Living_Plant_Stem_02" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_02.geometry} material={materials.Olive_Leaf} position={[0.054, 0.85, 0.054]} rotation={[0.127, Math.PI / 4, 0.141]} scale={0.42} />
+                    <mesh name="Living_Plant_Stem_05" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_05.geometry} material={materials.Olive_Leaf} position={[-0.048, 0.85, 0]} rotation={[2.962, 0, -Math.PI]} scale={0.42} />
+                    <mesh name="Living_Plant_Stem_08" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_08.geometry} material={materials.Olive_Leaf} position={[0.054, 0.85, -0.054]} rotation={[0.127, -Math.PI / 4, -0.141]} scale={0.42} />
+                    <mesh name="Living_Plant_Stem_03" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_03.geometry} material={materials.Olive_Leaf} position={[0, 0.91, 0.048]} rotation={[0.2, Math.PI / 2, 0]} scale={0.48} />
+                    <mesh name="Living_Plant_Stem_06" castShadow receiveShadow geometry={nodes.Living_Plant_Stem_06.geometry} material={materials.Olive_Leaf} position={[-0.054, 0.91, -0.054]} rotation={[3.014, -Math.PI / 4, 3]} scale={0.48} />
                   </group>
                   <mesh name="Living_CoffeeTable" castShadow receiveShadow geometry={nodes.Living_CoffeeTable.geometry} material={materials.Travertine_Warm} position={[-0.92, 0.3, 0.42]} scale={0.72} />
                   <mesh name="Living_Rug" castShadow receiveShadow geometry={nodes.Living_Rug.geometry} material={materials.Fabric_Moss} position={[-1.05, 0.255, -0.28]} rotation={[-Math.PI / 2, 0, 0]} scale={1.825} />
+                  <mesh name="Living_MediaConsole" castShadow receiveShadow geometry={nodes.Living_MediaConsole.geometry} material={materials.Smoked_Oak} position={[-1.75, 0.47, -3.46]} scale={1.35} />
+                  <mesh name="Living_ArtFrame" castShadow receiveShadow geometry={nodes.Living_ArtFrame.geometry} material={materials.Bronze_Architectural} position={[-1.75, 1.62, -3.53]} scale={1.175} />
+                  <mesh name="Living_Artwork" castShadow receiveShadow geometry={nodes.Living_Artwork.geometry} material={materials.Terracotta_Accent} position={[-1.75, 1.62, -3.47]} scale={1.08} />
+                  <mesh name="Living_FloorLamp_Base" castShadow receiveShadow geometry={nodes.Living_FloorLamp_Base.geometry} material={materials.Bronze_Architectural} position={[-3.76, 0.3, -0.2]} scale={0.24} />
+                  <mesh name="Living_FloorLamp_Stem" castShadow receiveShadow geometry={nodes.Living_FloorLamp_Stem.geometry} material={materials.Bronze_Architectural} position={[-3.76, 1.13, -0.2]} scale={0.825} />
+                  <mesh name="Living_FloorLamp_Shade" castShadow receiveShadow geometry={nodes.Living_FloorLamp_Shade.geometry} material={materials.Warm_Interior_Light} position={[-3.76, 1.98, -0.2]} scale={0.38} />
                 </group>
-                <group name="Dining_Setting" position={[1.65, 0, -0.45]}>
+                <group name="Dining_Setting" position={[2, 0, -0.45]}>
                   <group name="Dining_Chair_01" position={[-1.1, 0, 0]}>
-                    <mesh name="Seat" castShadow receiveShadow geometry={nodes.Seat.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
-                    <mesh name="Back" castShadow receiveShadow geometry={nodes.Back.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
-                    <mesh name="Leg_-019_-017" castShadow receiveShadow geometry={nodes['Leg_-019_-017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_-019_017" castShadow receiveShadow geometry={nodes['Leg_-019_017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
-                    <mesh name="Leg_019_-017" castShadow receiveShadow geometry={nodes['Leg_019_-017'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_019_017" castShadow receiveShadow geometry={nodes.Leg_019_017.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_01_Seat" castShadow receiveShadow geometry={nodes.Dining_Chair_01_Seat.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
+                    <mesh name="Dining_Chair_01_Back" castShadow receiveShadow geometry={nodes.Dining_Chair_01_Back.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
+                    <mesh name="Dining_Chair_01_Leg_-019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_01_Leg_-019_-017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_01_Leg_-019_017" castShadow receiveShadow geometry={nodes['Dining_Chair_01_Leg_-019_017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_01_Leg_019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_01_Leg_019_-017'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_01_Leg_019_017" castShadow receiveShadow geometry={nodes.Dining_Chair_01_Leg_019_017.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
                   </group>
                   <group name="Dining_Chair_02" position={[1.1, 0, 0]} rotation={[-Math.PI, 0, -Math.PI]}>
-                    <mesh name="Seat_1" castShadow receiveShadow geometry={nodes.Seat_1.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
-                    <mesh name="Back_1" castShadow receiveShadow geometry={nodes.Back_1.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
-                    <mesh name="Leg_-019_-017_1" castShadow receiveShadow geometry={nodes['Leg_-019_-017_1'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_-019_017_1" castShadow receiveShadow geometry={nodes['Leg_-019_017_1'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
-                    <mesh name="Leg_019_-017_1" castShadow receiveShadow geometry={nodes['Leg_019_-017_1'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_019_017_1" castShadow receiveShadow geometry={nodes.Leg_019_017_1.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_02_Seat" castShadow receiveShadow geometry={nodes.Dining_Chair_02_Seat.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
+                    <mesh name="Dining_Chair_02_Back" castShadow receiveShadow geometry={nodes.Dining_Chair_02_Back.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
+                    <mesh name="Dining_Chair_02_Leg_-019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_02_Leg_-019_-017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_02_Leg_-019_017" castShadow receiveShadow geometry={nodes['Dining_Chair_02_Leg_-019_017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_02_Leg_019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_02_Leg_019_-017'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_02_Leg_019_017" castShadow receiveShadow geometry={nodes.Dining_Chair_02_Leg_019_017.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
                   </group>
                   <group name="Dining_Chair_03" position={[0, 0, -1.1]} rotation={[0, Math.PI / 2, 0]}>
-                    <mesh name="Seat_2" castShadow receiveShadow geometry={nodes.Seat_2.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
-                    <mesh name="Back_2" castShadow receiveShadow geometry={nodes.Back_2.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
-                    <mesh name="Leg_-019_-017_2" castShadow receiveShadow geometry={nodes['Leg_-019_-017_2'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_-019_017_2" castShadow receiveShadow geometry={nodes['Leg_-019_017_2'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
-                    <mesh name="Leg_019_-017_2" castShadow receiveShadow geometry={nodes['Leg_019_-017_2'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_019_017_2" castShadow receiveShadow geometry={nodes.Leg_019_017_2.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_03_Seat" castShadow receiveShadow geometry={nodes.Dining_Chair_03_Seat.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
+                    <mesh name="Dining_Chair_03_Back" castShadow receiveShadow geometry={nodes.Dining_Chair_03_Back.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
+                    <mesh name="Dining_Chair_03_Leg_-019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_03_Leg_-019_-017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_03_Leg_-019_017" castShadow receiveShadow geometry={nodes['Dining_Chair_03_Leg_-019_017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_03_Leg_019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_03_Leg_019_-017'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_03_Leg_019_017" castShadow receiveShadow geometry={nodes.Dining_Chair_03_Leg_019_017.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
                   </group>
                   <group name="Dining_Chair_04" position={[0, 0, 1.1]} rotation={[0, -Math.PI / 2, 0]}>
-                    <mesh name="Seat_3" castShadow receiveShadow geometry={nodes.Seat_3.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
-                    <mesh name="Back_3" castShadow receiveShadow geometry={nodes.Back_3.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
-                    <mesh name="Leg_-019_-017_3" castShadow receiveShadow geometry={nodes['Leg_-019_-017_3'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_-019_017_3" castShadow receiveShadow geometry={nodes['Leg_-019_017_3'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
-                    <mesh name="Leg_019_-017_3" castShadow receiveShadow geometry={nodes['Leg_019_-017_3'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
-                    <mesh name="Leg_019_017_3" castShadow receiveShadow geometry={nodes.Leg_019_017_3.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_04_Seat" castShadow receiveShadow geometry={nodes.Dining_Chair_04_Seat.geometry} material={materials.Fabric_Bone} position={[0, 0.48, 0]} scale={0.24} />
+                    <mesh name="Dining_Chair_04_Back" castShadow receiveShadow geometry={nodes.Dining_Chair_04_Back.geometry} material={materials.Fabric_Moss} position={[0, 0.74, -0.21]} scale={0.28} />
+                    <mesh name="Dining_Chair_04_Leg_-019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_04_Leg_-019_-017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_04_Leg_-019_017" castShadow receiveShadow geometry={nodes['Dining_Chair_04_Leg_-019_017'].geometry} material={materials.Charcoal_Metal} position={[-0.19, 0.23, 0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_04_Leg_019_-017" castShadow receiveShadow geometry={nodes['Dining_Chair_04_Leg_019_-017'].geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, -0.17]} scale={0.225} />
+                    <mesh name="Dining_Chair_04_Leg_019_017" castShadow receiveShadow geometry={nodes.Dining_Chair_04_Leg_019_017.geometry} material={materials.Charcoal_Metal} position={[0.19, 0.23, 0.17]} scale={0.225} />
                   </group>
+                  <mesh name="Dining_CentreBranch" castShadow receiveShadow geometry={nodes.Dining_CentreBranch.geometry} material={materials.Foliage_SilverSage} position={[0.08, 1.25, 0]} rotation={[0, 0.5, -0.18]} scale={[0.17, 0.05, 0.084]} />
                   <mesh name="Dining_Table_Top" castShadow receiveShadow geometry={nodes.Dining_Table_Top.geometry} material={materials.Travertine_Light} position={[0, 0.78, 0]} scale={0.86} />
                   <mesh name="Dining_Table_Base" castShadow receiveShadow geometry={nodes.Dining_Table_Base.geometry} material={materials.Bronze_Warm} position={[0, 0.38, 0]} scale={0.36} />
+                  <mesh name="Dining_CentreVase" castShadow receiveShadow geometry={nodes.Dining_CentreVase.geometry} material={materials.Ceramic_OffWhite} position={[0, 1, 0]} scale={0.17} />
                 </group>
                 <group name="Kitchen">
+                  <group name="Kitchen_Stool_01" position={[-0.22, 0, -0.88]}>
+                    <mesh name="Kitchen_Stool_Seat_1" castShadow receiveShadow geometry={nodes.Kitchen_Stool_Seat_1.geometry} material={materials.Fabric_Moss} position={[0, 0.67, 0]} scale={0.22} />
+                    <mesh name="Kitchen_Stool_Base_1" castShadow receiveShadow geometry={nodes.Kitchen_Stool_Base_1.geometry} material={materials.Bronze_Architectural} position={[0, 0.34, 0]} scale={0.31} />
+                  </group>
+                  <group name="Kitchen_Stool_02" position={[0.5, 0, -0.88]}>
+                    <mesh name="Kitchen_Stool_Seat_2" castShadow receiveShadow geometry={nodes.Kitchen_Stool_Seat_2.geometry} material={materials.Fabric_Moss} position={[0, 0.67, 0]} scale={0.22} />
+                    <mesh name="Kitchen_Stool_Base_2" castShadow receiveShadow geometry={nodes.Kitchen_Stool_Base_2.geometry} material={materials.Bronze_Architectural} position={[0, 0.34, 0]} scale={0.31} />
+                  </group>
+                  <group name="Kitchen_Stool_03" position={[1.22, 0, -0.88]}>
+                    <mesh name="Kitchen_Stool_Seat_3" castShadow receiveShadow geometry={nodes.Kitchen_Stool_Seat_3.geometry} material={materials.Fabric_Moss} position={[0, 0.67, 0]} scale={0.22} />
+                    <mesh name="Kitchen_Stool_Base_3" castShadow receiveShadow geometry={nodes.Kitchen_Stool_Base_3.geometry} material={materials.Bronze_Architectural} position={[0, 0.34, 0]} scale={0.31} />
+                  </group>
                   <mesh name="Kitchen_BackCabinet" castShadow receiveShadow geometry={nodes.Kitchen_BackCabinet.geometry} material={materials.Smoked_Oak} position={[1.45, 1.02, -2.75]} scale={1.71} />
                   <mesh name="Kitchen_BackCounter" castShadow receiveShadow geometry={nodes.Kitchen_BackCounter.geometry} material={materials.Travertine_Light} position={[1.45, 0.92, -2.48]} scale={1.79} />
+                  <mesh name="Kitchen_CabinetFront_01" castShadow receiveShadow geometry={nodes.Kitchen_CabinetFront_01.geometry} material={materials.Natural_Oak} position={[-0.01, 0.55, -2.49]} scale={0.36} />
+                  <mesh name="Kitchen_CabinetFront_02" castShadow receiveShadow geometry={nodes.Kitchen_CabinetFront_02.geometry} material={materials.Natural_Oak} position={[0.71, 0.55, -2.49]} scale={0.36} />
+                  <mesh name="Kitchen_CabinetFront_04" castShadow receiveShadow geometry={nodes.Kitchen_CabinetFront_04.geometry} material={materials.Natural_Oak} position={[2.15, 0.55, -2.49]} scale={0.36} />
+                  <mesh name="Kitchen_CabinetFront_05" castShadow receiveShadow geometry={nodes.Kitchen_CabinetFront_05.geometry} material={materials.Natural_Oak} position={[2.87, 0.55, -2.49]} scale={0.36} />
+                  <mesh name="Kitchen_CabinetFront_03" castShadow receiveShadow geometry={nodes.Kitchen_CabinetFront_03.geometry} material={materials.Basalt_Honed} position={[1.43, 0.55, -2.49]} scale={0.36} />
+                  <mesh name="Kitchen_CabinetHandle_01" castShadow receiveShadow geometry={nodes.Kitchen_CabinetHandle_01.geometry} material={materials.Bronze_Warm} position={[-0.01, 0.58, -2.455]} scale={0.11} />
+                  <mesh name="Kitchen_CabinetHandle_02" castShadow receiveShadow geometry={nodes.Kitchen_CabinetHandle_02.geometry} material={materials.Bronze_Warm} position={[0.71, 0.58, -2.455]} scale={0.11} />
+                  <mesh name="Kitchen_CabinetHandle_04" castShadow receiveShadow geometry={nodes.Kitchen_CabinetHandle_04.geometry} material={materials.Bronze_Warm} position={[2.15, 0.58, -2.455]} scale={0.11} />
+                  <mesh name="Kitchen_CabinetHandle_05" castShadow receiveShadow geometry={nodes.Kitchen_CabinetHandle_05.geometry} material={materials.Bronze_Warm} position={[2.87, 0.58, -2.455]} scale={0.11} />
+                  <mesh name="Kitchen_Backsplash" castShadow receiveShadow geometry={nodes.Kitchen_Backsplash.geometry} material={materials.Travertine_Warm} position={[1.45, 1.34, -2.48]} scale={1.75} />
                   <mesh name="Kitchen_Island" castShadow receiveShadow geometry={nodes.Kitchen_Island.geometry} material={materials.Smoked_Oak} position={[1.2, 0.44, -1.55]} scale={1.225} />
                   <mesh name="Kitchen_IslandTop" castShadow receiveShadow geometry={nodes.Kitchen_IslandTop.geometry} material={materials.Travertine_Light} position={[1.2, 0.86, -1.55]} scale={1.3} />
+                  <mesh name="Kitchen_Cooktop" castShadow receiveShadow geometry={nodes.Kitchen_Cooktop.geometry} material={materials.Basalt_Honed} position={[1.58, 0.925, -1.55]} scale={0.4} />
+                  <mesh name="Kitchen_CooktopRing_1" castShadow receiveShadow geometry={nodes.Kitchen_CooktopRing_1.geometry} material={materials.Bronze_Architectural} position={[1.36, 0.942, -1.55]} rotation={[-Math.PI / 2, 0, 0]} scale={0.142} />
+                  <mesh name="Kitchen_CooktopRing_2" castShadow receiveShadow geometry={nodes.Kitchen_CooktopRing_2.geometry} material={materials.Bronze_Architectural} position={[1.8, 0.942, -1.55]} rotation={[-Math.PI / 2, 0, 0]} scale={0.142} />
+                  <mesh name="Kitchen_Sink" castShadow receiveShadow geometry={nodes.Kitchen_Sink.geometry} material={materials.Charcoal_Metal} position={[0.72, 0.93, -1.55]} scale={0.31} />
+                  <mesh name="Kitchen_Faucet" castShadow receiveShadow geometry={nodes.Kitchen_Faucet.geometry} material={materials.Bronze_Warm} position={[0.72, 1.224, -1.78]} rotation={[0, Math.PI / 2, 0]} scale={0.188} />
                   <mesh name="Kitchen_Pendant_1" castShadow receiveShadow geometry={nodes.Kitchen_Pendant_1.geometry} material={materials.Warm_Interior_Light} position={[-0.2, 2.35, -1.55]} scale={0.22} />
                   <mesh name="Kitchen_Pendant_2" castShadow receiveShadow geometry={nodes.Kitchen_Pendant_2.geometry} material={materials.Warm_Interior_Light} position={[0.5, 2.35, -1.55]} scale={0.22} />
                   <mesh name="Kitchen_Pendant_3" castShadow receiveShadow geometry={nodes.Kitchen_Pendant_3.geometry} material={materials.Warm_Interior_Light} position={[1.2, 2.35, -1.55]} scale={0.22} />
@@ -415,8 +827,18 @@ export function InsightVillaModel(props: InsightVillaModelProps) {
               <mesh name="LowerFloor_BackWall" castShadow receiveShadow geometry={nodes.LowerFloor_BackWall.geometry} material={materials.Mineral_Plaster} position={[0, 1.5, -3.8]} scale={5.4} />
               <mesh name="LowerFloor_WestWall" castShadow receiveShadow geometry={nodes.LowerFloor_WestWall.geometry} material={materials.Travertine_Warm} position={[-4.82, 1.5, -0.35]} scale={3.575} />
               <mesh name="LowerFloor_EastWall" castShadow receiveShadow geometry={nodes.LowerFloor_EastWall.geometry} material={materials.Travertine_Warm} position={[4.82, 1.5, -0.35]} scale={3.575} />
-              <mesh name="LowerFloor_Core" castShadow receiveShadow geometry={nodes.LowerFloor_Core.geometry} material={materials.Travertine_Warm} position={[-0.45, 1.5, -2.4]} scale={1.39} />
+              <mesh name="LowerFloor_Core" castShadow receiveShadow geometry={nodes.LowerFloor_Core.geometry} material={materials.Travertine_Warm} position={[-3.45, 1.5, -2.4]} scale={1.39} />
               <mesh name="LowerFloor_Ceiling" castShadow receiveShadow geometry={nodes.LowerFloor_Ceiling.geometry} material={materials.Travertine_Light} position={[0, 2.98, -0.35]} scale={5.475} />
+              <mesh name="LowerFloor_SoffitShadow" castShadow receiveShadow geometry={nodes.LowerFloor_SoffitShadow.geometry} material={materials.Basalt_Honed} position={[0, 2.82, -0.3]} scale={5.2} />
+              <mesh name="LowerFloor_StoneReveal_West_1" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_West_1.geometry} material={materials.Basalt_Honed} position={[-4.82, 0.62, 3.22]} scale={0.54} />
+              <mesh name="LowerFloor_StoneReveal_West_2" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_West_2.geometry} material={materials.Basalt_Honed} position={[-4.82, 1.24, 3.22]} scale={0.54} />
+              <mesh name="LowerFloor_StoneReveal_West_3" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_West_3.geometry} material={materials.Basalt_Honed} position={[-4.82, 1.86, 3.22]} scale={0.54} />
+              <mesh name="LowerFloor_StoneReveal_West_4" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_West_4.geometry} material={materials.Basalt_Honed} position={[-4.82, 2.48, 3.22]} scale={0.54} />
+              <mesh name="LowerFloor_StoneReveal_East_1" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_East_1.geometry} material={materials.Basalt_Honed} position={[4.82, 0.62, 3.22]} scale={0.54} />
+              <mesh name="LowerFloor_StoneReveal_East_2" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_East_2.geometry} material={materials.Basalt_Honed} position={[4.82, 1.24, 3.22]} scale={0.54} />
+              <mesh name="LowerFloor_StoneReveal_East_3" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_East_3.geometry} material={materials.Basalt_Honed} position={[4.82, 1.86, 3.22]} scale={0.54} />
+              <mesh name="LowerFloor_StoneReveal_East_4" castShadow receiveShadow geometry={nodes.LowerFloor_StoneReveal_East_4.geometry} material={materials.Basalt_Honed} position={[4.82, 2.48, 3.22]} scale={0.54} />
+              <mesh name="Entry_Door_Canopy" castShadow receiveShadow geometry={nodes.Entry_Door_Canopy.geometry} material={materials.Basalt_Honed} position={[-3.4, 2.94, 2.42]} scale={1.05} />
             </group>
             <group name="UpperFloor">
               <group name="UpperFloor_Window_West" position={[-1.73, 4.45, 2.05]}>
@@ -435,14 +857,55 @@ export function InsightVillaModel(props: InsightVillaModelProps) {
                 <mesh name="UpperFloor_Window_East_RightFrame" castShadow receiveShadow geometry={nodes.UpperFloor_Window_East_RightFrame.geometry} material={materials.Bronze_Architectural} position={[1.81, 0, 0.018]} scale={1.06} />
                 <mesh name="UpperFloor_Window_East_Mullion" castShadow receiveShadow geometry={nodes.UpperFloor_Window_East_Mullion.geometry} material={materials.Bronze_Architectural} position={[0, 0, 0.028]} scale={1.06} />
               </group>
+              <group name="UpperFloor_Planter">
+                <mesh name="UpperFloor_PlanterLeaf_1" castShadow receiveShadow geometry={nodes.UpperFloor_PlanterLeaf_1.geometry} material={materials.Foliage_SilverSage} position={[-3.06, 3.92, 2.82]} scale={[0.288, 0.173, 0.192]} />
+                <mesh name="UpperFloor_PlanterLeaf_3" castShadow receiveShadow geometry={nodes.UpperFloor_PlanterLeaf_3.geometry} material={materials.Foliage_SilverSage} position={[-2.14, 3.92, 2.82]} scale={[0.288, 0.173, 0.192]} />
+                <mesh name="UpperFloor_PlanterLeaf_2" castShadow receiveShadow geometry={nodes.UpperFloor_PlanterLeaf_2.geometry} material={materials.Olive_Leaf} position={[-2.6, 4, 2.82]} scale={[0.288, 0.173, 0.192]} />
+                <mesh name="UpperFloor_PlanterLeaf_4" castShadow receiveShadow geometry={nodes.UpperFloor_PlanterLeaf_4.geometry} material={materials.Olive_Leaf} position={[-1.7, 4, 2.82]} scale={[0.288, 0.173, 0.192]} />
+                <mesh name="UpperFloor_PlanterBasin" castShadow receiveShadow geometry={nodes.UpperFloor_PlanterBasin.geometry} material={materials.Travertine_Warm} position={[-2.38, 3.52, 2.82]} scale={1.1} />
+                <mesh name="UpperFloor_PlanterSoil" castShadow receiveShadow geometry={nodes.UpperFloor_PlanterSoil.geometry} material={materials.Soil_Dark} position={[-2.38, 3.74, 2.82]} scale={1.01} />
+              </group>
+              <group name="UpperFloor_Daybed" position={[2.95, 3.33, 2.62]} rotation={[0, Math.PI / 2, 0]}>
+                <mesh name="UpperFloor_Daybed_Frame" castShadow receiveShadow geometry={nodes.UpperFloor_Daybed_Frame.geometry} material={materials.Thermowood_Deck} position={[0, 0.24, 0]} scale={1.125} />
+                <mesh name="UpperFloor_Daybed_Cushion" castShadow receiveShadow geometry={nodes.UpperFloor_Daybed_Cushion.geometry} material={materials.Fabric_Bone} position={[0, 0.37, 0.32]} scale={0.725} />
+                <mesh name="UpperFloor_Daybed_Backrest" castShadow receiveShadow geometry={nodes.UpperFloor_Daybed_Backrest.geometry} material={materials.Fabric_Moss} position={[0, 0.68, -0.73]} rotation={[0.5, 0, 0]} scale={0.45} />
+              </group>
               <group name="Primary_Bedroom" position={[0.85, 3.18, -0.55]}>
+                <group name="Bedroom_Plant" position={[2.02, 0.14, -1.05]} scale={0.72}>
+                  <mesh name="Bedroom_Plant_Leaf_01" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_01.geometry} material={materials.Foliage_SilverSage} position={[0.12, 1.13, 0]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Leaf_03" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_03.geometry} material={materials.Foliage_SilverSage} position={[0, 1.29, 0.12]} rotation={[0, Math.PI / 2, 0]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Leaf_05" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_05.geometry} material={materials.Foliage_SilverSage} position={[-0.12, 1.21, 0]} rotation={[-Math.PI, 0, -Math.PI]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Leaf_07" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_07.geometry} material={materials.Foliage_SilverSage} position={[0, 1.13, -0.12]} rotation={[0, -Math.PI / 2, 0]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Leaf_02" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_02.geometry} material={materials.Olive_Leaf} position={[0.134, 1.21, 0.134]} rotation={[0, Math.PI / 4, 0]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Leaf_04" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_04.geometry} material={materials.Olive_Leaf} position={[-0.134, 1.13, 0.134]} rotation={[-Math.PI, Math.PI / 4, -Math.PI]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Leaf_06" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_06.geometry} material={materials.Olive_Leaf} position={[-0.134, 1.29, -0.134]} rotation={[-Math.PI, -Math.PI / 4, -Math.PI]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Leaf_08" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Leaf_08.geometry} material={materials.Olive_Leaf} position={[0.134, 1.21, -0.134]} rotation={[0, -Math.PI / 4, 0]} scale={[0.33, 0.068, 0.144]} />
+                  <mesh name="Bedroom_Plant_Pot" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Pot.geometry} material={materials.Terracotta_Accent} position={[0, 0.23, 0]} scale={0.3} />
+                  <mesh name="Bedroom_Plant_Soil" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Soil.geometry} material={materials.Soil_Dark} position={[0, 0.46, 0]} scale={0.26} />
+                  <mesh name="Bedroom_Plant_Stem_01" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_01.geometry} material={materials.Olive_Leaf} position={[0.048, 0.79, 0]} rotation={[0.18, 0, 0]} scale={0.36} />
+                  <mesh name="Bedroom_Plant_Stem_04" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_04.geometry} material={materials.Olive_Leaf} position={[-0.054, 0.79, 0.054]} rotation={[3.014, Math.PI / 4, -3]} scale={0.36} />
+                  <mesh name="Bedroom_Plant_Stem_07" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_07.geometry} material={materials.Olive_Leaf} position={[0, 0.79, -0.048]} rotation={[0.2, -Math.PI / 2, 0]} scale={0.36} />
+                  <mesh name="Bedroom_Plant_Stem_02" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_02.geometry} material={materials.Olive_Leaf} position={[0.054, 0.85, 0.054]} rotation={[0.127, Math.PI / 4, 0.141]} scale={0.42} />
+                  <mesh name="Bedroom_Plant_Stem_05" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_05.geometry} material={materials.Olive_Leaf} position={[-0.048, 0.85, 0]} rotation={[2.962, 0, -Math.PI]} scale={0.42} />
+                  <mesh name="Bedroom_Plant_Stem_08" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_08.geometry} material={materials.Olive_Leaf} position={[0.054, 0.85, -0.054]} rotation={[0.127, -Math.PI / 4, -0.141]} scale={0.42} />
+                  <mesh name="Bedroom_Plant_Stem_03" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_03.geometry} material={materials.Olive_Leaf} position={[0, 0.91, 0.048]} rotation={[0.2, Math.PI / 2, 0]} scale={0.48} />
+                  <mesh name="Bedroom_Plant_Stem_06" castShadow receiveShadow geometry={nodes.Bedroom_Plant_Stem_06.geometry} material={materials.Olive_Leaf} position={[-0.054, 0.91, -0.054]} rotation={[3.014, -Math.PI / 4, 3]} scale={0.48} />
+                </group>
                 <mesh name="Bed_Platform" castShadow receiveShadow geometry={nodes.Bed_Platform.geometry} material={materials.Smoked_Oak} position={[0, 0.22, -0.24]} scale={1.225} />
                 <mesh name="Bed_Mattress" castShadow receiveShadow geometry={nodes.Bed_Mattress.geometry} material={materials.Fabric_Bone} position={[0, 0.47, -0.16]} scale={1.15} />
                 <mesh name="Bed_Headboard" castShadow receiveShadow geometry={nodes.Bed_Headboard.geometry} material={materials.Fabric_Moss} position={[0, 0.83, -1.22]} scale={1.275} />
+                <mesh name="Bed_Duvet" castShadow receiveShadow geometry={nodes.Bed_Duvet.geometry} material={materials.Mineral_Plaster} position={[0, 0.66, 0.18]} scale={1.09} />
                 <mesh name="Bed_Pillow_1" castShadow receiveShadow geometry={nodes.Bed_Pillow_1.geometry} material={materials.Mineral_Plaster} position={[-0.55, 0.66, -0.55]} rotation={[0.04, -0.019, 0]} scale={0.41} />
                 <mesh name="Bed_Pillow_2" castShadow receiveShadow geometry={nodes.Bed_Pillow_2.geometry} material={materials.Mineral_Plaster} position={[0.55, 0.66, -0.55]} rotation={[0.04, 0.019, 0]} scale={0.41} />
                 <mesh name="Bedside_Table_1" castShadow receiveShadow geometry={nodes.Bedside_Table_1.geometry} material={materials.Travertine_Warm} position={[-1.55, 0.28, -0.5]} scale={0.34} />
                 <mesh name="Bedside_Table_2" castShadow receiveShadow geometry={nodes.Bedside_Table_2.geometry} material={materials.Travertine_Warm} position={[1.55, 0.28, -0.5]} scale={0.34} />
+                <mesh name="Bedside_LampBase_1" castShadow receiveShadow geometry={nodes.Bedside_LampBase_1.geometry} material={materials.Bronze_Warm} position={[-1.55, 0.62, -0.5]} scale={0.14} />
+                <mesh name="Bedside_LampBase_2" castShadow receiveShadow geometry={nodes.Bedside_LampBase_2.geometry} material={materials.Bronze_Warm} position={[1.55, 0.62, -0.5]} scale={0.14} />
+                <mesh name="Bedside_LampShade_1" castShadow receiveShadow geometry={nodes.Bedside_LampShade_1.geometry} material={materials.Warm_Interior_Light} position={[-1.55, 0.88, -0.5]} scale={0.23} />
+                <mesh name="Bedside_LampShade_2" castShadow receiveShadow geometry={nodes.Bedside_LampShade_2.geometry} material={materials.Warm_Interior_Light} position={[1.55, 0.88, -0.5]} scale={0.23} />
+                <mesh name="Bedroom_Rug" castShadow receiveShadow geometry={nodes.Bedroom_Rug.geometry} material={materials.Fabric_Moss} position={[0, 0.15, -0.02]} rotation={[-Math.PI / 2, 0, 0]} scale={1.625} />
+                <mesh name="Bedroom_ArtFrame" castShadow receiveShadow geometry={nodes.Bedroom_ArtFrame.geometry} material={materials.Bronze_Architectural} position={[0, 1.72, -1.35]} scale={0.775} />
+                <mesh name="Bedroom_Artwork" castShadow receiveShadow geometry={nodes.Bedroom_Artwork.geometry} material={materials.Terracotta_Accent} position={[0, 1.72, -1.31]} scale={0.695} />
               </group>
               <mesh name="UpperFloor_Slab" castShadow receiveShadow geometry={nodes.UpperFloor_Slab.geometry} material={materials.Travertine_Light} position={[0.45, 3.18, -0.72]} scale={4.45} />
               <mesh name="UpperFloor_BackWall" castShadow receiveShadow geometry={nodes.UpperFloor_BackWall.geometry} material={materials.Mineral_Plaster} position={[0.45, 4.45, -3.47]} scale={4.45} />
@@ -450,6 +913,7 @@ export function InsightVillaModel(props: InsightVillaModelProps) {
               <mesh name="UpperFloor_EastWall" castShadow receiveShadow geometry={nodes.UpperFloor_EastWall.geometry} material={materials.Travertine_Warm} position={[4.6, 4.45, -0.72]} scale={2.75} />
               <mesh name="UpperFloor_CentralWall" castShadow receiveShadow geometry={nodes.UpperFloor_CentralWall.geometry} material={materials.Mineral_Plaster} position={[0.2, 4.45, -1.9]} scale={1.6} />
               <mesh name="UpperFloor_Balcony" castShadow receiveShadow geometry={nodes.UpperFloor_Balcony.geometry} material={materials.Travertine_Light} position={[0.45, 3.25, 2.72]} scale={4.85} />
+              <mesh name="UpperFloor_BalconySoffit" castShadow receiveShadow geometry={nodes.UpperFloor_BalconySoffit.geometry} material={materials.Basalt_Honed} position={[0.45, 3.12, 2.72]} scale={4.625} />
               <mesh name="UpperFloor_Balustrade" castShadow receiveShadow geometry={nodes.UpperFloor_Balustrade.geometry} material={materials.Low_Iron_Glass} position={[0.45, 3.8, 3.45]} scale={4.65} />
               <mesh name="UpperFloor_BalustradePost_1" castShadow receiveShadow geometry={nodes.UpperFloor_BalustradePost_1.geometry} material={materials.Bronze_Architectural} position={[-3.75, 3.8, 3.46]} scale={0.5} />
               <mesh name="UpperFloor_BalustradePost_2" castShadow receiveShadow geometry={nodes.UpperFloor_BalustradePost_2.geometry} material={materials.Bronze_Architectural} position={[-1.65, 3.8, 3.46]} scale={0.5} />
@@ -459,49 +923,58 @@ export function InsightVillaModel(props: InsightVillaModelProps) {
             </group>
             <group name="RoofCanopy">
               <group name="Roof_Pergola" position={[0.45, 6.13, 1.02]}>
-                <mesh name="Pergola_Rail_1" castShadow receiveShadow geometry={nodes.Pergola_Rail_1.geometry} material={materials.Bronze_Architectural} position={[-4.1, 0, 0]} scale={1.75} />
-                <mesh name="Pergola_Rail_2" castShadow receiveShadow geometry={nodes.Pergola_Rail_2.geometry} material={materials.Bronze_Architectural} position={[4.1, 0, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_01" castShadow receiveShadow geometry={nodes.Pergola_Beam_01.geometry} material={materials.Bronze_Architectural} position={[-3.9, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_02" castShadow receiveShadow geometry={nodes.Pergola_Beam_02.geometry} material={materials.Bronze_Architectural} position={[-3.25, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_03" castShadow receiveShadow geometry={nodes.Pergola_Beam_03.geometry} material={materials.Bronze_Architectural} position={[-2.6, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_04" castShadow receiveShadow geometry={nodes.Pergola_Beam_04.geometry} material={materials.Bronze_Architectural} position={[-1.95, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_05" castShadow receiveShadow geometry={nodes.Pergola_Beam_05.geometry} material={materials.Bronze_Architectural} position={[-1.3, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_06" castShadow receiveShadow geometry={nodes.Pergola_Beam_06.geometry} material={materials.Bronze_Architectural} position={[-0.65, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_07" castShadow receiveShadow geometry={nodes.Pergola_Beam_07.geometry} material={materials.Bronze_Architectural} position={[0, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_08" castShadow receiveShadow geometry={nodes.Pergola_Beam_08.geometry} material={materials.Bronze_Architectural} position={[0.65, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_09" castShadow receiveShadow geometry={nodes.Pergola_Beam_09.geometry} material={materials.Bronze_Architectural} position={[1.3, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_10" castShadow receiveShadow geometry={nodes.Pergola_Beam_10.geometry} material={materials.Bronze_Architectural} position={[1.95, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_11" castShadow receiveShadow geometry={nodes.Pergola_Beam_11.geometry} material={materials.Bronze_Architectural} position={[2.6, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_12" castShadow receiveShadow geometry={nodes.Pergola_Beam_12.geometry} material={materials.Bronze_Architectural} position={[3.25, 0.07, 0]} scale={1.75} />
-                <mesh name="Pergola_Beam_13" castShadow receiveShadow geometry={nodes.Pergola_Beam_13.geometry} material={materials.Bronze_Architectural} position={[3.9, 0.07, 0]} scale={1.75} />
+                <mesh name="Pergola_Rail_1" castShadow receiveShadow geometry={nodes.Pergola_Rail_1.geometry} material={materials.Bronze_Architectural} position={[-4.1, 1.32, 0]} scale={1.75} />
+                <mesh name="Pergola_Rail_2" castShadow receiveShadow geometry={nodes.Pergola_Rail_2.geometry} material={materials.Bronze_Architectural} position={[4.1, 1.32, 0]} scale={1.75} />
+                <mesh name="Pergola_Post_1_1" castShadow receiveShadow geometry={nodes.Pergola_Post_1_1.geometry} material={materials.Bronze_Architectural} position={[-4.1, 0.66, -1.65]} scale={0.675} />
+                <mesh name="Pergola_Post_1_2" castShadow receiveShadow geometry={nodes.Pergola_Post_1_2.geometry} material={materials.Bronze_Architectural} position={[-4.1, 0.66, 1.65]} scale={0.675} />
+                <mesh name="Pergola_Post_2_1" castShadow receiveShadow geometry={nodes.Pergola_Post_2_1.geometry} material={materials.Bronze_Architectural} position={[4.1, 0.66, -1.65]} scale={0.675} />
+                <mesh name="Pergola_Post_2_2" castShadow receiveShadow geometry={nodes.Pergola_Post_2_2.geometry} material={materials.Bronze_Architectural} position={[4.1, 0.66, 1.65]} scale={0.675} />
+                <mesh name="Pergola_Beam_01" castShadow receiveShadow geometry={nodes.Pergola_Beam_01.geometry} material={materials.Bronze_Architectural} position={[-3.9, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_02" castShadow receiveShadow geometry={nodes.Pergola_Beam_02.geometry} material={materials.Bronze_Architectural} position={[-3.25, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_03" castShadow receiveShadow geometry={nodes.Pergola_Beam_03.geometry} material={materials.Bronze_Architectural} position={[-2.6, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_04" castShadow receiveShadow geometry={nodes.Pergola_Beam_04.geometry} material={materials.Bronze_Architectural} position={[-1.95, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_05" castShadow receiveShadow geometry={nodes.Pergola_Beam_05.geometry} material={materials.Bronze_Architectural} position={[-1.3, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_06" castShadow receiveShadow geometry={nodes.Pergola_Beam_06.geometry} material={materials.Bronze_Architectural} position={[-0.65, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_07" castShadow receiveShadow geometry={nodes.Pergola_Beam_07.geometry} material={materials.Bronze_Architectural} position={[0, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_08" castShadow receiveShadow geometry={nodes.Pergola_Beam_08.geometry} material={materials.Bronze_Architectural} position={[0.65, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_09" castShadow receiveShadow geometry={nodes.Pergola_Beam_09.geometry} material={materials.Bronze_Architectural} position={[1.3, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_10" castShadow receiveShadow geometry={nodes.Pergola_Beam_10.geometry} material={materials.Bronze_Architectural} position={[1.95, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_11" castShadow receiveShadow geometry={nodes.Pergola_Beam_11.geometry} material={materials.Bronze_Architectural} position={[2.6, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_12" castShadow receiveShadow geometry={nodes.Pergola_Beam_12.geometry} material={materials.Bronze_Architectural} position={[3.25, 1.39, 0]} scale={1.75} />
+                <mesh name="Pergola_Beam_13" castShadow receiveShadow geometry={nodes.Pergola_Beam_13.geometry} material={materials.Bronze_Architectural} position={[3.9, 1.39, 0]} scale={1.75} />
               </group>
               <mesh name="Roof_MainSlab" castShadow receiveShadow geometry={nodes.Roof_MainSlab.geometry} material={materials.Travertine_Light} position={[0.45, 5.85, -0.62]} scale={4.725} />
+              <mesh name="Roof_Parapet_1" castShadow receiveShadow geometry={nodes.Roof_Parapet_1.geometry} material={materials.Travertine_Warm} position={[0.45, 6.08, -3.58]} scale={4.6} />
+              <mesh name="Roof_Parapet_2" castShadow receiveShadow geometry={nodes.Roof_Parapet_2.geometry} material={materials.Travertine_Warm} position={[0.45, 6.08, 2.34]} scale={4.6} />
+              <mesh name="Roof_Parapet_3" castShadow receiveShadow geometry={nodes.Roof_Parapet_3.geometry} material={materials.Travertine_Warm} position={[-4.12, 6.08, -0.62]} scale={2.875} />
+              <mesh name="Roof_Parapet_4" castShadow receiveShadow geometry={nodes.Roof_Parapet_4.geometry} material={materials.Travertine_Warm} position={[5.02, 6.08, -0.62]} scale={2.875} />
+              <mesh name="Roof_LightSlot" castShadow receiveShadow geometry={nodes.Roof_LightSlot.geometry} material={materials.Warm_Interior_Light} position={[0.45, 5.67, 1.72]} scale={2.9} />
             </group>
           </group>
           <group name="Residents">
             <group name="Resident_Arrival" position={[-5.48, 0.02, 3.15]} rotation={[0, -0.14, 0]}>
-              <mesh name="Resident_Arrival_Torso" castShadow receiveShadow geometry={nodes.Resident_Arrival_Torso.geometry} material={materials.Resident_Rust} position={[0, 1.18, 0]} scale={[0.414, 0.45, 0.306]} />
-              <mesh name="Resident_Arrival_Head" castShadow receiveShadow geometry={nodes.Resident_Arrival_Head.geometry} material={materials.Resident_Stone} position={[0, 1.76, 0]} scale={[0.138, 0.162, 0.138]} />
-              <mesh name="Resident_Arrival_Arm_Left" castShadow receiveShadow geometry={nodes.Resident_Arrival_Arm_Left.geometry} material={materials.Resident_Rust} position={[-0.24, 1.16, 0.02]} rotation={[0.12, 0, -0.18]} scale={0.29} />
-              <mesh name="Resident_Arrival_Arm_Right" castShadow receiveShadow geometry={nodes.Resident_Arrival_Arm_Right.geometry} material={materials.Resident_Rust} position={[0.24, 1.16, 0.02]} rotation={[0.12, 0, 0.18]} scale={0.29} />
-              <mesh name="Resident_Arrival_Leg_Left" castShadow receiveShadow geometry={nodes.Resident_Arrival_Leg_Left.geometry} material={materials.Resident_Ink} position={[-0.1, 0.42, 0]} rotation={[0, 0, -0.025]} scale={0.39} />
-              <mesh name="Resident_Arrival_Leg_Right" castShadow receiveShadow geometry={nodes.Resident_Arrival_Leg_Right.geometry} material={materials.Resident_Ink} position={[0.1, 0.42, 0]} rotation={[0, 0, 0.025]} scale={0.39} />
+              <mesh name="Resident_Arrival_Torso" castShadow receiveShadow geometry={nodes.Resident_Arrival_Torso.geometry} material={materials.Resident_Rust} position={[0, 1.08, 0]} scale={[0.329, 0.35, 0.252]} />
+              <mesh name="Resident_Arrival_Head" castShadow receiveShadow geometry={nodes.Resident_Arrival_Head.geometry} material={materials.Resident_Stone} position={[0, 1.57, 0]} scale={[0.104, 0.122, 0.104]} />
+              <mesh name="Resident_Arrival_Arm_Left" castShadow receiveShadow geometry={nodes.Resident_Arrival_Arm_Left.geometry} material={materials.Resident_Rust} position={[-0.205, 1.04, 0.02]} rotation={[0.08, 0, -0.13]} scale={0.285} />
+              <mesh name="Resident_Arrival_Arm_Right" castShadow receiveShadow geometry={nodes.Resident_Arrival_Arm_Right.geometry} material={materials.Resident_Rust} position={[0.205, 1.04, 0.02]} rotation={[0.08, 0, 0.13]} scale={0.285} />
+              <mesh name="Resident_Arrival_Leg_Left" castShadow receiveShadow geometry={nodes.Resident_Arrival_Leg_Left.geometry} material={materials.Resident_Ink} position={[-0.085, 0.38, 0]} rotation={[0, 0, -0.025]} scale={0.36} />
+              <mesh name="Resident_Arrival_Leg_Right" castShadow receiveShadow geometry={nodes.Resident_Arrival_Leg_Right.geometry} material={materials.Resident_Ink} position={[0.085, 0.38, 0]} rotation={[0, 0, 0.025]} scale={0.36} />
             </group>
-            <group name="Resident_Living" position={[-1.46, 0.26, -0.78]} rotation={[0, 0.75, 0]}>
-              <mesh name="Resident_Living_Torso" castShadow receiveShadow geometry={nodes.Resident_Living_Torso.geometry} material={materials.Resident_Stone} position={[0, 0.96, 0]} scale={[0.414, 0.45, 0.306]} />
-              <mesh name="Resident_Living_Head" castShadow receiveShadow geometry={nodes.Resident_Living_Head.geometry} material={materials.Resident_Stone} position={[0, 1.54, 0]} scale={[0.138, 0.162, 0.138]} />
-              <mesh name="Resident_Living_Arm_Left" castShadow receiveShadow geometry={nodes.Resident_Living_Arm_Left.geometry} material={materials.Resident_Stone} position={[-0.24, 0.94, 0.02]} rotation={[0.12, 0, -0.18]} scale={0.29} />
-              <mesh name="Resident_Living_Arm_Right" castShadow receiveShadow geometry={nodes.Resident_Living_Arm_Right.geometry} material={materials.Resident_Stone} position={[0.24, 0.94, 0.02]} rotation={[0.12, 0, 0.18]} scale={0.29} />
-              <mesh name="Resident_Living_Leg_Left" castShadow receiveShadow geometry={nodes.Resident_Living_Leg_Left.geometry} material={materials.Resident_Ink} position={[-0.1, 0.46, 0.2]} rotation={[1.142, 0, 0]} scale={0.39} />
-              <mesh name="Resident_Living_Leg_Right" castShadow receiveShadow geometry={nodes.Resident_Living_Leg_Right.geometry} material={materials.Resident_Ink} position={[0.1, 0.46, 0.2]} rotation={[1.142, 0, 0]} scale={0.39} />
+            <group name="Resident_Living" position={[-2, 0.26, -0.78]} rotation={[0, 0.75, 0]}>
+              <mesh name="Resident_Living_Torso" castShadow receiveShadow geometry={nodes.Resident_Living_Torso.geometry} material={materials.Resident_Stone} position={[0, 0.9, 0]} scale={[0.329, 0.35, 0.252]} />
+              <mesh name="Resident_Living_Head" castShadow receiveShadow geometry={nodes.Resident_Living_Head.geometry} material={materials.Resident_Stone} position={[0, 1.39, 0]} scale={[0.104, 0.122, 0.104]} />
+              <mesh name="Resident_Living_Arm_Left" castShadow receiveShadow geometry={nodes.Resident_Living_Arm_Left.geometry} material={materials.Resident_Stone} position={[-0.205, 0.86, 0.02]} rotation={[0.08, 0, -0.13]} scale={0.285} />
+              <mesh name="Resident_Living_Arm_Right" castShadow receiveShadow geometry={nodes.Resident_Living_Arm_Right.geometry} material={materials.Resident_Stone} position={[0.205, 0.86, 0.02]} rotation={[0.08, 0, 0.13]} scale={0.285} />
+              <mesh name="Resident_Living_Leg_Left" castShadow receiveShadow geometry={nodes.Resident_Living_Leg_Left.geometry} material={materials.Resident_Ink} position={[-0.085, 0.42, 0.2]} rotation={[1.142, 0, 0]} scale={0.36} />
+              <mesh name="Resident_Living_Leg_Right" castShadow receiveShadow geometry={nodes.Resident_Living_Leg_Right.geometry} material={materials.Resident_Ink} position={[0.085, 0.42, 0.2]} rotation={[1.142, 0, 0]} scale={0.36} />
             </group>
-            <group name="Resident_Terrace" position={[3.1, 3.34, 2.7]} rotation={[0, -0.65, 0]}>
-              <mesh name="Resident_Terrace_Torso" castShadow receiveShadow geometry={nodes.Resident_Terrace_Torso.geometry} material={materials.Resident_Ink} position={[0, 1.18, 0]} scale={[0.414, 0.45, 0.306]} />
-              <mesh name="Resident_Terrace_Head" castShadow receiveShadow geometry={nodes.Resident_Terrace_Head.geometry} material={materials.Resident_Stone} position={[0, 1.76, 0]} scale={[0.138, 0.162, 0.138]} />
-              <mesh name="Resident_Terrace_Arm_Left" castShadow receiveShadow geometry={nodes.Resident_Terrace_Arm_Left.geometry} material={materials.Resident_Ink} position={[-0.24, 1.16, 0.02]} rotation={[0.12, 0, -0.18]} scale={0.29} />
-              <mesh name="Resident_Terrace_Arm_Right" castShadow receiveShadow geometry={nodes.Resident_Terrace_Arm_Right.geometry} material={materials.Resident_Ink} position={[0.24, 1.16, 0.02]} rotation={[0.12, 0, 0.18]} scale={0.29} />
-              <mesh name="Resident_Terrace_Leg_Left" castShadow receiveShadow geometry={nodes.Resident_Terrace_Leg_Left.geometry} material={materials.Resident_Ink} position={[-0.1, 0.42, 0]} rotation={[0, 0, -0.025]} scale={0.39} />
-              <mesh name="Resident_Terrace_Leg_Right" castShadow receiveShadow geometry={nodes.Resident_Terrace_Leg_Right.geometry} material={materials.Resident_Ink} position={[0.1, 0.42, 0]} rotation={[0, 0, 0.025]} scale={0.39} />
+            <group name="Resident_Terrace" position={[1.55, 3.34, 2.78]} rotation={[0, -0.65, 0]}>
+              <mesh name="Resident_Terrace_Torso" castShadow receiveShadow geometry={nodes.Resident_Terrace_Torso.geometry} material={materials.Resident_Ink} position={[0, 1.08, 0]} scale={[0.329, 0.35, 0.252]} />
+              <mesh name="Resident_Terrace_Head" castShadow receiveShadow geometry={nodes.Resident_Terrace_Head.geometry} material={materials.Resident_Stone} position={[0, 1.57, 0]} scale={[0.104, 0.122, 0.104]} />
+              <mesh name="Resident_Terrace_Arm_Left" castShadow receiveShadow geometry={nodes.Resident_Terrace_Arm_Left.geometry} material={materials.Resident_Ink} position={[-0.205, 1.04, 0.02]} rotation={[0.08, 0, -0.13]} scale={0.285} />
+              <mesh name="Resident_Terrace_Arm_Right" castShadow receiveShadow geometry={nodes.Resident_Terrace_Arm_Right.geometry} material={materials.Resident_Ink} position={[0.205, 1.04, 0.02]} rotation={[0.08, 0, 0.13]} scale={0.285} />
+              <mesh name="Resident_Terrace_Leg_Left" castShadow receiveShadow geometry={nodes.Resident_Terrace_Leg_Left.geometry} material={materials.Resident_Ink} position={[-0.085, 0.38, 0]} rotation={[0, 0, -0.025]} scale={0.36} />
+              <mesh name="Resident_Terrace_Leg_Right" castShadow receiveShadow geometry={nodes.Resident_Terrace_Leg_Right.geometry} material={materials.Resident_Ink} position={[0.085, 0.38, 0]} rotation={[0, 0, 0.025]} scale={0.36} />
             </group>
           </group>
           <group name="Ambient_Accents">

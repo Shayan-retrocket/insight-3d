@@ -53,6 +53,7 @@
 .canvasShell canvas {
   width: 100% !important;
   height: 100% !important;
+  filter: saturate(0.82) contrast(1.04);
 }
 
 .canvasReady {
@@ -65,18 +66,23 @@
   background:
     linear-gradient(
       90deg,
-      rgba(8, 12, 10, 0.54) 0,
-      rgba(8, 12, 10, 0.12) 31%,
-      transparent 53%,
-      rgba(7, 10, 8, 0.17) 100%
+      rgba(8, 12, 10, 0.44) 0,
+      rgba(8, 12, 10, 0.1) 30%,
+      transparent 51%,
+      rgba(7, 10, 8, 0.1) 100%
     ),
-    linear-gradient(180deg, rgba(9, 13, 10, 0.36), transparent 26% 72%, rgba(5, 8, 6, 0.46));
+    linear-gradient(
+      180deg,
+      rgba(9, 13, 10, 0.28),
+      transparent 24% 76%,
+      rgba(5, 8, 6, 0.32)
+    );
   pointer-events: none;
 }
 
 .grain {
   z-index: 3;
-  opacity: 0.19;
+  opacity: 0.11;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
   pointer-events: none;
@@ -227,6 +233,58 @@
   font-variation-settings: "opsz" 48;
   font-weight: 400;
   letter-spacing: -0.03em;
+}
+
+.sceneFacts {
+  position: absolute;
+  z-index: 6;
+  right: max(25px, 2.5vw);
+  bottom: 76px;
+  width: min(238px, 18vw);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sceneFacts > span {
+  display: block;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 8px;
+  font-weight: 760;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sceneFacts dl {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.sceneFacts dl div {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.sceneFacts dt,
+.sceneFacts dd {
+  margin: 0;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sceneFacts dt {
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.sceneFacts dd {
+  color: white;
+  font-weight: 720;
+  text-align: right;
 }
 
 .gestureSignal {
@@ -598,7 +656,11 @@ button.primaryAction {
   }
 
   .storyRail {
-    width: 28px;
+    width: 44px;
+  }
+
+  .sceneFacts {
+    display: none;
   }
 
   .railTitle,
@@ -611,7 +673,8 @@ button.primaryAction {
   }
 
   .storyRail button {
-    grid-template-columns: 25px;
+    min-height: 44px;
+    grid-template-columns: 44px;
   }
 
   .storyRail button span {

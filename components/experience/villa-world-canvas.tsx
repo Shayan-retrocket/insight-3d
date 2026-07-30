@@ -4,7 +4,7 @@ import { VillaPostFx } from "@/components/experience/villa-post-fx";
 import { VillaWorld } from "@/components/experience/villa-world";
 import { Canvas } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useSyncExternalStore } from "react";
 import {
   ACESFilmicToneMapping,
   NoToneMapping,
@@ -19,6 +19,18 @@ type VillaWorldCanvasProps = {
   onReady: () => void;
 };
 
+function subscribeToViewport(callback: () => void) {
+  window.addEventListener("resize", callback, { passive: true });
+  return () => window.removeEventListener("resize", callback);
+}
+
+function getCompactSnapshot() {
+  return (
+    window.innerWidth < 760 ||
+    (navigator.hardwareConcurrency ?? 8) <= 4
+  );
+}
+
 export function VillaWorldCanvas({
   progress,
   activeChapter,
@@ -26,10 +38,11 @@ export function VillaWorldCanvas({
   active,
   onReady,
 }: VillaWorldCanvasProps) {
-  const compact =
-    typeof window !== "undefined" &&
-    (window.innerWidth < 760 ||
-      (navigator.hardwareConcurrency ?? 8) <= 4);
+  const compact = useSyncExternalStore(
+    subscribeToViewport,
+    getCompactSnapshot,
+    () => false,
+  );
   const dpr = useMemo<[number, number]>(
     () => (compact ? [1, 1] : [1, 1.45]),
     [compact],
@@ -45,15 +58,15 @@ export function VillaWorldCanvas({
         far: 120,
       }}
       dpr={dpr}
-      frameloop={active ? "always" : "demand"}
-      shadows="basic"
+      frameloop={active && !reducedMotion ? "always" : "demand"}
+      shadows="percentage"
       gl={{
-        antialias: false,
+        antialias: compact,
         alpha: false,
         powerPreference: "high-performance",
         toneMapping: ACESFilmicToneMapping,
         outputColorSpace: SRGBColorSpace,
-        toneMappingExposure: compact ? 0.96 : 1.02,
+        toneMappingExposure: compact ? 0.94 : 0.98,
       }}
       onCreated={({ gl }) => {
         // Keep the explicit setting close to the renderer: Vinext can reuse the

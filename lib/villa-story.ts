@@ -26,6 +26,11 @@ export type ChapterAction = Readonly<{
   href: string;
 }>;
 
+export type ChapterDetail = Readonly<{
+  label: string;
+  value: string;
+}>;
+
 export type VillaStoryChapter = Readonly<{
   id: VillaChapterId;
   number: string;
@@ -35,6 +40,7 @@ export type VillaStoryChapter = Readonly<{
   description: string;
   alignment: ChapterAlignment;
   range: ChapterRange;
+  details: readonly ChapterDetail[];
   desktop: CameraPose;
   mobile: CameraPose;
   action?: ChapterAction;
@@ -54,14 +60,19 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "Begin above the sea, where limestone, olive trees and open sky frame the villa.",
     alignment: "left",
-    range: { start: 0, end: 0.12 },
+    range: { start: 0, end: 0.083333 },
+    details: [
+      { label: "Interior", value: "520 m²" },
+      { label: "Plot", value: "1,240 m²" },
+      { label: "Suites", value: "04" },
+    ],
     desktop: {
-      position: [13.8, 7.1, 19.4],
-      target: [0, 1.7, 0.3],
+      position: [15.8, 4.85, 20.8],
+      target: [0.15, 2.15, 0.7],
     },
     mobile: {
-      position: [8.2, 5.7, 19.2],
-      target: [0.5, 1.9, 0.4],
+      position: [10.6, 4.9, 21.8],
+      target: [0.45, 2.2, 0.65],
     },
     action: {
       label: "Begin the journey",
@@ -73,94 +84,119 @@ export const VILLA_STORY_CHAPTERS = [
     number: "02",
     label: "Courtyard",
     eyebrow: "Shade and stone",
-    title: "Arrival becomes a pause.",
+    title: "The courtyard slows the day.",
     description:
-      "A sheltered court slows the pace before the house opens toward the coast.",
+      "Follow the olive tree around the west side, where the entry sits in deep shade.",
     alignment: "right",
-    range: { start: 0.12, end: 0.27 },
+    range: { start: 0.083333, end: 0.25 },
+    details: [
+      { label: "Orientation", value: "West court" },
+      { label: "Canopy", value: "4.2 m" },
+      { label: "Landscape", value: "Olive + sage" },
+    ],
     desktop: {
-      position: [8.6, 3.9, 13.2],
-      target: [-0.5, 1.3, 1],
+      position: [-11.8, 3.2, 10.2],
+      target: [-2.7, 1.55, 0.75],
     },
     mobile: {
-      position: [5.5, 3.5, 13.4],
-      target: [-0.2, 1.5, 0.7],
+      position: [-9.7, 3.4, 10.9],
+      target: [-2.75, 1.65, 0.7],
     },
   },
   {
     id: "water",
     number: "03",
     label: "Water",
-    eyebrow: "Pool edge · Sea line",
-    title: "Follow the water.",
+    eyebrow: "Pool and sea terrace",
+    title: "Water opens the horizon.",
     description:
-      "The pool draws one clear line from the living room to the horizon.",
+      "From the east side, the pool, glass rooms and upper terrace meet the sea.",
     alignment: "left",
-    range: { start: 0.27, end: 0.42 },
+    range: { start: 0.25, end: 0.416667 },
+    details: [
+      { label: "Pool", value: "14.8 m" },
+      { label: "Edge", value: "Infinity" },
+      { label: "View", value: "Mediterranean" },
+    ],
     desktop: {
-      position: [5.4, 2.15, 10.2],
-      target: [0, 1.05, 1.1],
+      position: [15.4, 2.8, 14.2],
+      target: [0.65, 1.4, 3.45],
     },
     mobile: {
-      position: [3.7, 2.25, 10.5],
-      target: [0.15, 1.1, 0.85],
+      position: [15.5, 3.15, 16.2],
+      target: [0.45, 1.55, 3.35],
     },
   },
   {
     id: "threshold",
     number: "04",
     label: "Threshold",
-    eyebrow: "Glass and limestone",
-    title: "Outside becomes inside.",
+    eyebrow: "Oak entry · 1.35 m",
+    title: "The door opens inward.",
     description:
-      "Stone gives way to glass. The coast stays in view as you cross the frame.",
+      "Approach the oak pivot entrance as it opens. The route crosses the doorway—never the glass.",
     alignment: "right",
-    range: { start: 0.42, end: 0.56 },
+    range: { start: 0.416667, end: 0.583333 },
+    details: [
+      { label: "Pivot leaf", value: "1.35 m" },
+      { label: "Finish", value: "Smoked oak" },
+      { label: "Hardware", value: "Bronzed steel" },
+    ],
     desktop: {
-      position: [2.8, 1.8, 5.7],
-      target: [1.3, 1.25, -1.4],
+      position: [-3.4, 1.64, 6.4],
+      target: [-3.4, 1.45, 1.7],
     },
     mobile: {
-      position: [2.05, 1.95, 6.4],
-      target: [1.05, 1.35, -1.15],
+      position: [-3.4, 1.72, 7.1],
+      target: [-3.4, 1.48, 1.7],
     },
   },
   {
     id: "interior",
     number: "05",
     label: "Interior",
-    eyebrow: "Oak and daylight",
-    title: "Light shapes every room.",
+    eyebrow: "Inside the entry",
+    title: "Outside becomes inside.",
     description:
-      "Warm oak, soft stone and open rooms create an easy rhythm from morning to night.",
+      "Pass through the oak doorway. Warm stone and soft light lead into the living room.",
     alignment: "left",
-    range: { start: 0.56, end: 0.72 },
+    range: { start: 0.583333, end: 0.75 },
+    details: [
+      { label: "Floor", value: "Vein-cut stone" },
+      { label: "Joinery", value: "Natural oak" },
+      { label: "Lighting", value: "2700 K" },
+    ],
     desktop: {
-      position: [2.3, 1.65, 1.2],
-      target: [0.7, 1.15, -1.9],
+      position: [-3.28, 1.58, 0.82],
+      target: [-1.35, 1.05, -1.45],
     },
     mobile: {
-      position: [1.85, 1.85, 1.7],
-      target: [0.75, 1.35, -1.75],
+      position: [-3.24, 1.68, 1.02],
+      target: [-1.25, 1.2, -1.35],
     },
   },
   {
     id: "gesture",
     number: "06",
     label: "Gesture",
-    eyebrow: "Your point of view",
+    eyebrow: "Living and dining",
     title: "Explore it your way.",
     description:
-      "Use two fingers to move closer or step back. Hand control starts only when you choose it.",
+      "Move from the sofa to the dining table. Open the private gesture villa when you want control.",
     alignment: "right",
-    range: { start: 0.72, end: 0.86 },
+    range: { start: 0.75, end: 0.916667 },
+    details: [
+      { label: "Living", value: "Sea-facing" },
+      { label: "Dining", value: "08 seats" },
+      { label: "Kitchen", value: "Stone island" },
+    ],
     desktop: {
-      position: [7.6, 6.8, 8],
-      target: [0, 1.4, -0.2],
+      position: [2.95, 1.58, 0.72],
+      target: [0.15, 1.05, -0.85],
     },
     mobile: {
-      position: [4.9, 6.3, 8.8],
-      target: [0.3, 1.7, -0.2],
+      position: [2.6, 1.72, 1.05],
+      target: [0.15, 1.25, -0.85],
     },
     action: {
       label: "Open gesture villa",
@@ -172,18 +208,23 @@ export const VILLA_STORY_CHAPTERS = [
     number: "07",
     label: "Dusk return",
     eyebrow: "Esentepe ridge · 18:42",
-    title: "Come back when the lights are on.",
+    title: "The house returns in a new light.",
     description:
-      "Return at dusk, when the villa becomes a warm line above the sea.",
+      "Step outside at dusk, when every room becomes a warm line above the sea.",
     alignment: "left",
-    range: { start: 0.86, end: 1 },
+    range: { start: 0.916667, end: 1 },
+    details: [
+      { label: "Sunset", value: "18:42" },
+      { label: "Glazing", value: "Low-iron" },
+      { label: "Availability", value: "Private study" },
+    ],
     desktop: {
-      position: [13.2, 6.8, 18.2],
-      target: [0, 1.6, 0.1],
+      position: [-15.8, 5.2, 20.8],
+      target: [0.15, 2.05, 0.85],
     },
     mobile: {
-      position: [8.1, 5.4, 18.2],
-      target: [0.45, 1.85, 0.15],
+      position: [-11.5, 4.8, 21.2],
+      target: [0.35, 2.15, 0.85],
     },
     action: {
       label: "Request the private study",
@@ -202,25 +243,66 @@ export const CHAPTER_RANGES: ReadonlyArray<
   }),
 );
 
-export const DESKTOP_CAMERA_STOPS: ReadonlyArray<Vec3> =
-  VILLA_STORY_CHAPTERS.map(
-    ({ desktop }) => desktop.position,
-  );
+/**
+ * A hidden doorway knot sits between Threshold and Interior. The camera first
+ * crosses the oak opening on a straight line, then turns into the living room.
+ */
+export const CAMERA_STOP_PROGRESS = [
+  0,
+  1 / 6,
+  2 / 6,
+  3 / 6,
+  0.59,
+  4 / 6,
+  5 / 6,
+  1,
+] as const;
 
-export const DESKTOP_TARGET_STOPS: ReadonlyArray<Vec3> =
-  VILLA_STORY_CHAPTERS.map(
-    ({ desktop }) => desktop.target,
-  );
+export const CAMERA_CHAPTER_STOP_INDEXES = [0, 1, 2, 3, 5, 6, 7] as const;
 
-export const MOBILE_CAMERA_STOPS: ReadonlyArray<Vec3> =
-  VILLA_STORY_CHAPTERS.map(
-    ({ mobile }) => mobile.position,
-  );
+export const DESKTOP_CAMERA_STOPS: ReadonlyArray<Vec3> = [
+  VILLA_STORY_CHAPTERS[0].desktop.position,
+  VILLA_STORY_CHAPTERS[1].desktop.position,
+  VILLA_STORY_CHAPTERS[2].desktop.position,
+  VILLA_STORY_CHAPTERS[3].desktop.position,
+  [-3.34, 1.6, 1.05],
+  [0.1, 1.62, 1.45],
+  VILLA_STORY_CHAPTERS[5].desktop.position,
+  VILLA_STORY_CHAPTERS[6].desktop.position,
+];
 
-export const MOBILE_TARGET_STOPS: ReadonlyArray<Vec3> =
-  VILLA_STORY_CHAPTERS.map(
-    ({ mobile }) => mobile.target,
-  );
+export const DESKTOP_TARGET_STOPS: ReadonlyArray<Vec3> = [
+  VILLA_STORY_CHAPTERS[0].desktop.target,
+  VILLA_STORY_CHAPTERS[1].desktop.target,
+  VILLA_STORY_CHAPTERS[2].desktop.target,
+  VILLA_STORY_CHAPTERS[3].desktop.target,
+  [-2.2, 1.28, -0.45],
+  [-0.35, 1.08, -1.35],
+  VILLA_STORY_CHAPTERS[5].desktop.target,
+  VILLA_STORY_CHAPTERS[6].desktop.target,
+];
+
+export const MOBILE_CAMERA_STOPS: ReadonlyArray<Vec3> = [
+  VILLA_STORY_CHAPTERS[0].mobile.position,
+  VILLA_STORY_CHAPTERS[1].mobile.position,
+  VILLA_STORY_CHAPTERS[2].mobile.position,
+  VILLA_STORY_CHAPTERS[3].mobile.position,
+  [-3.34, 1.7, 1.18],
+  [-0.2, 1.72, 1.4],
+  VILLA_STORY_CHAPTERS[5].mobile.position,
+  VILLA_STORY_CHAPTERS[6].mobile.position,
+];
+
+export const MOBILE_TARGET_STOPS: ReadonlyArray<Vec3> = [
+  VILLA_STORY_CHAPTERS[0].mobile.target,
+  VILLA_STORY_CHAPTERS[1].mobile.target,
+  VILLA_STORY_CHAPTERS[2].mobile.target,
+  VILLA_STORY_CHAPTERS[3].mobile.target,
+  [-2.15, 1.35, -0.4],
+  [-0.35, 1.2, -1.3],
+  VILLA_STORY_CHAPTERS[5].mobile.target,
+  VILLA_STORY_CHAPTERS[6].mobile.target,
+];
 
 export function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -272,24 +354,41 @@ export function chapterProgressAt(
 }
 
 /**
- * Interpolates chapter stops with a smooth ease. The final chapter is a hold,
- * which gives the closing call to action a stable frame.
+ * Camera knots are evenly distributed across the physical story track.
+ * This keeps each authored pose aligned with its equally spaced DOM chapter
+ * while still easing continuously between rooms.
  */
 export function interpolateStops(
   progress: number,
   stops: readonly Vec3[],
+  stopProgress?: readonly number[],
 ): Vec3 {
   if (stops.length === 0) return [0, 0, 0];
   if (stops.length === 1) return stops[0];
 
-  const index = Math.min(chapterIndexAt(progress), stops.length - 1);
+  if (stopProgress?.length === stops.length) {
+    const value = clamp01(progress);
+    const index = Math.max(
+      0,
+      stopProgress.findIndex(
+        (stop, stopIndex) =>
+          value <= stop || stopIndex === stopProgress.length - 1,
+      ) - 1,
+    );
+    const nextIndex = Math.min(index + 1, stops.length - 1);
+    if (index === nextIndex) return stops[index];
+
+    const start = stopProgress[index];
+    const end = stopProgress[nextIndex];
+    const amount = (value - start) / Math.max(end - start, Number.EPSILON);
+    return lerpVec3(stops[index], stops[nextIndex], smoothstep01(amount));
+  }
+
+  const scaled = clamp01(progress) * (stops.length - 1);
+  const index = Math.min(Math.floor(scaled), stops.length - 1);
   const nextIndex = Math.min(index + 1, stops.length - 1);
 
   if (index === nextIndex) return stops[index];
 
-  return lerpVec3(
-    stops[index],
-    stops[nextIndex],
-    smoothstep01(chapterProgressAt(progress, index)),
-  );
+  return lerpVec3(stops[index], stops[nextIndex], smoothstep01(scaled - index));
 }
