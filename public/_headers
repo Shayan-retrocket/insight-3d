@@ -7,10 +7,22 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /models/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /properties/*
   Cache-Control: public, max-age=31536000, immutable
+
+/experience/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/materials/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/people/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/environments/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /mediapipe/wasm/*.wasm
   Content-Type: application/wasm

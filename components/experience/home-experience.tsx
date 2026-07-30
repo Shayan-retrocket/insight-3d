@@ -35,14 +35,81 @@ const VillaWorldCanvas = dynamic(
 
 const STORY_LENGTH = VILLA_STORY_CHAPTERS.length;
 
+type SceneLoadPhase =
+  | "module"
+  | "assets"
+  | "warming"
+  | "ready"
+  | "fallback";
+
+type SceneLoadState = {
+  phase: SceneLoadPhase;
+  loaded: number;
+  total: number;
+  progress: number;
+};
+
+const INITIAL_SCENE_LOAD: SceneLoadState = {
+  phase: "module",
+  loaded: 0,
+  total: 0,
+  progress: 0,
+};
+
 export function HomeExperience() {
   const rootRef = useRef<HTMLElement>(null);
   const progressRef = useRef(0);
+  const canvasInvalidateRef = useRef<(() => void) | null>(null);
+  const activeChapterRef = useRef(0);
+  const sectionVisibleRef = useRef(true);
   const [activeChapter, setActiveChapter] = useState(0);
   const [canvasReady, setCanvasReady] = useState(false);
+  const [mountCanvas, setMountCanvas] = useState(false);
+  const [showLoader, setShowLoader] = useState(false);
+  const [sceneLoad, setSceneLoad] =
+    useState<SceneLoadState>(INITIAL_SCENE_LOAD);
   const [isVisible, setIsVisible] = useState(true);
   const reducedMotion = useReducedMotion();
-  const handleCanvasReady = useCallback(() => setCanvasReady(true), []);
+  const handleCanvasReady = useCallback(() => {
+    setCanvasReady(true);
+    setShowLoader(false);
+    setSceneLoad((current) => ({
+      ...current,
+      phase: "ready",
+      progress: 100,
+    }));
+  }, []);
+  const handleLoadPhase = useCallback(
+    (phase: Extract<SceneLoadPhase, "assets" | "warming">) => {
+      setSceneLoad((current) =>
+        current.phase === phase ? current : { ...current, phase },
+      );
+    },
+    [],
+  );
+  const handleLoadProgress = useCallback(
+    (loaded: number, total: number, progress: number) => {
+      setSceneLoad((current) => {
+        if (current.phase === "ready" || current.phase === "fallback") {
+          return current;
+        }
+        return {
+          phase: current.phase === "warming" ? "warming" : "assets",
+          loaded,
+          total,
+          progress,
+        };
+      });
+    },
+    [],
+  );
+  const handleCanvasFailure = useCallback(() => {
+    canvasInvalidateRef.current = null;
+    setCanvasReady(false);
+    setMountCanvas(false);
+    setSceneLoad((current) => ({ ...current, phase: "fallback" }));
+    setShowLoader(true);
+  }, []);
 
   const writeProgress = useCallback((value: number) => {
     const root = rootRef.current;
@@ -51,14 +118,54 @@ export function HomeExperience() {
     const clamped = Math.min(1, Math.max(0, value));
     progressRef.current = clamped;
     root.style.setProperty("--story-progress", clamped.toFixed(5));
+    canvasInvalidateRef.current?.();
 
     const nextChapter = chapterIndexAt(clamped);
-    startTransition(() => {
-      setActiveChapter((current) =>
-        current === nextChapter ? current : nextChapter,
-      );
-    });
+    if (activeChapterRef.current !== nextChapter) {
+      activeChapterRef.current = nextChapter;
+      startTransition(() => setActiveChapter(nextChapter));
+    }
   }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    let idle = 0;
+    let timer = 0;
+    let disposed = false;
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (
+        callback: IdleRequestCallback,
+        options?: IdleRequestOptions,
+      ) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+
+    const startCanvas = () => {
+      if (!disposed) setMountCanvas(true);
+    };
+
+    frame = requestAnimationFrame(() => {
+      if (idleWindow.requestIdleCallback) {
+        idle = idleWindow.requestIdleCallback(startCanvas, { timeout: 650 });
+      } else {
+        timer = window.setTimeout(startCanvas, 120);
+      }
+    });
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      if (idle) idleWindow.cancelIdleCallback?.(idle);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (canvasReady) return undefined;
+
+    const timer = window.setTimeout(() => setShowLoader(true), 250);
+    return () => window.clearTimeout(timer);
+  }, [canvasReady]);
 
   useEffect(() => {
     document.body.classList.add("insight-home-route");
@@ -70,11 +177,23 @@ export function HomeExperience() {
     if (!root) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry?.isIntersecting ?? true),
+      ([entry]) => {
+        sectionVisibleRef.current = entry?.isIntersecting ?? true;
+        setIsVisible(sectionVisibleRef.current && !document.hidden);
+      },
       { rootMargin: "20% 0px" },
     );
     observer.observe(root);
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const syncVisibility = () => {
+      setIsVisible(sectionVisibleRef.current && !document.hidden);
+    };
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", syncVisibility);
   }, []);
 
   useEffect(() => {
@@ -204,12 +323,38 @@ export function HomeExperience() {
     const root = rootRef.current;
     if (!root) return;
 
+    if (!mountCanvas && sceneLoad.phase !== "fallback") {
+      setMountCanvas(true);
+    }
+
     const travel = Math.max(root.offsetHeight - window.innerHeight, 0);
     window.scrollTo({
       top: root.offsetTop + travel * (index / (STORY_LENGTH - 1)),
       behavior: reducedMotion ? "auto" : "smooth",
     });
   };
+
+  const retryCanvas = () => {
+    window.location.reload();
+  };
+
+  const loaderMessage =
+    sceneLoad.phase === "assets"
+      ? "Loading material library"
+      : sceneLoad.phase === "warming"
+        ? "Calibrating light and glass"
+        : sceneLoad.phase === "fallback"
+          ? "Still image mode"
+          : "Starting the spatial engine";
+  const hasMeasuredProgress =
+    sceneLoad.phase === "assets" && sceneLoad.total > 0;
+  const loaderValue = hasMeasuredProgress
+    ? `${sceneLoad.loaded}/${sceneLoad.total} · ${Math.round(sceneLoad.progress)}%`
+    : sceneLoad.phase === "warming"
+      ? "Final pass"
+      : sceneLoad.phase === "fallback"
+        ? "3D paused"
+        : "Initializing";
 
   return (
     <section
@@ -240,23 +385,31 @@ export function HomeExperience() {
             canvasReady ? styles.canvasReady : ""
           }`}
           aria-hidden="true"
+          aria-busy={!canvasReady && sceneLoad.phase !== "fallback"}
         >
-          <CanvasBoundary
-            fallback={
+          {mountCanvas ? (
+            <CanvasBoundary
+              onError={handleCanvasFailure}
+              fallback={
                 <ArchitecturePoster
                   imageSrc="/experience/aster-journey-poster.jpg"
                   eager
                 />
-            }
-          >
-            <VillaWorldCanvas
-              progress={progressRef}
-              activeChapter={activeChapter}
-              reducedMotion={reducedMotion}
-              active={isVisible}
-              onReady={handleCanvasReady}
-            />
-          </CanvasBoundary>
+              }
+            >
+              <VillaWorldCanvas
+                progress={progressRef}
+                activeChapter={activeChapter}
+                reducedMotion={reducedMotion}
+                active={isVisible}
+                invalidateRef={canvasInvalidateRef}
+                onLoadPhase={handleLoadPhase}
+                onLoadProgress={handleLoadProgress}
+                onReady={handleCanvasReady}
+                onFailure={handleCanvasFailure}
+              />
+            </CanvasBoundary>
+          ) : null}
         </div>
 
         <div className={styles.grade} aria-hidden="true" />
@@ -332,9 +485,51 @@ export function HomeExperience() {
           </>
         ) : null}
 
-        <p className={styles.loadingState} aria-live="polite">
-          {canvasReady ? "3D journey ready" : "Preparing the architecture…"}
-        </p>
+        <div
+          className={`${styles.loadPanel} ${
+            showLoader && !canvasReady ? styles.loadPanelVisible : ""
+          }`}
+          data-phase={sceneLoad.phase}
+          role="status"
+          aria-live="polite"
+          aria-hidden={!showLoader || canvasReady}
+        >
+          <div className={styles.loadPlan} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+            <i />
+          </div>
+          <div className={styles.loadContent}>
+            <div className={styles.loadHeading}>
+              <span>Aster House / Opening scene</span>
+              <strong>{loaderValue}</strong>
+            </div>
+            <div
+              className={styles.loadProgress}
+              data-indeterminate={!hasMeasuredProgress}
+              style={
+                {
+                  "--load-progress": `${sceneLoad.progress}%`,
+                } as React.CSSProperties
+              }
+              aria-hidden="true"
+            >
+              <i />
+            </div>
+            <div className={styles.loadStatus}>
+              <span>{loaderMessage}</span>
+              {sceneLoad.phase === "fallback" ? (
+                <button type="button" onClick={retryCanvas}>
+                  Retry 3D
+                </button>
+              ) : (
+                <span>Scroll remains available</span>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className={styles.chapterTrack}>
@@ -373,7 +568,11 @@ export function HomeExperience() {
                   >
                     Begin the journey <ArrowDown size={17} />
                   </button>
-                  <Link className={styles.secondaryAction} href="/residences">
+                  <Link
+                    className={styles.secondaryAction}
+                    href="/residences"
+                    prefetch={false}
+                  >
                     View residences <ArrowUpRight size={17} />
                   </Link>
                 </div>
@@ -386,7 +585,7 @@ export function HomeExperience() {
                     No camera opens here. The private gesture room starts only
                     after your choice.
                   </p>
-                  <Link href="/villa">
+                  <Link href="/villa" prefetch={false}>
                     Open gesture villa <ArrowRight size={17} />
                   </Link>
                 </div>
@@ -425,10 +624,18 @@ export function HomeExperience() {
 
               {index === STORY_LENGTH - 1 ? (
                 <div className={styles.finalActions}>
-                  <Link className={styles.primaryAction} href="/contact">
+                  <Link
+                    className={styles.primaryAction}
+                    href="/contact"
+                    prefetch={false}
+                  >
                     Meet the team <ArrowUpRight size={17} />
                   </Link>
-                  <Link className={styles.secondaryAction} href="/studio">
+                  <Link
+                    className={styles.secondaryAction}
+                    href="/studio"
+                    prefetch={false}
+                  >
                     Studio story <ArrowRight size={17} />
                   </Link>
                   <div className={styles.contactLine}>

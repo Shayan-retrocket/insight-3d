@@ -1,22 +1,9 @@
-import { headers } from "next/headers";
+const DEFAULT_SITE_ORIGIN = "https://insight-homes.vercel.app";
 
-export async function getSiteOrigin() {
-  const requestHeaders = await headers();
-  const host = (
-    requestHeaders.get("x-forwarded-host") ??
-    requestHeaders.get("host") ??
-    "localhost:3000"
-  )
-    .split(",")[0]
-    .trim();
-  const protocol = (
-    requestHeaders.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") || host.startsWith("127.0.0.1")
-      ? "http"
-      : "https")
-  )
-    .split(",")[0]
-    .trim();
-
-  return `${protocol}://${host}`;
+export function getSiteOrigin() {
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    process.env.SITE_URL ??
+    DEFAULT_SITE_ORIGIN
+  ).replace(/\/+$/, "");
 }

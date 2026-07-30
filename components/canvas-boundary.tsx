@@ -6,6 +6,7 @@ import { Component } from "react";
 type Props = {
   children: ReactNode;
   fallback: ReactNode;
+  onError?: (error: Error) => void;
 };
 
 type State = {
@@ -20,6 +21,8 @@ export class CanvasBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    this.props.onError?.(error);
+
     if (process.env.NODE_ENV === "development") {
       console.error("3D scene fallback activated", error, info);
     }

@@ -13,58 +13,56 @@ export const viewport: Viewport = {
   themeColor: "#111613",
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const origin = await getSiteOrigin();
+const origin = getSiteOrigin();
 
-  return {
-    metadataBase: new URL(origin),
-    title: {
-      default: "Insight — Architecture you can enter",
-      template: "%s — Insight",
-    },
+export const metadata: Metadata = {
+  metadataBase: new URL(origin),
+  title: {
+    default: "Insight — Architecture you can enter",
+    template: "%s — Insight",
+  },
+  description:
+    "A cinematic collection of architect-led homes across Cyprus and the Mediterranean.",
+  applicationName: "Insight Estates",
+  keywords: [
+    "architecture",
+    "real estate",
+    "villas",
+    "Cyprus",
+    "luxury homes",
+  ],
+  icons: {
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: "Insight — Architecture you can enter",
     description:
-      "A cinematic collection of architect-led homes across Cyprus and the Mediterranean.",
-    applicationName: "Insight Estates",
-    keywords: [
-      "architecture",
-      "real estate",
-      "villas",
-      "Cyprus",
-      "luxury homes",
+      "Move from landscape to living room in a cinematic collection of architect-led homes.",
+    type: "website",
+    siteName: "Insight Estates",
+    images: [
+      {
+        url: `${origin}/og.png`,
+        width: 1200,
+        height: 630,
+        alt: "Insight architectural villa at dusk",
+      },
     ],
-    icons: {
-      icon: "/favicon.png",
-      shortcut: "/favicon.png",
-      apple: "/favicon.png",
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-    openGraph: {
-      title: "Insight — Architecture you can enter",
-      description:
-        "Move from landscape to living room in a cinematic collection of architect-led homes.",
-      type: "website",
-      siteName: "Insight Estates",
-      images: [
-        {
-          url: `${origin}/og.png`,
-          width: 1200,
-          height: 630,
-          alt: "Insight architectural villa at dusk",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Insight — Architecture you can enter",
-      description:
-        "Move from landscape to living room in a cinematic collection of architect-led homes.",
-      images: [`${origin}/og.png`],
-    },
-  };
-}
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Insight — Architecture you can enter",
+    description:
+      "Move from landscape to living room in a cinematic collection of architect-led homes.",
+    images: [`${origin}/og.png`],
+  },
+};
 
 export default function RootLayout({
   children,

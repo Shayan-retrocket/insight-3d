@@ -163,12 +163,12 @@ const DRIVEWAY_BOLLARDS = [
 function useBoundaryMaterials(): BoundaryMaterials {
   const gl = useThree((state) => state.gl);
   const sourceTextures = useTexture([
-    "/materials/concrete/albedo-1k.jpg",
-    "/materials/concrete/normal-gl-1k.jpg",
-    "/materials/concrete/roughness-1k.jpg",
-    "/materials/marble/albedo-1k.jpg",
-    "/materials/marble/normal-gl-1k.jpg",
-    "/materials/marble/roughness-1k.jpg",
+    "/materials/concrete/albedo-1k.webp",
+    "/materials/concrete/normal-gl-1k.webp",
+    "/materials/concrete/roughness-1k.webp",
+    "/materials/marble/albedo-1k.webp",
+    "/materials/marble/normal-gl-1k.webp",
+    "/materials/marble/roughness-1k.webp",
   ]) as Texture[];
 
   const textures = useMemo(
@@ -548,19 +548,26 @@ export function VillaSiteBoundary({
     ? HEDGE_CLUSTERS.filter((_, index) => index % 2 === 0)
     : HEDGE_CLUSTERS;
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!vehicleGate.current) return;
     const source = reducedMotion
       ? activeChapter >= 7
         ? 1
         : 0
       : MathUtils.smoothstep(progress?.current ?? 0, 0.69, 0.765);
+    const targetZ = -4.72 * source;
     vehicleGate.current.position.z = MathUtils.damp(
       vehicleGate.current.position.z,
-      -4.72 * source,
+      targetZ,
       reducedMotion ? 14 : 7.5,
       Math.min(delta, 0.05),
     );
+    if (
+      !reducedMotion &&
+      Math.abs(vehicleGate.current.position.z - targetZ) > 0.001
+    ) {
+      state.invalidate();
+    }
   });
 
   return (

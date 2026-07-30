@@ -101,6 +101,7 @@ export function SiteNav() {
         <Link
           className="wordmark"
           href="/"
+          prefetch={false}
           aria-label="Insight home"
           onClick={markNavigation}
         >
@@ -113,6 +114,7 @@ export function SiteNav() {
           {links.map((link) => (
             <Link
               href={link.href}
+              prefetch={false}
               key={link.href}
               aria-current={
                 pathname === link.href || pathname.startsWith(`${link.href}/`)
@@ -125,7 +127,12 @@ export function SiteNav() {
             </Link>
           ))}
         </nav>
-        <Link className="nav-enquire" href="/contact" onClick={markNavigation}>
+        <Link
+          className="nav-enquire"
+          href="/contact"
+          prefetch={false}
+          onClick={markNavigation}
+        >
           Enquire <ArrowUpRight size={16} strokeWidth={1.7} />
         </Link>
         <button
@@ -154,6 +161,7 @@ export function SiteNav() {
           {links.map((link, index) => (
             <Link
               href={link.href}
+              prefetch={false}
               key={link.href}
               tabIndex={open ? 0 : -1}
               aria-current={
@@ -169,6 +177,7 @@ export function SiteNav() {
           ))}
           <Link
             href="/contact"
+            prefetch={false}
             tabIndex={open ? 0 : -1}
             aria-current={pathname === "/contact" ? "page" : undefined}
             onClick={markNavigation}

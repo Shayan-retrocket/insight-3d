@@ -113,6 +113,12 @@
       "decision": "Keep essential copy at 16px or larger and spatial metadata at 12px or larger, with stable dark veils behind text over moving 3D.",
       "reason": "The interface must remain comfortably readable through every camera, lighting and material state.",
       "source": "components/experience/home-experience.module.css"
+    },
+    {
+      "id": "poster-first-staged-3d",
+      "decision": "Paint the architectural poster and usable page first, then load the opening villa, interiors and studio in separate stages with honest progress.",
+      "reason": "Visitors see a complete composition immediately while late journey assets stop competing with the opening scene.",
+      "source": "components/experience/home-experience.tsx"
     }
   ],
   "evidence": [

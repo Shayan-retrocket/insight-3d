@@ -21,7 +21,7 @@ import {
 } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import {
   Color,
   DirectionalLight,
@@ -41,9 +41,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
-import { InsightVillaModel } from "./insight-villa-model";
-import { StudioOfficeWorld } from "./studio-office-world";
-import { VillaInteriorDetails } from "./villa-interior-details";
+import { InsightVillaScene } from "./insight-villa-scene";
 import { VillaSiteBoundary } from "./villa-site-boundary";
 
 type VillaWorldProps = {
@@ -55,6 +53,18 @@ type VillaWorldProps = {
 };
 
 type Vec3 = [number, number, number];
+
+const LazyVillaInteriorDetails = lazy(() =>
+  import("./villa-interior-details").then((module) => ({
+    default: module.VillaInteriorDetails,
+  })),
+);
+
+const LazyStudioOfficeWorld = lazy(() =>
+  import("./studio-office-world").then((module) => ({
+    default: module.StudioOfficeWorld,
+  })),
+);
 
 type SurfaceMapSet = Readonly<{
   color: Texture;
@@ -147,15 +157,15 @@ function rangeValue(progress: number, start: number, end: number) {
 function useVillaSurfaceMaps(): VillaSurfaceMaps {
   const gl = useThree((state) => state.gl);
   const textures = useTexture([
-    "/materials/concrete/albedo-1k.jpg",
-    "/materials/concrete/normal-gl-1k.jpg",
-    "/materials/concrete/roughness-1k.jpg",
-    "/materials/marble/albedo-1k.jpg",
-    "/materials/marble/normal-gl-1k.jpg",
-    "/materials/marble/roughness-1k.jpg",
-    "/materials/wood-floor/albedo-1k.jpg",
-    "/materials/wood-floor/normal-gl-1k.jpg",
-    "/materials/wood-floor/roughness-1k.jpg",
+    "/materials/concrete/albedo-1k.webp",
+    "/materials/concrete/normal-gl-1k.webp",
+    "/materials/concrete/roughness-1k.webp",
+    "/materials/marble/albedo-1k.webp",
+    "/materials/marble/normal-gl-1k.webp",
+    "/materials/marble/roughness-1k.webp",
+    "/materials/wood-floor/albedo-1k.webp",
+    "/materials/wood-floor/normal-gl-1k.webp",
+    "/materials/wood-floor/roughness-1k.webp",
     "/materials/fabric/diff-640.webp",
     "/materials/fabric/normal-640.webp",
     "/materials/fabric/roughness-640.webp",
@@ -495,19 +505,23 @@ function Landscape() {
 function SurveyLines({ progress }: { progress: MutableRefObject<number> }) {
   const root = useRef<Group>(null);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!root.current) return;
     const reveal = rangeValue(progress.current, 0.05, 0.2);
     const release = rangeValue(progress.current, 0.24, 0.34);
     const visible = reveal * (1 - release);
     root.current.visible = visible > 0.01;
+    const targetY = 0.09 + visible * 0.46;
     root.current.position.y = MathUtils.damp(
       root.current.position.y,
-      0.09 + visible * 0.46,
+      targetY,
       5,
       delta,
     );
     root.current.scale.setScalar(0.97 + visible * 0.03);
+    if (Math.abs(root.current.position.y - targetY) > 0.001) {
+      state.invalidate();
+    }
   });
 
   const lineColor = "#e1f060";
@@ -691,16 +705,19 @@ function VillaAsset({
 
         if (/glass/i.test(material.name)) {
           material.transparent = true;
-          material.opacity = 0.2;
+          material.opacity = 0.28;
           material.depthWrite = false;
           material.roughness = 0.08;
           material.metalness = 0;
           material.envMapIntensity = 1.75;
           if (material instanceof MeshPhysicalMaterial) {
-            material.transmission = 0.54;
-            material.thickness = 0.14;
+            // Screen-space transmission renders the full scene again for every
+            // transmissive layer. Clearcoat + environment reflections retain
+            // the architectural glass read at a fraction of that GPU cost.
+            material.transmission = 0;
+            material.thickness = 0;
             material.ior = 1.46;
-            material.clearcoat = 0.48;
+            material.clearcoat = 0.68;
             material.clearcoatRoughness = 0.1;
           }
           glassMaterials.push(material);
@@ -727,8 +744,8 @@ function VillaAsset({
           material.roughness = 0.09;
           material.envMapIntensity = 1.65;
           if (material instanceof MeshPhysicalMaterial) {
-            material.transmission = 0.4;
-            material.thickness = 0.28;
+            material.transmission = 0;
+            material.thickness = 0;
             material.ior = 1.333;
             material.clearcoat = 1;
             material.clearcoatRoughness = 0.06;
@@ -768,30 +785,38 @@ function VillaAsset({
       rangeValue(p, 0.33, 0.44) * (1 - rangeValue(p, 0.58, 0.7));
     const dusk = rangeValue(p, 0.66, 0.84);
     const stateNodes = nodes.current;
+    let settling = false;
 
     if (stateNodes.leftDoor) {
+      const targetX = stateNodes.leftDoorX - facadeOpen * 2.05;
       stateNodes.leftDoor.position.x = MathUtils.damp(
         stateNodes.leftDoor.position.x,
-        stateNodes.leftDoorX - facadeOpen * 2.05,
+        targetX,
         8,
         delta,
       );
+      settling ||= Math.abs(stateNodes.leftDoor.position.x - targetX) > 0.001;
     }
     if (stateNodes.rightDoor) {
+      const targetX = stateNodes.rightDoorX + facadeOpen * 2.05;
       stateNodes.rightDoor.position.x = MathUtils.damp(
         stateNodes.rightDoor.position.x,
-        stateNodes.rightDoorX + facadeOpen * 2.05,
+        targetX,
         8,
         delta,
       );
+      settling ||= Math.abs(stateNodes.rightDoor.position.x - targetX) > 0.001;
     }
     if (stateNodes.entryDoor) {
+      const targetRotation = stateNodes.entryRotation - entryOpen * 1.32;
       stateNodes.entryDoor.rotation.y = MathUtils.damp(
         stateNodes.entryDoor.rotation.y,
-        stateNodes.entryRotation - entryOpen * 1.32,
+        targetRotation,
         8,
         delta,
       );
+      settling ||=
+        Math.abs(stateNodes.entryDoor.rotation.y - targetRotation) > 0.001;
     }
     if (stateNodes.water && !paused) {
       stateNodes.water.position.y =
@@ -807,11 +832,14 @@ function VillaAsset({
       material.emissiveIntensity = MathUtils.lerp(0.12, 1.85, dusk);
     }
 
+    if (settling && !paused) {
+      state.invalidate();
+    }
   });
 
   return (
     <group ref={root}>
-      <InsightVillaModel />
+      <InsightVillaScene />
     </group>
   );
 }
@@ -823,7 +851,7 @@ export function VillaWorld({
   paused,
   onReady,
 }: VillaWorldProps) {
-  const { camera, pointer, scene, size } = useThree();
+  const { camera, invalidate, pointer, scene, size } = useThree();
   const currentPosition = useRef(new Vector3());
   const currentTarget = useRef(new Vector3());
   const desiredPosition = useRef(new Vector3());
@@ -850,7 +878,8 @@ export function VillaWorld({
     currentTarget.current.set(...firstTarget);
     camera.position.copy(currentPosition.current);
     camera.lookAt(currentTarget.current);
-  }, [camera, isCompact]);
+    invalidate();
+  }, [camera, invalidate, isCompact]);
 
   useEffect(() => {
     if (!reducedMotion) return;
@@ -871,11 +900,12 @@ export function VillaWorld({
     currentTarget.current.set(...target);
     camera.position.copy(currentPosition.current);
     camera.lookAt(currentTarget.current);
-  }, [activeChapter, camera, isCompact, reducedMotion]);
+    invalidate();
+  }, [activeChapter, camera, invalidate, isCompact, reducedMotion]);
 
   // R3F owns a mutable Three.js camera; its pose and lens animate per frame.
   // eslint-disable-next-line react-hooks/immutability
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const sourceProgress = progress.current;
     const p =
       reducedMotion
@@ -919,6 +949,9 @@ export function VillaWorld({
       nextTarget,
       1 - Math.exp(-(cameraDamping + 0.8) * Math.min(delta, 0.05)),
     );
+    const cameraSettling =
+      currentPosition.current.distanceToSquared(nextPosition) > 0.000004 ||
+      currentTarget.current.distanceToSquared(nextTarget) > 0.000004;
     camera.position.copy(currentPosition.current);
     camera.lookAt(currentTarget.current);
     if (camera instanceof PerspectiveCamera) {
@@ -968,6 +1001,10 @@ export function VillaWorld({
     if (kitchenGlow.current) {
       kitchenGlow.current.intensity = MathUtils.lerp(0.9, 6.5, dusk);
     }
+
+    if (cameraSettling && !paused && !reducedMotion) {
+      state.invalidate();
+    }
   });
 
   return (
@@ -987,7 +1024,7 @@ export function VillaWorld({
         castShadow
         shadow-bias={-0.00016}
         shadow-normalBias={0.021}
-        shadow-mapSize={isCompact ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={isCompact ? [512, 512] : [1024, 1024]}
         shadow-camera-near={0.5}
         shadow-camera-far={54}
         shadow-camera-left={-18}
@@ -1039,18 +1076,26 @@ export function VillaWorld({
         paused={paused}
         onReady={onReady}
       />
-      <VillaInteriorDetails
-        compact={isCompact}
-        castShadow
-      />
+      {activeChapter >= 2 ? (
+        <Suspense fallback={null}>
+          <LazyVillaInteriorDetails
+            compact={isCompact}
+            castShadow
+          />
+        </Suspense>
+      ) : null}
       <SurveyLines progress={progress} />
-      <StudioOfficeWorld
-        progress={progress}
-        activeChapter={activeChapter}
-        reducedMotion={reducedMotion}
-        paused={paused}
-        compact={isCompact}
-      />
+      {activeChapter >= 6 ? (
+        <Suspense fallback={null}>
+          <LazyStudioOfficeWorld
+            progress={progress}
+            activeChapter={activeChapter}
+            reducedMotion={reducedMotion}
+            paused={paused}
+            compact={isCompact}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

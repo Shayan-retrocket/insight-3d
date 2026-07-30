@@ -41,8 +41,8 @@ endorsement of Insight.
 - License: <https://polyhaven.com/license>
 - Download API: <https://polyhaven.com/our-api>
 - Downloaded: 2026-07-30
-- Local modifications: none; original 1K HDR/JPG files are redistributed
-  byte-for-byte.
+- Local modifications: the HDR is redistributed byte-for-byte; the 1K
+  material maps are converted from JPG to WebP for faster browser delivery.
 
 Poly Haven does not require attribution for these CC0 assets. The source
 information below is retained for provenance and reproducibility.
@@ -58,9 +58,9 @@ information below is retained for provenance and reproducibility.
 
 - Asset page: <https://polyhaven.com/a/concrete>
 - Local files:
-  - `public/materials/concrete/albedo-1k.jpg`
-  - `public/materials/concrete/normal-gl-1k.jpg`
-  - `public/materials/concrete/roughness-1k.jpg`
+  - `public/materials/concrete/albedo-1k.webp`
+  - `public/materials/concrete/normal-gl-1k.webp`
+  - `public/materials/concrete/roughness-1k.webp`
 - Source files:
   - <https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete/concrete_diff_1k.jpg>
   - <https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete/concrete_nor_gl_1k.jpg>
@@ -70,9 +70,9 @@ information below is retained for provenance and reproducibility.
 
 - Asset page: <https://polyhaven.com/a/wood_floor>
 - Local files:
-  - `public/materials/wood-floor/albedo-1k.jpg`
-  - `public/materials/wood-floor/normal-gl-1k.jpg`
-  - `public/materials/wood-floor/roughness-1k.jpg`
+  - `public/materials/wood-floor/albedo-1k.webp`
+  - `public/materials/wood-floor/normal-gl-1k.webp`
+  - `public/materials/wood-floor/roughness-1k.webp`
 - Source files:
   - <https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_diff_1k.jpg>
   - <https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_nor_gl_1k.jpg>
@@ -82,9 +82,9 @@ information below is retained for provenance and reproducibility.
 
 - Asset page: <https://polyhaven.com/a/marble_01>
 - Local files:
-  - `public/materials/marble/albedo-1k.jpg`
-  - `public/materials/marble/normal-gl-1k.jpg`
-  - `public/materials/marble/roughness-1k.jpg`
+  - `public/materials/marble/albedo-1k.webp`
+  - `public/materials/marble/normal-gl-1k.webp`
+  - `public/materials/marble/roughness-1k.webp`
 - Source files:
   - <https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_diff_1k.jpg>
   - <https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_nor_gl_1k.jpg>

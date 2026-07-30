@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { residences } from "@/data/residences";
 import { getSiteOrigin } from "@/lib/site-origin";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const origin = await getSiteOrigin();
+export default function sitemap(): MetadataRoute.Sitemap {
+  const origin = getSiteOrigin();
   const primaryRoutes = [
     "",
     "/residences",

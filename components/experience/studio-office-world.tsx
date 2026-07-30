@@ -27,7 +27,7 @@ import {
   Vector2,
 } from "three";
 import { InsightConceptCarModel } from "./insight-concept-car-model";
-import { InsightVillaModel } from "./insight-villa-model";
+import { InsightVillaScene } from "./insight-villa-scene";
 import {
   DetailedMeetingChairs,
   StudioRoomDetails,
@@ -97,15 +97,15 @@ const CEILING_LIGHTS: ReadonlyArray<Vec3> = [
 function useOfficeSurfaceMaps(): OfficeSurfaceMaps {
   const gl = useThree((state) => state.gl);
   const sourceTextures = useTexture([
-    "/materials/concrete/albedo-1k.jpg",
-    "/materials/concrete/normal-gl-1k.jpg",
-    "/materials/concrete/roughness-1k.jpg",
-    "/materials/marble/albedo-1k.jpg",
-    "/materials/marble/normal-gl-1k.jpg",
-    "/materials/marble/roughness-1k.jpg",
-    "/materials/wood-floor/albedo-1k.jpg",
-    "/materials/wood-floor/normal-gl-1k.jpg",
-    "/materials/wood-floor/roughness-1k.jpg",
+    "/materials/concrete/albedo-1k.webp",
+    "/materials/concrete/normal-gl-1k.webp",
+    "/materials/concrete/roughness-1k.webp",
+    "/materials/marble/albedo-1k.webp",
+    "/materials/marble/normal-gl-1k.webp",
+    "/materials/marble/roughness-1k.webp",
+    "/materials/wood-floor/albedo-1k.webp",
+    "/materials/wood-floor/normal-gl-1k.webp",
+    "/materials/wood-floor/roughness-1k.webp",
   ]);
 
   const textures = useMemo(
@@ -274,7 +274,7 @@ function TableVillaModel({
       scale={compact ? 0.112 : 0.13}
       visible={activeChapter >= 7}
     >
-      <InsightVillaModel />
+      <InsightVillaScene />
     </group>
   );
 }
@@ -349,16 +349,18 @@ function TeamMeeting({
   compact: boolean;
   activeChapter: number;
 }) {
+  if (activeChapter < 7) return null;
+
   return (
     <group>
       <StudioTeamCutouts
         compact={compact}
-        visible={activeChapter >= 7}
+        visible
       />
       <DetailedMeetingChairs
         compact={compact}
         castShadow
-        visible={activeChapter >= 7}
+        visible
       />
     </group>
   );
@@ -503,7 +505,7 @@ function OfficeShell({
           metalness={0.04}
           transparent
           opacity={0.36}
-          transmission={0.15}
+          transmission={0}
           depthWrite={false}
         />
         {FRONT_GLASS_PANELS.map((position, index) => (
@@ -584,11 +586,13 @@ function OfficeShell({
         </Instances>
       )}
 
-      <StudioInterior
-        compact={compact}
-        activeChapter={activeChapter}
-        surfaceMaps={surfaceMaps}
-      />
+      {activeChapter >= 7 ? (
+        <StudioInterior
+          compact={compact}
+          activeChapter={activeChapter}
+          surfaceMaps={surfaceMaps}
+        />
+      ) : null}
     </group>
   );
 }
@@ -738,12 +742,13 @@ export function StudioOfficeWorld({
     invalidate();
   }, [activeChapter, compact, invalidate, reducedMotion]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (paused || reducedMotion) return;
 
     const currentProgress = progress.current;
     const travel = stagedProgress(currentProgress, 0.74, 0.96);
     const carNode = car.current;
+    let settling = false;
 
     if (carNode) {
       const nextX = cubicPoint(
@@ -795,6 +800,9 @@ export function StudioOfficeWorld({
         8,
         delta,
       );
+      settling ||=
+        Math.abs(carNode.position.x - nextX) > 0.001 ||
+        Math.abs(carNode.position.z - nextZ) > 0.001;
     }
 
     const officeReveal = stagedProgress(currentProgress, 0.82, 0.94);
@@ -808,6 +816,8 @@ export function StudioOfficeWorld({
         4.5,
         delta,
       );
+      settling ||=
+        Math.abs(warmLightA.current.intensity - targetIntensity) > 0.01;
     }
     if (warmLightB.current) {
       warmLightB.current.intensity = MathUtils.damp(
@@ -816,6 +826,13 @@ export function StudioOfficeWorld({
         4.5,
         delta,
       );
+      settling ||=
+        Math.abs(warmLightB.current.intensity - targetIntensity * 0.82) >
+        0.01;
+    }
+
+    if (settling) {
+      state.invalidate();
     }
   });
 
@@ -842,7 +859,7 @@ export function StudioOfficeWorld({
           intensity={0}
           distance={11}
           decay={2}
-          castShadow={!compact}
+          castShadow={!compact && activeChapter === 8}
           shadow-mapSize-width={compact ? 256 : 512}
           shadow-mapSize-height={compact ? 256 : 512}
         />
