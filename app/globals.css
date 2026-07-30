@@ -3998,8 +3998,8 @@ main,
   inset: -5%;
   opacity: 0.18;
   transform: translate3d(
-      var(--world-x, 0%),
-      var(--world-y, 0%),
+      calc(var(--world-x, 0%) + var(--pointer-world-x, 0px)),
+      calc(var(--world-y, 0%) + var(--pointer-world-y, 0px)),
       0
     )
     scale(var(--world-scale, 1.08));
@@ -5642,5 +5642,233 @@ body.villa-route .continuous-world {
   .journey-gesture-icon span,
   .journey-scroll-cue svg {
     animation: none;
+  }
+}
+
+/* Spatial pointer — precise, quiet feedback across the entire estate */
+
+.pointer-experience {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.pointer-experience[data-enabled="true"][data-visible="true"] {
+  opacity: 1;
+}
+
+.pointer-light,
+.pointer-reticle,
+.pointer-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pointer-light {
+  width: min(42vw, 620px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(223, 244, 94, 0.105) 0,
+    rgba(223, 244, 94, 0.038) 28%,
+    transparent 68%
+  );
+  filter: blur(8px);
+  mix-blend-mode: soft-light;
+  transform: translate3d(50vw, 50vh, 0);
+  translate: -50% -50%;
+}
+
+.pointer-reticle {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(15, 20, 17, 0.16),
+    0 0 26px rgba(223, 244, 94, 0.08);
+  mix-blend-mode: difference;
+  transform: translate3d(50vw, 50vh, 0);
+  translate: -50% -50%;
+  transition:
+    width 360ms cubic-bezier(0.2, 0.78, 0.2, 1),
+    height 360ms cubic-bezier(0.2, 0.78, 0.2, 1),
+    border-color 260ms ease,
+    background-color 260ms ease;
+}
+
+.pointer-reticle::before,
+.pointer-reticle::after {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.72);
+  content: "";
+  transition: opacity 220ms ease;
+}
+
+.pointer-reticle::before {
+  top: -5px;
+  bottom: -5px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.pointer-reticle::after {
+  top: 50%;
+  right: -5px;
+  left: -5px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.pointer-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #dff45e;
+  box-shadow:
+    0 0 0 1px rgba(10, 14, 11, 0.35),
+    0 0 16px rgba(223, 244, 94, 0.75);
+  transform: translate3d(50vw, 50vh, 0);
+  translate: -50% -50%;
+}
+
+.pointer-label {
+  opacity: 0;
+  color: white;
+  font-size: 7px;
+  font-weight: 760;
+  letter-spacing: 0.15em;
+  line-height: 1;
+  text-indent: 0.15em;
+  text-transform: uppercase;
+  transform: scale(0.86);
+  transition:
+    opacity 180ms ease,
+    transform 280ms cubic-bezier(0.2, 0.78, 0.2, 1);
+}
+
+.pointer-experience[data-interactive="true"] .pointer-reticle {
+  width: 68px;
+  height: 68px;
+  border-color: rgba(223, 244, 94, 0.95);
+  background: rgba(223, 244, 94, 0.05);
+}
+
+.pointer-experience[data-interactive="true"] .pointer-reticle::before,
+.pointer-experience[data-interactive="true"] .pointer-reticle::after {
+  opacity: 0;
+}
+
+.pointer-experience[data-interactive="true"] .pointer-label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.pointer-experience[data-pressed="true"] .pointer-dot {
+  background: white;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.has-spatial-pointer,
+  html.has-spatial-pointer :is(a, button, select, canvas, [role="button"]) {
+    cursor: none;
+  }
+
+  html.has-spatial-pointer
+    :is(input:not([type="range"]), textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+
+  :is(.button, .nav-enquire, .text-link, [data-pointer-magnetic]) {
+    translate: var(--pointer-magnet-x, 0px) var(--pointer-magnet-y, 0px);
+    will-change: translate;
+  }
+
+  :is(
+    .residence-card,
+    .district-card,
+    .principles-grid article,
+    .approach-grid article,
+    .material-grid article,
+    .policy-grid article
+  ) {
+    --pointer-tilt-x: 0deg;
+    --pointer-tilt-y: 0deg;
+    --pointer-sheen-x: 50%;
+    --pointer-sheen-y: 50%;
+    will-change: transform;
+  }
+
+  .residence-card:nth-child(odd) {
+    transform: perspective(1800px) rotateX(var(--pointer-tilt-x))
+      rotateY(calc(2.1deg + var(--pointer-tilt-y))) translateZ(14px);
+  }
+
+  .residence-card:nth-child(even) {
+    transform: perspective(1800px) rotateX(var(--pointer-tilt-x))
+      rotateY(calc(-2.1deg + var(--pointer-tilt-y))) translateZ(6px);
+  }
+
+  .residence-visual::after {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--pointer-sheen-x) var(--pointer-sheen-y),
+      rgba(255, 255, 255, 0.19),
+      transparent 34%
+    );
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 420ms ease;
+  }
+
+  .residence-card[data-pointer-depth-active="true"]
+    .residence-visual::after {
+    opacity: 1;
+  }
+
+  :is(
+    .district-card,
+    .principles-grid article,
+    .approach-grid article,
+    .material-grid article,
+    .policy-grid article
+  ) {
+    transform: perspective(1600px) translateZ(10px)
+      rotateX(var(--pointer-tilt-x)) rotateY(var(--pointer-tilt-y));
+  }
+
+  :is(
+    .principles-grid article:nth-child(2),
+    .approach-grid article:nth-child(2),
+    .policy-grid article:nth-child(2)
+  ) {
+    transform: perspective(1600px) translateZ(28px)
+      rotateX(var(--pointer-tilt-x)) rotateY(var(--pointer-tilt-y));
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .pointer-experience {
+    display: none;
+  }
+
+  .continuous-world-photo {
+    transform: translate3d(var(--world-x, 0%), var(--world-y, 0%), 0)
+      scale(var(--world-scale, 1.08));
   }
 }

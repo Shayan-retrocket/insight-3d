@@ -4,6 +4,7 @@ import "@fontsource-variable/newsreader";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { ContinuousWorld } from "@/components/continuous-world";
+import { PointerAtmosphere } from "@/components/pointer-atmosphere";
 import { getSiteOrigin } from "@/lib/site-origin";
 import "./globals.css";
 
@@ -74,6 +75,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <ContinuousWorld />
+        <PointerAtmosphere />
         <SiteNav />
         <main id="main-content" tabIndex={-1}>
           {children}
