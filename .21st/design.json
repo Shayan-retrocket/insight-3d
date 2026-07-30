@@ -88,6 +88,12 @@
       "decision": "Limit bloom to the dusk frame, keep depth of field nearly invisible, and use a subtle vignette and grain.",
       "reason": "Effects add depth without making the villa look like a game or cartoon.",
       "source": "components/experience/villa-post-fx.tsx"
+    },
+    {
+      "id": "studio-journey-finale",
+      "decision": "End the villa journey inside the Insight studio with an editorial five-person roster beside the persistent 3D office scene.",
+      "reason": "The team becomes part of the same spatial story instead of appearing as a disconnected profile-card section.",
+      "source": "components/experience/home-experience.tsx"
     }
   ],
   "evidence": [

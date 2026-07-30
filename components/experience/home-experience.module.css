@@ -613,6 +613,125 @@ button.primaryAction {
   color: #dff45e;
 }
 
+.teamChapter {
+  align-items: center;
+  padding-top: calc(var(--nav-height) + 66px);
+  padding-bottom: 7svh;
+}
+
+.teamChapterCopy {
+  width: min(760px, 57vw);
+}
+
+.teamChapter h2 {
+  max-width: 720px;
+  font-size: clamp(54px, 6.1vw, 106px);
+}
+
+.teamChapter .description {
+  max-width: 610px;
+  margin-top: clamp(18px, 2.6vh, 30px);
+}
+
+.teamRoster {
+  margin-top: clamp(22px, 3.4vh, 38px);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(7, 11, 9, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.teamRosterIntro {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.teamRosterIntro span,
+.teamRosterIntro strong {
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.teamRosterIntro span {
+  color: #dff45e;
+  font-weight: 760;
+}
+
+.teamRosterIntro strong {
+  color: rgba(255, 255, 255, 0.68);
+  font-weight: 660;
+}
+
+.teamRoster ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.teamRoster li {
+  display: grid;
+  min-height: 58px;
+  grid-template-columns: 28px 34px minmax(145px, 0.72fr) minmax(220px, 1fr);
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.teamIndex {
+  color: rgba(255, 255, 255, 0.43);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 740;
+  letter-spacing: 0.12em;
+}
+
+.teamInitials {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid rgba(223, 244, 94, 0.56);
+  border-radius: 50%;
+  color: #dff45e;
+  font-family: var(--serif);
+  font-size: 9px;
+}
+
+.teamIdentity {
+  display: grid;
+  gap: 2px;
+}
+
+.teamIdentity strong {
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 430;
+  letter-spacing: -0.02em;
+}
+
+.teamIdentity small {
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 7px;
+  font-weight: 720;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.teamRoster li > p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.teamChapter .finalActions {
+  margin-top: clamp(20px, 3vh, 34px);
+}
+
 @keyframes gesturePulse {
   0%,
   100% {
@@ -814,6 +933,58 @@ button.primaryAction {
 
   .contactLine {
     display: grid;
+  }
+
+  .teamChapter {
+    padding-top: calc(var(--nav-height) + 74px);
+    padding-bottom: 8svh;
+  }
+
+  .teamChapterCopy {
+    width: min(100%, 560px);
+  }
+
+  .teamChapter h2 {
+    font-size: clamp(46px, 13.5vw, 68px);
+  }
+
+  .teamChapter .description {
+    margin-top: 16px;
+  }
+
+  .teamRoster {
+    margin-top: 18px;
+    backdrop-filter: blur(6px);
+  }
+
+  .teamRosterIntro {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 10px 0;
+  }
+
+  .teamRoster li {
+    min-height: 46px;
+    grid-template-columns: 22px 28px 1fr;
+    gap: 8px;
+  }
+
+  .teamInitials {
+    width: 24px;
+    height: 24px;
+    font-size: 8px;
+  }
+
+  .teamIdentity strong {
+    font-size: 15px;
+  }
+
+  .teamRoster li > p {
+    display: none;
+  }
+
+  .teamChapter .finalActions {
+    margin-top: 16px;
   }
 }
 

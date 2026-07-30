@@ -7,7 +7,9 @@ export type VillaChapterId =
   | "threshold"
   | "interior"
   | "gesture"
-  | "dusk-return";
+  | "dusk-return"
+  | "road"
+  | "studio";
 
 export type ChapterAlignment = "left" | "right";
 
@@ -47,8 +49,8 @@ export type VillaStoryChapter = Readonly<{
 }>;
 
 /**
- * One continuous route through a single villa and landscape.
- * Camera stops move from the ridge, through the house, then back outside.
+ * One continuous route through a single villa, its landscape and the studio
+ * that selected it. The final road and office chapters keep the world intact.
  */
 export const VILLA_STORY_CHAPTERS = [
   {
@@ -60,7 +62,7 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "Begin above the sea, where limestone, olive trees and open sky frame the villa.",
     alignment: "left",
-    range: { start: 0, end: 0.083333 },
+    range: { start: 0, end: 0.0625 },
     details: [
       { label: "Interior", value: "520 m²" },
       { label: "Plot", value: "1,240 m²" },
@@ -88,7 +90,7 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "Follow the olive tree around the west side, where the entry sits in deep shade.",
     alignment: "right",
-    range: { start: 0.083333, end: 0.25 },
+    range: { start: 0.0625, end: 0.1875 },
     details: [
       { label: "Orientation", value: "West court" },
       { label: "Canopy", value: "4.2 m" },
@@ -112,7 +114,7 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "From the east side, the pool, glass rooms and upper terrace meet the sea.",
     alignment: "left",
-    range: { start: 0.25, end: 0.416667 },
+    range: { start: 0.1875, end: 0.3125 },
     details: [
       { label: "Pool", value: "14.8 m" },
       { label: "Edge", value: "Infinity" },
@@ -136,7 +138,7 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "Approach the oak pivot entrance as it opens. The route crosses the doorway—never the glass.",
     alignment: "right",
-    range: { start: 0.416667, end: 0.583333 },
+    range: { start: 0.3125, end: 0.4375 },
     details: [
       { label: "Pivot leaf", value: "1.35 m" },
       { label: "Finish", value: "Smoked oak" },
@@ -160,7 +162,7 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "Pass through the oak doorway. Warm stone and soft light lead into the living room.",
     alignment: "left",
-    range: { start: 0.583333, end: 0.75 },
+    range: { start: 0.4375, end: 0.5625 },
     details: [
       { label: "Floor", value: "Vein-cut stone" },
       { label: "Joinery", value: "Natural oak" },
@@ -184,7 +186,7 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "Move from the sofa to the dining table. Open the private gesture villa when you want control.",
     alignment: "right",
-    range: { start: 0.75, end: 0.916667 },
+    range: { start: 0.5625, end: 0.6875 },
     details: [
       { label: "Living", value: "Sea-facing" },
       { label: "Dining", value: "08 seats" },
@@ -212,7 +214,7 @@ export const VILLA_STORY_CHAPTERS = [
     description:
       "Step outside at dusk, when every room becomes a warm line above the sea.",
     alignment: "left",
-    range: { start: 0.916667, end: 1 },
+    range: { start: 0.6875, end: 0.8125 },
     details: [
       { label: "Sunset", value: "18:42" },
       { label: "Glazing", value: "Low-iron" },
@@ -229,6 +231,58 @@ export const VILLA_STORY_CHAPTERS = [
     action: {
       label: "Request the private study",
       href: "/contact",
+    },
+  },
+  {
+    id: "road",
+    number: "08",
+    label: "The road",
+    eyebrow: "Villa to studio · 320 m",
+    title: "The view pulls back.",
+    description:
+      "A car leaves the villa and follows the ridge toward the place where every Insight journey begins.",
+    alignment: "right",
+    range: { start: 0.8125, end: 0.9375 },
+    details: [
+      { label: "Drive", value: "320 m" },
+      { label: "Vehicle", value: "Electric" },
+      { label: "Destination", value: "Insight studio" },
+    ],
+    desktop: {
+      position: [-5.5, 5.8, 15.5],
+      target: [-22, 0.6, -3.8],
+    },
+    mobile: {
+      position: [-2.2, 7.8, 20.4],
+      target: [-21.2, 0.8, -3.5],
+    },
+  },
+  {
+    id: "studio",
+    number: "09",
+    label: "Insight studio",
+    eyebrow: "About us · Five disciplines",
+    title: "Meet the people behind the plan.",
+    description:
+      "The journey ends inside our office, where five specialists and one visiting client gather around the same villa.",
+    alignment: "left",
+    range: { start: 0.9375, end: 1 },
+    details: [
+      { label: "Team", value: "05" },
+      { label: "People in room", value: "06" },
+      { label: "Study model", value: "1:50" },
+    ],
+    desktop: {
+      position: [-35.4, 2.45, -11.5],
+      target: [-33, 1.55, -15.25],
+    },
+    mobile: {
+      position: [-35.2, 2.75, -11.25],
+      target: [-32, 1.6, -15.25],
+    },
+    action: {
+      label: "Meet the studio",
+      href: "/studio",
     },
   },
 ] as const satisfies readonly VillaStoryChapter[];
@@ -249,16 +303,24 @@ export const CHAPTER_RANGES: ReadonlyArray<
  */
 export const CAMERA_STOP_PROGRESS = [
   0,
-  1 / 6,
-  2 / 6,
-  3 / 6,
-  0.59,
-  4 / 6,
-  5 / 6,
+  1 / 8,
+  2 / 8,
+  3 / 8,
+  0.4425,
+  4 / 8,
+  5 / 8,
+  6 / 8,
+  0.805,
+  7 / 8,
+  0.935,
+  0.968,
+  0.986,
   1,
 ] as const;
 
-export const CAMERA_CHAPTER_STOP_INDEXES = [0, 1, 2, 3, 5, 6, 7] as const;
+export const CAMERA_CHAPTER_STOP_INDEXES = [
+  0, 1, 2, 3, 5, 6, 7, 9, 13,
+] as const;
 
 export const DESKTOP_CAMERA_STOPS: ReadonlyArray<Vec3> = [
   VILLA_STORY_CHAPTERS[0].desktop.position,
@@ -269,6 +331,12 @@ export const DESKTOP_CAMERA_STOPS: ReadonlyArray<Vec3> = [
   [0.1, 1.62, 1.45],
   VILLA_STORY_CHAPTERS[5].desktop.position,
   VILLA_STORY_CHAPTERS[6].desktop.position,
+  [20, 17.5, 32],
+  VILLA_STORY_CHAPTERS[7].desktop.position,
+  [-19.5, 4.7, 1.8],
+  [-32, 1.85, -8.25],
+  [-32, 1.9, -11.25],
+  VILLA_STORY_CHAPTERS[8].desktop.position,
 ];
 
 export const DESKTOP_TARGET_STOPS: ReadonlyArray<Vec3> = [
@@ -280,6 +348,12 @@ export const DESKTOP_TARGET_STOPS: ReadonlyArray<Vec3> = [
   [-0.35, 1.08, -1.35],
   VILLA_STORY_CHAPTERS[5].desktop.target,
   VILLA_STORY_CHAPTERS[6].desktop.target,
+  [-15.5, 0.8, -6],
+  VILLA_STORY_CHAPTERS[7].desktop.target,
+  [-32, 1.9, -14.8],
+  [-32, 1.4, -13.8],
+  [-32, 1.55, -15.25],
+  VILLA_STORY_CHAPTERS[8].desktop.target,
 ];
 
 export const MOBILE_CAMERA_STOPS: ReadonlyArray<Vec3> = [
@@ -291,6 +365,12 @@ export const MOBILE_CAMERA_STOPS: ReadonlyArray<Vec3> = [
   [-0.2, 1.72, 1.4],
   VILLA_STORY_CHAPTERS[5].mobile.position,
   VILLA_STORY_CHAPTERS[6].mobile.position,
+  [17.5, 19.5, 10.5],
+  VILLA_STORY_CHAPTERS[7].mobile.position,
+  [-16.5, 6.2, 4.8],
+  [-32, 2.1, -7.7],
+  [-32, 2.15, -11.05],
+  VILLA_STORY_CHAPTERS[8].mobile.position,
 ];
 
 export const MOBILE_TARGET_STOPS: ReadonlyArray<Vec3> = [
@@ -302,6 +382,12 @@ export const MOBILE_TARGET_STOPS: ReadonlyArray<Vec3> = [
   [-0.35, 1.2, -1.3],
   VILLA_STORY_CHAPTERS[5].mobile.target,
   VILLA_STORY_CHAPTERS[6].mobile.target,
+  [-15.5, 0.8, -5.8],
+  VILLA_STORY_CHAPTERS[7].mobile.target,
+  [-32, 2, -14.6],
+  [-32, 1.5, -13.8],
+  [-32, 1.6, -15.25],
+  VILLA_STORY_CHAPTERS[8].mobile.target,
 ];
 
 export function clamp(value: number, min: number, max: number) {

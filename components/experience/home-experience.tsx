@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { teamMembers } from "@/data/team";
 import { VILLA_STORY_CHAPTERS, chapterIndexAt } from "@/lib/villa-story";
 import styles from "./home-experience.module.css";
 
@@ -141,7 +142,7 @@ export function HomeExperience() {
           const chapterElements = gsap.utils.toArray<HTMLElement>(
             "[data-story-chapter]",
           );
-          chapterElements.forEach((chapter) => {
+          chapterElements.forEach((chapter, chapterIndex) => {
             const copy = chapter.querySelector<HTMLElement>(
               "[data-chapter-copy]",
             );
@@ -165,6 +166,8 @@ export function HomeExperience() {
                 },
               },
             );
+
+            if (chapterIndex === chapterElements.length - 1) return;
 
             gsap.to(copy, {
               autoAlpha: 0,
@@ -213,7 +216,7 @@ export function HomeExperience() {
       ref={rootRef}
       className={styles.story}
       id="insight-experience"
-      aria-label="A scroll-controlled 3D journey through Aster House"
+      aria-label="A scroll-controlled 3D journey from Aster House to the Insight studio"
       style={
         {
           "--story-chapters": STORY_LENGTH,
@@ -266,7 +269,7 @@ export function HomeExperience() {
         </div>
 
         <div className={styles.storyRail} aria-label="Journey chapters">
-          <span className={styles.railTitle}>Aster House / Journey</span>
+          <span className={styles.railTitle}>Aster House / Insight studio</span>
           <div className={styles.railLine}>
             <i />
           </div>
@@ -329,7 +332,7 @@ export function HomeExperience() {
         ) : null}
 
         <p className={styles.loadingState} aria-live="polite">
-          {canvasReady ? "3D residence ready" : "Preparing the architecture…"}
+          {canvasReady ? "3D journey ready" : "Preparing the architecture…"}
         </p>
       </div>
 
@@ -338,12 +341,17 @@ export function HomeExperience() {
           <article
             className={`${styles.chapter} ${
               chapter.alignment === "right" ? styles.alignRight : ""
-            }`}
+            } ${chapter.id === "studio" ? styles.teamChapter : ""}`}
             data-story-chapter
             data-chapter={chapter.id}
             key={chapter.id}
           >
-            <div className={styles.chapterCopy} data-chapter-copy>
+            <div
+              className={`${styles.chapterCopy} ${
+                chapter.id === "studio" ? styles.teamChapterCopy : ""
+              }`}
+              data-chapter-copy
+            >
               <p className={styles.eyebrow}>
                 <span>{chapter.number}</span>
                 {chapter.eyebrow}
@@ -383,13 +391,44 @@ export function HomeExperience() {
                 </div>
               ) : null}
 
+              {chapter.id === "studio" ? (
+                <div className={styles.teamRoster}>
+                  <div className={styles.teamRosterIntro}>
+                    <span>Inside the studio</span>
+                    <strong>
+                      Five specialists, one shared table and a visiting client.
+                    </strong>
+                  </div>
+                  <ol aria-label="Insight studio team">
+                    {teamMembers.map((member, memberIndex) => (
+                      <li key={member.name}>
+                        <span className={styles.teamIndex}>
+                          {String(memberIndex + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className={styles.teamInitials}
+                          aria-hidden="true"
+                        >
+                          {member.initials}
+                        </span>
+                        <span className={styles.teamIdentity}>
+                          <strong>{member.name}</strong>
+                          <small>{member.role}</small>
+                        </span>
+                        <p>{member.focus}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+
               {index === STORY_LENGTH - 1 ? (
                 <div className={styles.finalActions}>
                   <Link className={styles.primaryAction} href="/contact">
-                    Request the private study <ArrowUpRight size={17} />
+                    Meet us at the table <ArrowUpRight size={17} />
                   </Link>
-                  <Link className={styles.secondaryAction} href="/residences">
-                    Explore all homes <ArrowRight size={17} />
+                  <Link className={styles.secondaryAction} href="/studio">
+                    Read our studio story <ArrowRight size={17} />
                   </Link>
                   <div className={styles.contactLine}>
                     <span>Limassol · Cyprus</span>

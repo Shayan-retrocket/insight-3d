@@ -41,6 +41,7 @@ import {
   Vector3,
 } from "three";
 import { InsightVillaModel } from "./insight-villa-model";
+import { StudioOfficeWorld } from "./studio-office-world";
 
 type VillaWorldProps = {
   progress: MutableRefObject<number>;
@@ -486,8 +487,8 @@ function SurveyLines({ progress }: { progress: MutableRefObject<number> }) {
 
   useFrame((_, delta) => {
     if (!root.current) return;
-    const reveal = rangeValue(progress.current, 0.08, 0.28);
-    const release = rangeValue(progress.current, 0.34, 0.47);
+    const reveal = rangeValue(progress.current, 0.05, 0.2);
+    const release = rangeValue(progress.current, 0.24, 0.34);
     const visible = reveal * (1 - release);
     root.current.visible = visible > 0.01;
     root.current.position.y = MathUtils.damp(
@@ -738,12 +739,12 @@ function VillaAsset({
   useFrame((state, delta) => {
     const p = progress.current;
     const facadeOpen =
-      rangeValue(p, 0.23, 0.36) * (1 - rangeValue(p, 0.82, 0.96));
+      rangeValue(p, 0.18, 0.29) * (1 - rangeValue(p, 0.61, 0.73));
     const entryOpen =
-      rangeValue(p, 0.44, 0.57) * (1 - rangeValue(p, 0.76, 0.91));
+      rangeValue(p, 0.33, 0.44) * (1 - rangeValue(p, 0.58, 0.7));
     const cutaway =
-      rangeValue(p, 0.69, 0.78) * (1 - rangeValue(p, 0.84, 0.94));
-    const dusk = rangeValue(p, 0.82, 0.98);
+      rangeValue(p, 0.56, 0.65) * (1 - rangeValue(p, 0.69, 0.78));
+    const dusk = rangeValue(p, 0.66, 0.84);
     const stateNodes = nodes.current;
 
     if (stateNodes.leftDoor) {
@@ -925,11 +926,12 @@ export function VillaWorld({
     camera.lookAt(currentTarget.current);
     if (camera instanceof PerspectiveCamera) {
       const interiorWide =
-        rangeValue(p, 0.54, 0.64) * (1 - rangeValue(p, 0.87, 0.97));
+        rangeValue(p, 0.41, 0.5) * (1 - rangeValue(p, 0.64, 0.72));
+      const studioWide = rangeValue(p, 0.93, 0.985);
       const desiredFov = MathUtils.lerp(
         isCompact ? 31 : 27,
-        48,
-        interiorWide,
+        isCompact ? 44 : 46,
+        Math.max(interiorWide, studioWide * 0.72),
       );
       const nextFov = MathUtils.damp(
         camera.fov,
@@ -944,8 +946,8 @@ export function VillaWorld({
       }
     }
 
-    const dusk = rangeValue(p, 0.72, 1);
-    const afternoon = rangeValue(p, 0.22, 0.54);
+    const dusk = rangeValue(p, 0.64, 0.86);
+    const afternoon = rangeValue(p, 0.18, 0.48);
     colorScratch.copy(morningSky).lerp(afternoonSky, afternoon * 0.48);
     colorScratch.lerp(duskSky, dusk);
     if (scene.background instanceof Color) {
@@ -1035,6 +1037,13 @@ export function VillaWorld({
         onReady={onReady}
       />
       <SurveyLines progress={progress} />
+      <StudioOfficeWorld
+        progress={progress}
+        activeChapter={activeChapter}
+        reducedMotion={reducedMotion}
+        paused={paused}
+        compact={isCompact}
+      />
     </>
   );
 }

@@ -26,8 +26,13 @@ export function VillaPostFx({
   if (compact) return null;
 
   const interiorFocus =
-    activeChapter === 4 || activeChapter === 5 ? 0.16 : 0;
-  const bloomIntensity = activeChapter === 6 ? 0.28 : 0.032;
+    activeChapter === 4 || activeChapter === 5
+      ? 0.16
+      : activeChapter === 8
+        ? 0.06
+        : 0;
+  const bloomIntensity =
+    activeChapter === 6 ? 0.28 : activeChapter >= 7 ? 0.16 : 0.032;
 
   return (
     <EffectComposer

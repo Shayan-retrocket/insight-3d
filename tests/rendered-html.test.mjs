@@ -28,10 +28,12 @@ test("server-renders the cinematic home content without the starter preview", as
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>A villa in motion — Insight<\/title>/i);
+  assert.match(html, /<title>A villa journey in motion — Insight<\/title>/i);
   assert.match(html, /A quieter way home\./);
   assert.match(html, /Begin the journey/);
   assert.match(html, /Gesture villa/i);
+  assert.match(html, /Meet the people behind the plan\./i);
+  assert.match(html, /Eleni Marinos/);
   assert.doesNotMatch(html, /Your site is taking shape|codex-preview/i);
 });
 
