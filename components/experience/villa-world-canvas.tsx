@@ -5,11 +5,9 @@ import { useProgress } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -36,13 +34,15 @@ type VillaWorldCanvasProps = {
   onFailure: () => void;
 };
 
-type QualityTier = "lite" | "balanced" | "full";
+export type QualityTier = "lite" | "balanced" | "full";
 
-const LazyVillaPostFx = lazy(() =>
-  import("@/components/experience/villa-post-fx").then((module) => ({
-    default: module.VillaPostFx,
-  })),
-);
+const JOURNEY_WARMUP_STAGES = [
+  { chapter: 3, progress: 0.4 },
+  { chapter: 6, progress: 0.75 },
+  { chapter: 7, progress: 0.88 },
+  { chapter: 8, progress: 0.98 },
+  { chapter: 0, progress: 0 },
+] as const;
 
 function subscribeToViewport(callback: () => void) {
   window.addEventListener("resize", callback, { passive: true });
@@ -71,9 +71,9 @@ function getQualitySnapshot(): QualityTier {
   }
 
   if (
-    window.innerWidth < 1180 ||
-    cores <= 6 ||
-    (deviceMemory !== undefined && deviceMemory < 8)
+    window.innerWidth < 1600 ||
+    cores <= 8 ||
+    (deviceMemory !== undefined && deviceMemory <= 8)
   ) {
     return "balanced";
   }
@@ -90,27 +90,30 @@ function SceneProgressReporter({
   onLoadProgress: VillaWorldCanvasProps["onLoadProgress"];
   onFailure: () => void;
 }) {
-  const { active, errors, loaded, progress, total } = useProgress();
-
   useEffect(() => {
-    if (!enabled) return;
-    if (errors.length > 0) {
-      onFailure();
-      return;
-    }
-    if (active || total > 0) {
-      onLoadProgress(loaded, total, progress);
-    }
-  }, [
-    active,
-    enabled,
-    errors,
-    loaded,
-    onFailure,
-    onLoadProgress,
-    progress,
-    total,
-  ]);
+    if (!enabled) return undefined;
+
+    let timer = 0;
+    const report = (state: ReturnType<typeof useProgress.getState>) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (state.errors.length > 0) {
+          onFailure();
+          return;
+        }
+        if (state.active || state.total > 0) {
+          onLoadProgress(state.loaded, state.total, state.progress);
+        }
+      }, 0);
+    };
+
+    report(useProgress.getState());
+    const unsubscribe = useProgress.subscribe(report);
+    return () => {
+      window.clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [enabled, onFailure, onLoadProgress]);
 
   return null;
 }
@@ -151,41 +154,98 @@ function SceneLifecycle({
   return null;
 }
 
-function SceneWarmup({
+function JourneyWarmup({
   assetsReady,
+  onFailure,
   onLoadPhase,
-  onReady,
+  onCompiled,
+  onStage,
 }: {
   assetsReady: boolean;
+  onFailure: () => void;
   onLoadPhase: VillaWorldCanvasProps["onLoadPhase"];
-  onReady: () => void;
+  onCompiled: () => void;
+  onStage: (chapter: number, progress: number) => void;
 }) {
   const invalidate = useThree((state) => state.invalidate);
-  const armed = useRef(false);
   const completed = useRef(false);
-  const stableFrames = useRef(0);
 
   useEffect(() => {
     if (!assetsReady || completed.current) return undefined;
 
-    onLoadPhase("warming");
-    armed.current = true;
-    stableFrames.current = 0;
-    invalidate();
-    return undefined;
-  }, [assetsReady, invalidate, onLoadPhase]);
+    let cancelled = false;
+    const wait = (duration: number) =>
+      new Promise<void>((resolve) => window.setTimeout(resolve, duration));
 
-  useFrame((state) => {
-    if (!armed.current || completed.current) return;
+    const warmJourney = async () => {
+      onLoadPhase("warming");
+      let quietChecks = 0;
+      const deadline = performance.now() + 20_000;
+      while (!cancelled && performance.now() < deadline) {
+        const loadState = useProgress.getState();
+        if (loadState.errors.length > 0) {
+          onFailure();
+          return;
+        }
+        quietChecks = loadState.active ? 0 : quietChecks + 1;
+        if (quietChecks >= 4) break;
+        await wait(90);
+      }
+      if (cancelled) return;
+      if (quietChecks < 4) {
+        onFailure();
+        return;
+      }
 
-    stableFrames.current += 1;
-    if (stableFrames.current < 2) {
-      state.invalidate();
-      return;
-    }
+      for (const stage of JOURNEY_WARMUP_STAGES) {
+        if (cancelled) return;
+        onStage(stage.chapter, stage.progress);
+        await wait(48);
+        invalidate();
+        await wait(220);
+        invalidate();
+        await wait(stage.chapter === 8 ? 360 : 160);
+      }
 
-    armed.current = false;
-    completed.current = true;
+      if (cancelled) return;
+      completed.current = true;
+      onCompiled();
+    };
+
+    void warmJourney();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    assetsReady,
+    invalidate,
+    onCompiled,
+    onFailure,
+    onLoadPhase,
+    onStage,
+  ]);
+
+  return null;
+}
+
+function FirstFrameReporter({
+  enabled,
+  onReady,
+}: {
+  enabled: boolean;
+  onReady: () => void;
+}) {
+  const invalidate = useThree((state) => state.invalidate);
+  const reported = useRef(false);
+
+  useEffect(() => {
+    if (enabled && !reported.current) invalidate();
+  }, [enabled, invalidate]);
+
+  useFrame(() => {
+    if (!enabled || reported.current) return;
+    reported.current = true;
     onReady();
   });
 
@@ -211,18 +271,20 @@ export function VillaWorldCanvas({
   const compact = quality === "lite";
   const [assetsReady, setAssetsReady] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
-  const dpr = useMemo<[number, number]>(
-    () =>
-      quality === "lite"
-        ? [1, 1]
-        : quality === "balanced"
-          ? [1, 1.15]
-          : [1, 1.3],
-    [quality],
-  );
+  const [warmupChapter, setWarmupChapter] = useState(0);
+  const warmupProgress = useRef(0);
   const handleAssetsReady = useCallback(() => setAssetsReady(true), []);
-  const handleSceneReady = useCallback(() => {
+  const handleSceneCompiled = useCallback(() => {
     setSceneReady(true);
+  }, []);
+  const handleWarmupStage = useCallback(
+    (chapter: number, stageProgress: number) => {
+      warmupProgress.current = stageProgress;
+      setWarmupChapter(chapter);
+    },
+    [],
+  );
+  const handleFirstFrame = useCallback(() => {
     onReady();
   }, [onReady]);
 
@@ -235,11 +297,11 @@ export function VillaWorldCanvas({
         near: 0.06,
         far: 120,
       }}
-      dpr={dpr}
+      dpr={1}
       frameloop="demand"
-      shadows={compact ? false : "percentage"}
+      shadows={false}
       gl={{
-        antialias: quality === "full",
+        antialias: false,
         alpha: false,
         powerPreference: "high-performance",
         toneMapping: ACESFilmicToneMapping,
@@ -252,6 +314,8 @@ export function VillaWorldCanvas({
         gl.outputColorSpace = SRGBColorSpace;
         gl.toneMapping =
           gl.capabilities.isWebGL2 ? ACESFilmicToneMapping : NoToneMapping;
+        gl.transmissionResolutionScale = 0.25;
+        gl.debug.checkShaderErrors = false;
       }}
     >
       <SceneLifecycle
@@ -266,26 +330,24 @@ export function VillaWorldCanvas({
       />
       <Suspense fallback={null}>
         <VillaWorld
-          progress={progress}
-          activeChapter={activeChapter}
-          reducedMotion={reducedMotion}
-          paused={!active || reducedMotion}
+          progress={sceneReady ? progress : warmupProgress}
+          activeChapter={sceneReady ? activeChapter : warmupChapter}
+          quality={quality}
+          preloadInterior
+          preloadOffice
+          reducedMotion={sceneReady ? reducedMotion : true}
+          paused={!sceneReady || !active || reducedMotion}
           onReady={handleAssetsReady}
         />
       </Suspense>
-      <SceneWarmup
+      <JourneyWarmup
         assetsReady={assetsReady}
+        onFailure={onFailure}
         onLoadPhase={onLoadPhase}
-        onReady={handleSceneReady}
+        onCompiled={handleSceneCompiled}
+        onStage={handleWarmupStage}
       />
-      {sceneReady && activeChapter >= 6 && quality === "full" ? (
-        <Suspense fallback={null}>
-          <LazyVillaPostFx
-            activeChapter={activeChapter}
-            compact={false}
-          />
-        </Suspense>
-      ) : null}
+      <FirstFrameReporter enabled={sceneReady} onReady={handleFirstFrame} />
     </Canvas>
   );
 }

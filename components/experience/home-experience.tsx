@@ -2,6 +2,7 @@
 
 import { ArchitecturePoster } from "@/components/architecture-poster";
 import { CanvasBoundary } from "@/components/canvas-boundary";
+import { ArchitecturalPreloader } from "@/components/experience/architectural-preloader";
 import { useReducedMotion } from "@/components/use-reduced-motion";
 import {
   ArrowDown,
@@ -34,6 +35,17 @@ const VillaWorldCanvas = dynamic(
 );
 
 const STORY_LENGTH = VILLA_STORY_CHAPTERS.length;
+const JOURNEY_PREFETCH_ASSETS = [
+  "/models/insight-concept-car-lite.glb",
+  "/models/insight-villa-miniature.glb",
+  "/people/shayan-a.webp",
+  "/people/maya-haddad.webp",
+  "/people/niko-demetriou.webp",
+  "/people/eleni-marinos.webp",
+  "/people/theo-constantinou.webp",
+  "/people/visiting-client.webp",
+] as const;
+const JOURNEY_PREFETCH_TOTAL = JOURNEY_PREFETCH_ASSETS.length + 2;
 
 type SceneLoadPhase =
   | "module"
@@ -62,54 +74,140 @@ export function HomeExperience() {
   const canvasInvalidateRef = useRef<(() => void) | null>(null);
   const activeChapterRef = useRef(0);
   const sectionVisibleRef = useRef(true);
+  const sceneAssetProgressRef = useRef(0);
+  const journeyAssetProgressRef = useRef(0);
+  const openingReadyRef = useRef(false);
+  const journeyReadyRef = useRef(false);
+  const warmProgressRef = useRef(0);
   const [activeChapter, setActiveChapter] = useState(0);
-  const [canvasReady, setCanvasReady] = useState(false);
+  const [openingReady, setOpeningReady] = useState(false);
   const [mountCanvas, setMountCanvas] = useState(false);
-  const [showLoader, setShowLoader] = useState(false);
+  const [journeyPrefetch, setJourneyPrefetch] = useState({
+    loaded: 0,
+    total: JOURNEY_PREFETCH_TOTAL,
+    ready: false,
+  });
+  const [loaderProgress, setLoaderProgress] = useState(0);
   const [sceneLoad, setSceneLoad] =
     useState<SceneLoadState>(INITIAL_SCENE_LOAD);
   const [isVisible, setIsVisible] = useState(true);
   const reducedMotion = useReducedMotion();
-  const handleCanvasReady = useCallback(() => {
-    setCanvasReady(true);
-    setShowLoader(false);
-    setSceneLoad((current) => ({
-      ...current,
-      phase: "ready",
-      progress: 100,
-    }));
+  const reportLoaderProgress = useCallback((forceReady = false) => {
+    const rawProgress =
+      sceneAssetProgressRef.current * 0.58 +
+      journeyAssetProgressRef.current * 0.32 +
+      warmProgressRef.current;
+    const nextProgress = forceReady
+      ? 100
+      : Math.min(98, Math.round(rawProgress * 100));
+    setLoaderProgress((current) => Math.max(current, nextProgress));
   }, []);
+  const handleCanvasReady = useCallback(() => {
+    openingReadyRef.current = true;
+    warmProgressRef.current = 0.1;
+    setOpeningReady(true);
+    reportLoaderProgress(journeyReadyRef.current);
+  }, [reportLoaderProgress]);
   const handleLoadPhase = useCallback(
     (phase: Extract<SceneLoadPhase, "assets" | "warming">) => {
+      if (phase === "warming") {
+        warmProgressRef.current = Math.max(warmProgressRef.current, 0.05);
+        reportLoaderProgress();
+      }
       setSceneLoad((current) =>
         current.phase === phase ? current : { ...current, phase },
       );
     },
-    [],
+    [reportLoaderProgress],
   );
   const handleLoadProgress = useCallback(
     (loaded: number, total: number, progress: number) => {
+      sceneAssetProgressRef.current = Math.max(
+        sceneAssetProgressRef.current,
+        Math.min(1, Math.max(0, progress / 100)),
+      );
+      reportLoaderProgress();
       setSceneLoad((current) => {
         if (current.phase === "ready" || current.phase === "fallback") {
           return current;
         }
         return {
           phase: current.phase === "warming" ? "warming" : "assets",
-          loaded,
-          total,
-          progress,
+          loaded: Math.max(current.loaded, loaded),
+          total: Math.max(current.total, total),
+          progress: Math.max(current.progress, progress),
         };
       });
     },
-    [],
+    [reportLoaderProgress],
   );
   const handleCanvasFailure = useCallback(() => {
     canvasInvalidateRef.current = null;
-    setCanvasReady(false);
+    openingReadyRef.current = false;
+    setOpeningReady(false);
     setMountCanvas(false);
     setSceneLoad((current) => ({ ...current, phase: "fallback" }));
-    setShowLoader(true);
   }, []);
+  const canvasReady =
+    openingReady &&
+    journeyPrefetch.ready &&
+    sceneLoad.phase !== "fallback";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let disposed = false;
+    let frame = 0;
+    let completed = 0;
+
+    const countCompletion = () => {
+      if (disposed) return;
+      completed = Math.min(JOURNEY_PREFETCH_TOTAL, completed + 1);
+      journeyAssetProgressRef.current =
+        completed / JOURNEY_PREFETCH_TOTAL;
+      reportLoaderProgress();
+      setJourneyPrefetch((current) => ({
+        ...current,
+        loaded: completed,
+      }));
+    };
+
+    frame = window.requestAnimationFrame(() => {
+      const jobs: Promise<unknown>[] = [
+        import("@/components/experience/villa-interior-details"),
+        import("@/components/experience/studio-office-world"),
+        ...JOURNEY_PREFETCH_ASSETS.map(async (asset) => {
+          const response = await fetch(asset, {
+            cache: "force-cache",
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            throw new Error(`Could not preload ${asset}`);
+          }
+          await response.arrayBuffer();
+        }),
+      ];
+
+      const tracked = jobs.map((job) => job.finally(countCompletion));
+      void Promise.allSettled(tracked).then(() => {
+        if (!disposed) {
+          journeyAssetProgressRef.current = 1;
+          journeyReadyRef.current = true;
+          reportLoaderProgress(openingReadyRef.current);
+          setJourneyPrefetch((current) => ({
+            ...current,
+            loaded: current.total,
+            ready: true,
+          }));
+        }
+      });
+    });
+
+    return () => {
+      disposed = true;
+      window.cancelAnimationFrame(frame);
+      controller.abort();
+    };
+  }, [reportLoaderProgress]);
 
   const writeProgress = useCallback((value: number) => {
     const root = rootRef.current;
@@ -159,13 +257,6 @@ export function HomeExperience() {
       window.clearTimeout(timer);
     };
   }, []);
-
-  useEffect(() => {
-    if (canvasReady) return undefined;
-
-    const timer = window.setTimeout(() => setShowLoader(true), 250);
-    return () => window.clearTimeout(timer);
-  }, [canvasReady]);
 
   useEffect(() => {
     document.body.classList.add("insight-home-route");
@@ -338,24 +429,6 @@ export function HomeExperience() {
     window.location.reload();
   };
 
-  const loaderMessage =
-    sceneLoad.phase === "assets"
-      ? "Loading material library"
-      : sceneLoad.phase === "warming"
-        ? "Calibrating light and glass"
-        : sceneLoad.phase === "fallback"
-          ? "Still image mode"
-          : "Starting the spatial engine";
-  const hasMeasuredProgress =
-    sceneLoad.phase === "assets" && sceneLoad.total > 0;
-  const loaderValue = hasMeasuredProgress
-    ? `${sceneLoad.loaded}/${sceneLoad.total} · ${Math.round(sceneLoad.progress)}%`
-    : sceneLoad.phase === "warming"
-      ? "Final pass"
-      : sceneLoad.phase === "fallback"
-        ? "3D paused"
-        : "Initializing";
-
   return (
     <section
       ref={rootRef}
@@ -369,16 +442,30 @@ export function HomeExperience() {
       }
       data-active-chapter={VILLA_STORY_CHAPTERS[activeChapter].id}
     >
+      <ArchitecturalPreloader
+        key={sceneLoad.phase === "fallback" ? "fallback" : "journey"}
+        phase={canvasReady ? "ready" : sceneLoad.phase}
+        progress={loaderProgress}
+        ready={canvasReady}
+        reducedMotion={reducedMotion}
+        onRetry={retryCanvas}
+        onUseStill={handleCanvasFailure}
+      />
+
       <div className={styles.stage}>
-        <div
-          className={`${styles.poster} ${canvasReady ? styles.posterHidden : ""}`}
-          aria-hidden="true"
-        >
-          <ArchitecturePoster
-            imageSrc="/experience/aster-journey-poster.jpg"
-            eager
-          />
-        </div>
+        {!canvasReady || sceneLoad.phase === "fallback" ? (
+          <div
+            className={`${styles.poster} ${
+              canvasReady ? styles.posterHidden : ""
+            }`}
+            aria-hidden="true"
+          >
+            <ArchitecturePoster
+              imageSrc="/experience/aster-journey-poster.jpg"
+              eager
+            />
+          </div>
+        ) : null}
 
         <div
           className={`${styles.canvasShell} ${
@@ -485,51 +572,6 @@ export function HomeExperience() {
           </>
         ) : null}
 
-        <div
-          className={`${styles.loadPanel} ${
-            showLoader && !canvasReady ? styles.loadPanelVisible : ""
-          }`}
-          data-phase={sceneLoad.phase}
-          role="status"
-          aria-live="polite"
-          aria-hidden={!showLoader || canvasReady}
-        >
-          <div className={styles.loadPlan} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <i />
-          </div>
-          <div className={styles.loadContent}>
-            <div className={styles.loadHeading}>
-              <span>Aster House / Opening scene</span>
-              <strong>{loaderValue}</strong>
-            </div>
-            <div
-              className={styles.loadProgress}
-              data-indeterminate={!hasMeasuredProgress}
-              style={
-                {
-                  "--load-progress": `${sceneLoad.progress}%`,
-                } as React.CSSProperties
-              }
-              aria-hidden="true"
-            >
-              <i />
-            </div>
-            <div className={styles.loadStatus}>
-              <span>{loaderMessage}</span>
-              {sceneLoad.phase === "fallback" ? (
-                <button type="button" onClick={retryCanvas}>
-                  Retry 3D
-                </button>
-              ) : (
-                <span>Scroll remains available</span>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className={styles.chapterTrack}>

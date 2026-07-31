@@ -6,6 +6,7 @@ Command: npx gltfjsx@6.5.3 public/models/insight-concept-car.glb --output compon
 import { useGLTF } from "@react-three/drei";
 import type { ThreeElements } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
+import { MeshStandardMaterial } from "three";
 import type * as THREE from "three";
 import type { GLTF } from "three-stdlib";
 
@@ -74,11 +75,12 @@ export function InsightConceptCarModel({
 }: InsightConceptCarModelProps) {
   const { nodes, materials } = useGLTF(modelUrl) as unknown as GLTFResult;
   const tailoredMaterials = useMemo(() => {
-    const paintRoof = materials["Paint 2 Carmine"].clone();
-    const paintBody = materials["Paint 1 Carmine"].clone();
+    const paintRoof = new MeshStandardMaterial();
+    const paintBody = new MeshStandardMaterial();
     const interiorAccent = materials["Interior 3 Carmine"].clone();
     const headlight = materials.Headlight.clone();
     const brakelight = materials.Brakelight.clone();
+    const glass = new MeshStandardMaterial();
     const hardware = materials.Hardware.clone();
     const mirror = materials.Mirror.clone();
     const brake = materials.Brake.clone();
@@ -89,8 +91,7 @@ export function InsightConceptCarModel({
       paint.color.set("#22282a");
       paint.metalness = 0.74;
       paint.roughness = 0.2;
-      paint.clearcoat = 1;
-      paint.clearcoatRoughness = 0.08;
+      paint.envMapIntensity = 1.65;
       paint.needsUpdate = true;
     }
 
@@ -105,6 +106,15 @@ export function InsightConceptCarModel({
     brakelight.emissive.set("#ff2c18");
     brakelight.emissiveIntensity = 2.4;
     brakelight.needsUpdate = true;
+
+    glass.color.set("#9ba9aa");
+    glass.transparent = true;
+    glass.opacity = 0.34;
+    glass.roughness = 0.08;
+    glass.metalness = 0.08;
+    glass.envMapIntensity = 1.7;
+    glass.depthWrite = false;
+    glass.needsUpdate = true;
 
     for (const unbrandedMaterial of [
       hardware,
@@ -125,6 +135,7 @@ export function InsightConceptCarModel({
       interiorAccent,
       headlight,
       brakelight,
+      glass,
       hardware,
       mirror,
       brake,
@@ -146,7 +157,7 @@ export function InsightConceptCarModel({
     <group {...props} dispose={null}>
       <group>
         <mesh name="BodyUnderside" castShadow={!compact} receiveShadow geometry={nodes.BodyUnderside.geometry} material={materials.Mechanical} position={[0, 0.522, 0.248]} rotation={[-Math.PI / 2, 0, 0]} scale={2.142} />
-        <mesh name="BodyWindshield" castShadow={!compact} receiveShadow geometry={nodes.BodyWindshield.geometry} material={materials.Glass} position={[0, 0.979, 0.025]} rotation={[-Math.PI / 2, 0, 0]} scale={1.654} />
+        <mesh name="BodyWindshield" receiveShadow geometry={nodes.BodyWindshield.geometry} material={tailoredMaterials.glass} position={[0, 0.979, 0.025]} rotation={[-Math.PI / 2, 0, 0]} scale={1.654} />
         <mesh name="BodyWindshieldGasket" castShadow={!compact} receiveShadow geometry={nodes.BodyWindshieldGasket.geometry} material={nodes.BodyWindshieldGasket.material} position={[0, 0.615, 0.25]} rotation={[-Math.PI / 2, 0, 0]} scale={2.144} />
         <mesh name="InteriorDashMid" castShadow={!compact} receiveShadow geometry={nodes.InteriorDashMid.geometry} material={materials['Interior 1']} position={[0, 0.62, -0.029]} rotation={[-Math.PI / 2, 0, 0]} scale={1.837} />
         <mesh name="InteriorDashSides" castShadow={!compact} receiveShadow geometry={nodes.InteriorDashSides.geometry} material={tailoredMaterials.interiorAccent} position={[0, 0.588, 0.199]} rotation={[-Math.PI / 2, 0, 0]} scale={1.544} />

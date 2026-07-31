@@ -6,14 +6,9 @@ import {
   RoundedBox,
   useTexture,
 } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import {
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
-  NoColorSpace,
-  RepeatWrapping,
-  SRGBColorSpace,
   Texture,
   Vector2,
 } from "three";
@@ -27,21 +22,21 @@ type VillaInteriorDetailsProps = {
 };
 
 type InteriorMaterials = {
-  boneFabric: MeshPhysicalMaterial;
-  boucle: MeshPhysicalMaterial;
+  boneFabric: MeshStandardMaterial;
+  boucle: MeshStandardMaterial;
   bronze: MeshStandardMaterial;
-  ceramic: MeshPhysicalMaterial;
+  ceramic: MeshStandardMaterial;
   charcoal: MeshStandardMaterial;
-  clearGlass: MeshPhysicalMaterial;
-  darkGlass: MeshPhysicalMaterial;
+  clearGlass: MeshStandardMaterial;
+  darkGlass: MeshStandardMaterial;
   fruitGreen: MeshStandardMaterial;
   fruitRed: MeshStandardMaterial;
-  linen: MeshPhysicalMaterial;
-  oak: MeshPhysicalMaterial;
+  linen: MeshStandardMaterial;
+  oak: MeshStandardMaterial;
   paper: MeshStandardMaterial;
-  stone: MeshPhysicalMaterial;
-  towel: MeshPhysicalMaterial;
-  water: MeshPhysicalMaterial;
+  stone: MeshStandardMaterial;
+  towel: MeshStandardMaterial;
+  water: MeshStandardMaterial;
   warmLight: MeshStandardMaterial;
 };
 
@@ -91,97 +86,64 @@ const SHELF_JARS: ReadonlyArray<{
 ] as const;
 
 function useInteriorMaterials(): InteriorMaterials {
-  const gl = useThree((state) => state.gl);
   const sourceTextures = useTexture([
     "/materials/fabric/diff-640.webp",
     "/materials/fabric/normal-640.webp",
     "/materials/fabric/roughness-640.webp",
   ]) as Texture[];
-  const fabricTextures = useMemo(
-    () => sourceTextures.map((texture) => texture.clone()),
-    [sourceTextures],
-  );
-
-  useEffect(() => {
-    const maxAnisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-    fabricTextures.forEach((texture, index) => {
-      texture.wrapS = RepeatWrapping;
-      texture.wrapT = RepeatWrapping;
-      texture.repeat.set(4.5, 4.5);
-      texture.anisotropy = maxAnisotropy;
-      texture.colorSpace = index === 0 ? SRGBColorSpace : NoColorSpace;
-      texture.needsUpdate = true;
-    });
-
-    return () => {
-      fabricTextures.forEach((texture) => texture.dispose());
-    };
-  }, [fabricTextures, gl]);
 
   const fabricOptions = useMemo(
     () => ({
-      map: fabricTextures[0],
-      normalMap: fabricTextures[1],
+      map: sourceTextures[0],
+      normalMap: sourceTextures[1],
       normalScale: new Vector2(0.24, 0.24),
-      roughnessMap: fabricTextures[2],
+      roughnessMap: sourceTextures[2],
     }),
-    [fabricTextures],
+    [sourceTextures],
   );
 
   const materials = useMemo<InteriorMaterials>(
     () => ({
-      boneFabric: new MeshPhysicalMaterial({
+      boneFabric: new MeshStandardMaterial({
         ...fabricOptions,
         color: "#d7d0c4",
         roughness: 0.9,
-        sheen: 0.28,
-        sheenColor: "#f3eee4",
-        sheenRoughness: 0.92,
       }),
-      boucle: new MeshPhysicalMaterial({
+      boucle: new MeshStandardMaterial({
         ...fabricOptions,
         color: "#8d9185",
         roughness: 0.98,
-        sheen: 0.48,
-        sheenColor: "#c9c9bd",
-        sheenRoughness: 1,
       }),
       bronze: new MeshStandardMaterial({
         color: "#6d5740",
         metalness: 0.78,
         roughness: 0.3,
       }),
-      ceramic: new MeshPhysicalMaterial({
+      ceramic: new MeshStandardMaterial({
         color: "#e9e4da",
         roughness: 0.24,
-        clearcoat: 0.32,
-        clearcoatRoughness: 0.18,
       }),
       charcoal: new MeshStandardMaterial({
         color: "#171a19",
         metalness: 0.58,
         roughness: 0.28,
       }),
-      clearGlass: new MeshPhysicalMaterial({
+      clearGlass: new MeshStandardMaterial({
         color: "#dce7e2",
         transparent: true,
         opacity: 0.31,
-        transmission: 0.72,
-        thickness: 0.04,
-        ior: 1.48,
         roughness: 0.08,
-        metalness: 0,
+        metalness: 0.08,
+        envMapIntensity: 1.7,
         depthWrite: false,
       }),
-      darkGlass: new MeshPhysicalMaterial({
+      darkGlass: new MeshStandardMaterial({
         color: "#202825",
         transparent: true,
         opacity: 0.76,
-        transmission: 0.16,
-        thickness: 0.08,
-        ior: 1.45,
         roughness: 0.13,
         metalness: 0.08,
+        envMapIntensity: 1.45,
       }),
       fruitGreen: new MeshStandardMaterial({
         color: "#78845b",
@@ -191,47 +153,35 @@ function useInteriorMaterials(): InteriorMaterials {
         color: "#8d3d32",
         roughness: 0.64,
       }),
-      linen: new MeshPhysicalMaterial({
+      linen: new MeshStandardMaterial({
         ...fabricOptions,
         color: "#c7b7a0",
         roughness: 0.96,
-        sheen: 0.45,
-        sheenColor: "#efe4d1",
-        sheenRoughness: 0.94,
       }),
-      oak: new MeshPhysicalMaterial({
+      oak: new MeshStandardMaterial({
         color: "#72523c",
         roughness: 0.62,
-        clearcoat: 0.08,
-        clearcoatRoughness: 0.54,
       }),
       paper: new MeshStandardMaterial({
         color: "#ddd7ca",
         roughness: 0.93,
       }),
-      stone: new MeshPhysicalMaterial({
+      stone: new MeshStandardMaterial({
         color: "#b8aa95",
         roughness: 0.6,
-        clearcoat: 0.1,
-        clearcoatRoughness: 0.46,
       }),
-      towel: new MeshPhysicalMaterial({
+      towel: new MeshStandardMaterial({
         ...fabricOptions,
         color: "#eee9df",
         roughness: 1,
-        sheen: 0.44,
-        sheenColor: "#ffffff",
-        sheenRoughness: 1,
       }),
-      water: new MeshPhysicalMaterial({
+      water: new MeshStandardMaterial({
         color: "#8ea5a0",
         transparent: true,
         opacity: 0.72,
-        transmission: 0.45,
         roughness: 0.08,
-        thickness: 0.1,
-        clearcoat: 1,
-        clearcoatRoughness: 0.06,
+        metalness: 0.06,
+        envMapIntensity: 1.8,
         depthWrite: false,
       }),
       warmLight: new MeshStandardMaterial({

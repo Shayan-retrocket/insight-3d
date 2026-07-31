@@ -6,7 +6,7 @@ import {
   RoundedBox,
   useTexture,
 } from "@react-three/drei";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import type { ThreeElements } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
 import { useEffect, useMemo, useRef } from "react";
@@ -14,11 +14,8 @@ import {
   Group,
   MathUtils,
   MeshStandardMaterial,
-  NoColorSpace,
-  RepeatWrapping,
   Shape,
   ShapeGeometry,
-  SRGBColorSpace,
   Texture,
   Vector2,
 } from "three";
@@ -161,8 +158,7 @@ const DRIVEWAY_BOLLARDS = [
 ] as const satisfies readonly Vec3[];
 
 function useBoundaryMaterials(): BoundaryMaterials {
-  const gl = useThree((state) => state.gl);
-  const sourceTextures = useTexture([
+  const textures = useTexture([
     "/materials/concrete/albedo-1k.webp",
     "/materials/concrete/normal-gl-1k.webp",
     "/materials/concrete/roughness-1k.webp",
@@ -170,30 +166,6 @@ function useBoundaryMaterials(): BoundaryMaterials {
     "/materials/marble/normal-gl-1k.webp",
     "/materials/marble/roughness-1k.webp",
   ]) as Texture[];
-
-  const textures = useMemo(
-    () => sourceTextures.map((texture) => texture.clone()),
-    [sourceTextures],
-  );
-
-  useEffect(() => {
-    const maxAnisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-
-    textures.forEach((texture, index) => {
-      texture.wrapS = RepeatWrapping;
-      texture.wrapT = RepeatWrapping;
-      texture.anisotropy = maxAnisotropy;
-      texture.colorSpace =
-        index === 0 || index === 3 ? SRGBColorSpace : NoColorSpace;
-      const isConcrete = index < 3;
-      texture.repeat.set(isConcrete ? 4.8 : 3.2, isConcrete ? 4.8 : 3.2);
-      texture.needsUpdate = true;
-    });
-
-    return () => {
-      textures.forEach((texture) => texture.dispose());
-    };
-  }, [gl, textures]);
 
   const materials = useMemo(() => {
     const concreteOptions = {
@@ -544,6 +516,8 @@ export function VillaSiteBoundary({
 }: VillaSiteBoundaryProps) {
   const materials = useBoundaryMaterials();
   const vehicleGate = useRef<Group>(null);
+  const lastGateSource = useRef(-1);
+  const gateSettleBudget = useRef(0);
   const hedges = compact
     ? HEDGE_CLUSTERS.filter((_, index) => index % 2 === 0)
     : HEDGE_CLUSTERS;
@@ -555,6 +529,10 @@ export function VillaSiteBoundary({
         ? 1
         : 0
       : MathUtils.smoothstep(progress?.current ?? 0, 0.69, 0.765);
+    if (Math.abs(source - lastGateSource.current) > 0.00005) {
+      lastGateSource.current = source;
+      gateSettleBudget.current = 10;
+    }
     const targetZ = -4.72 * source;
     vehicleGate.current.position.z = MathUtils.damp(
       vehicleGate.current.position.z,
@@ -564,8 +542,10 @@ export function VillaSiteBoundary({
     );
     if (
       !reducedMotion &&
-      Math.abs(vehicleGate.current.position.z - targetZ) > 0.001
+      Math.abs(vehicleGate.current.position.z - targetZ) > 0.001 &&
+      gateSettleBudget.current > 0
     ) {
+      gateSettleBudget.current -= 1;
       state.invalidate();
     }
   });

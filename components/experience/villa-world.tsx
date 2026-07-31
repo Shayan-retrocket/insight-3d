@@ -21,7 +21,14 @@ import {
 } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { MutableRefObject } from "react";
-import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import {
   Color,
   DirectionalLight,
@@ -47,6 +54,9 @@ import { VillaSiteBoundary } from "./villa-site-boundary";
 type VillaWorldProps = {
   progress: MutableRefObject<number>;
   activeChapter: number;
+  quality: "lite" | "balanced" | "full";
+  preloadInterior: boolean;
+  preloadOffice: boolean;
   reducedMotion: boolean;
   paused: boolean;
   onReady: () => void;
@@ -171,8 +181,8 @@ function useVillaSurfaceMaps(): VillaSurfaceMaps {
     "/materials/fabric/roughness-640.webp",
   ]);
 
-  useEffect(() => {
-    const maxAnisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+  useLayoutEffect(() => {
+    const maxAnisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
     textures.forEach((texture, index) => {
       texture.flipY = false;
       texture.wrapS = RepeatWrapping;
@@ -573,10 +583,12 @@ function SurveyLines({ progress }: { progress: MutableRefObject<number> }) {
 
 function VillaAsset({
   progress,
+  enableShadows,
   paused,
   onReady,
 }: {
   progress: MutableRefObject<number>;
+  enableShadows: boolean;
   paused: boolean;
   onReady: () => void;
 }) {
@@ -593,8 +605,10 @@ function VillaAsset({
     arrivalX: 0,
     arrivalZ: 0,
   });
+  const lastProgress = useRef(-1);
+  const settleBudget = useRef(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const model = root.current;
     if (!model) return;
 
@@ -640,6 +654,7 @@ function VillaAsset({
     model.traverse((object) => {
       if (!(object instanceof Mesh)) return;
       object.castShadow =
+        enableShadows &&
         !/glass|water|light|flute|reveal|artwork|handle/i.test(object.name) &&
         /slab|wall|roof|canopy|parapet|sofa|bed|island|table|tree|planter|boulder|door|lounger|pergola|core|console/i.test(
           object.name,
@@ -664,6 +679,15 @@ function VillaAsset({
         if (!(material instanceof MeshStandardMaterial)) continue;
         if (seenMaterials.has(material)) continue;
         seenMaterials.add(material);
+
+        if (material instanceof MeshPhysicalMaterial) {
+          material.transmission = 0;
+          material.thickness = 0;
+          material.dispersion = 0;
+          material.iridescence = 0;
+          material.sheen = 0;
+          material.clearcoat = 0;
+        }
 
         if (/board_marked_concrete|mineral_plaster/i.test(material.name)) {
           applySurfaceMaps(material, surfaceMaps.concrete, 0.17);
@@ -775,10 +799,14 @@ function VillaAsset({
       arrivalZ: arrivalResident?.position.z ?? 0,
     };
     onReady();
-  }, [onReady, surfaceMaps]);
+  }, [enableShadows, onReady, surfaceMaps]);
 
   useFrame((state, delta) => {
     const p = progress.current;
+    if (Math.abs(p - lastProgress.current) > 0.00005) {
+      lastProgress.current = p;
+      settleBudget.current = 10;
+    }
     const facadeOpen =
       rangeValue(p, 0.18, 0.29) * (1 - rangeValue(p, 0.61, 0.73));
     const entryOpen =
@@ -832,14 +860,16 @@ function VillaAsset({
       material.emissiveIntensity = MathUtils.lerp(0.12, 1.85, dusk);
     }
 
-    if (settling && !paused) {
+    if (settling && !paused && settleBudget.current > 0) {
+      settleBudget.current -= 1;
       state.invalidate();
     }
   });
 
   return (
     <group ref={root}>
-      <InsightVillaScene />
+      <InsightVillaScene modelUrl="/models/insight-villa-static.glb" />
+      <InsightVillaScene modelUrl="/models/insight-villa-interactive.glb" />
     </group>
   );
 }
@@ -847,6 +877,9 @@ function VillaAsset({
 export function VillaWorld({
   progress,
   activeChapter,
+  quality,
+  preloadInterior,
+  preloadOffice,
   reducedMotion,
   paused,
   onReady,
@@ -863,7 +896,13 @@ export function VillaWorld({
   const sun = useRef<DirectionalLight>(null);
   const livingGlow = useRef<PointLight>(null);
   const kitchenGlow = useRef<PointLight>(null);
+  const lastProgress = useRef(-1);
+  const lastPointer = useRef({ x: 0, y: 0 });
+  const settleBudget = useRef(0);
   const isCompact = size.width < 760;
+  const performanceCompact = isCompact || quality !== "full";
+  const allowShadows = false;
+  const showVillaSite = activeChapter < 8;
 
   useEffect(() => {
     const cameraStops = isCompact
@@ -911,6 +950,16 @@ export function VillaWorld({
       reducedMotion
         ? activeChapter / Math.max(CHAPTER_RANGES.length - 1, 1)
         : sourceProgress;
+    if (
+      Math.abs(p - lastProgress.current) > 0.00005 ||
+      Math.abs(pointer.x - lastPointer.current.x) > 0.001 ||
+      Math.abs(pointer.y - lastPointer.current.y) > 0.001
+    ) {
+      lastProgress.current = p;
+      lastPointer.current.x = pointer.x;
+      lastPointer.current.y = pointer.y;
+      settleBudget.current = 10;
+    }
     const cameraStops = isCompact
       ? MOBILE_CAMERA_STOPS
       : DESKTOP_CAMERA_STOPS;
@@ -1002,7 +1051,13 @@ export function VillaWorld({
       kitchenGlow.current.intensity = MathUtils.lerp(0.9, 6.5, dusk);
     }
 
-    if (cameraSettling && !paused && !reducedMotion) {
+    if (
+      cameraSettling &&
+      !paused &&
+      !reducedMotion &&
+      settleBudget.current > 0
+    ) {
+      settleBudget.current -= 1;
       state.invalidate();
     }
   });
@@ -1021,10 +1076,10 @@ export function VillaWorld({
         ref={sun}
         position={[-8, 13, 8]}
         intensity={3.1}
-        castShadow
+        castShadow={allowShadows}
         shadow-bias={-0.00016}
         shadow-normalBias={0.021}
-        shadow-mapSize={isCompact ? [512, 512] : [1024, 1024]}
+        shadow-mapSize={[512, 512]}
         shadow-camera-near={0.5}
         shadow-camera-far={54}
         shadow-camera-left={-18}
@@ -1032,67 +1087,75 @@ export function VillaWorld({
         shadow-camera-top={18}
         shadow-camera-bottom={-18}
       />
-      <pointLight
-        ref={livingGlow}
-        position={[-2.3, 1.7, -1.8]}
-        color="#ffb86b"
-        intensity={1.2}
-        distance={6.5}
-        decay={2}
-      />
-      <pointLight
-        ref={kitchenGlow}
-        position={[2.3, 2.15, -2.2]}
-        color="#ffd09a"
-        intensity={0.9}
-        distance={6}
-        decay={2}
-      />
-      <rectAreaLight
-        position={[0, 2.62, 1.85]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        width={6.4}
-        height={2.2}
-        color="#fff1dd"
-        intensity={2.6}
-      />
-      <pointLight
-        position={[0.4, 0.24, 5]}
-        color="#67c5c3"
-        intensity={1.6}
-        distance={7}
-        decay={2}
-      />
+      {activeChapter < 7 ? (
+        <>
+          <pointLight
+            ref={livingGlow}
+            position={[-2.3, 1.7, -1.8]}
+            color="#ffb86b"
+            intensity={1.2}
+            distance={6.5}
+            decay={2}
+          />
+          <pointLight
+            ref={kitchenGlow}
+            position={[2.3, 2.15, -2.2]}
+            color="#ffd09a"
+            intensity={0.9}
+            distance={6}
+            decay={2}
+          />
+          <rectAreaLight
+            position={[0, 2.62, 1.85]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            width={6.4}
+            height={2.2}
+            color="#fff1dd"
+            intensity={2.6}
+          />
+          <pointLight
+            position={[0.4, 0.24, 5]}
+            color="#67c5c3"
+            intensity={1.6}
+            distance={7}
+            decay={2}
+          />
+        </>
+      ) : null}
 
-      <Landscape />
-      <VillaSiteBoundary
-        compact={isCompact}
-        progress={progress}
-        activeChapter={activeChapter}
-        reducedMotion={reducedMotion}
-      />
-      <VillaAsset
-        progress={progress}
-        paused={paused}
-        onReady={onReady}
-      />
-      {activeChapter >= 2 ? (
+      <group visible={showVillaSite}>
+        <Landscape />
+        <VillaSiteBoundary
+          compact={performanceCompact}
+          progress={progress}
+          activeChapter={activeChapter}
+          reducedMotion={reducedMotion}
+        />
+        <VillaAsset
+          progress={progress}
+          enableShadows={allowShadows}
+          paused={paused}
+          onReady={onReady}
+        />
+      </group>
+      {preloadInterior || (activeChapter >= 3 && activeChapter < 7) ? (
         <Suspense fallback={null}>
           <LazyVillaInteriorDetails
-            compact={isCompact}
-            castShadow
+            compact={performanceCompact}
+            castShadow={allowShadows}
+            visible={activeChapter >= 3 && activeChapter <= 5}
           />
         </Suspense>
       ) : null}
       <SurveyLines progress={progress} />
-      {activeChapter >= 6 ? (
+      {preloadOffice || activeChapter >= 6 ? (
         <Suspense fallback={null}>
           <LazyStudioOfficeWorld
             progress={progress}
             activeChapter={activeChapter}
             reducedMotion={reducedMotion}
             paused={paused}
-            compact={isCompact}
+            compact={performanceCompact}
           />
         </Suspense>
       ) : null}

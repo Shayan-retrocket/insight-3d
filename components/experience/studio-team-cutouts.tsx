@@ -1,14 +1,7 @@
 "use client";
 
 import { Billboard, useTexture } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
-import {
-  DoubleSide,
-  LinearFilter,
-  LinearMipmapLinearFilter,
-  SRGBColorSpace,
-} from "three";
+import { DoubleSide } from "three";
 
 type Vec3 = [number, number, number];
 
@@ -79,32 +72,9 @@ function PhotographicPerson({
   person: TeamCutout;
   compact: boolean;
 }) {
-  const sourceTexture = useTexture(person.image);
-  const textureSet = useMemo(
-    () => [sourceTexture.clone()],
-    [sourceTexture],
-  );
-  const texture = textureSet[0];
-  const gl = useThree((state) => state.gl);
+  const texture = useTexture(person.image);
   const height = compact ? person.height * 0.96 : person.height;
   const width = height * person.aspect;
-
-  useEffect(() => {
-    textureSet.forEach((cutoutTexture) => {
-      cutoutTexture.colorSpace = SRGBColorSpace;
-      cutoutTexture.anisotropy = Math.min(
-        8,
-        gl.capabilities.getMaxAnisotropy(),
-      );
-      cutoutTexture.minFilter = LinearMipmapLinearFilter;
-      cutoutTexture.magFilter = LinearFilter;
-      cutoutTexture.needsUpdate = true;
-    });
-
-    return () => {
-      textureSet.forEach((cutoutTexture) => cutoutTexture.dispose());
-    };
-  }, [gl, textureSet]);
 
   return (
     <group position={person.position} name={person.name}>

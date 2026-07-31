@@ -17,14 +17,12 @@ import {
 } from "react";
 import {
   Group,
+  Material,
   MathUtils,
   Mesh,
-  NoColorSpace,
+  MeshStandardMaterial,
   PointLight,
-  RepeatWrapping,
-  SRGBColorSpace,
   Texture,
-  Vector2,
 } from "three";
 import { InsightConceptCarModel } from "./insight-concept-car-model";
 import { InsightVillaScene } from "./insight-villa-scene";
@@ -46,16 +44,10 @@ type StudioOfficeWorldProps = {
 
 type Vec3 = [number, number, number];
 
-type OfficeMapSet = Readonly<{
-  color: Texture;
-  normal: Texture;
-  roughness: Texture;
-}>;
-
 type OfficeSurfaceMaps = Readonly<{
-  concrete: OfficeMapSet;
-  marble: OfficeMapSet;
-  wood: OfficeMapSet;
+  concrete: Texture;
+  marble: Texture;
+  wood: Texture;
 }>;
 
 const OFFICE_POSITION: Vec3 = [-32, 0, -15];
@@ -95,63 +87,17 @@ const CEILING_LIGHTS: ReadonlyArray<Vec3> = [
 ] as const;
 
 function useOfficeSurfaceMaps(): OfficeSurfaceMaps {
-  const gl = useThree((state) => state.gl);
-  const sourceTextures = useTexture([
+  const textures = useTexture([
     "/materials/concrete/albedo-1k.webp",
-    "/materials/concrete/normal-gl-1k.webp",
-    "/materials/concrete/roughness-1k.webp",
     "/materials/marble/albedo-1k.webp",
-    "/materials/marble/normal-gl-1k.webp",
-    "/materials/marble/roughness-1k.webp",
     "/materials/wood-floor/albedo-1k.webp",
-    "/materials/wood-floor/normal-gl-1k.webp",
-    "/materials/wood-floor/roughness-1k.webp",
-  ]);
-
-  const textures = useMemo(
-    () => sourceTextures.map((texture) => texture.clone()),
-    [sourceTextures],
-  );
-
-  useEffect(() => {
-    const maxAnisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-
-    textures.forEach((texture, index) => {
-      texture.wrapS = RepeatWrapping;
-      texture.wrapT = RepeatWrapping;
-      texture.anisotropy = maxAnisotropy;
-      texture.colorSpace =
-        index === 0 || index === 3 || index === 6
-          ? SRGBColorSpace
-          : NoColorSpace;
-      const family = Math.floor(index / 3);
-      const repeat = family === 0 ? [5.5, 4] : family === 1 ? [4, 3] : [4, 2];
-      texture.repeat.set(repeat[0], repeat[1]);
-      texture.needsUpdate = true;
-    });
-
-    return () => {
-      textures.forEach((texture) => texture.dispose());
-    };
-  }, [gl, textures]);
+  ]) as Texture[];
 
   return useMemo(
     () => ({
-      concrete: {
-        color: textures[0],
-        normal: textures[1],
-        roughness: textures[2],
-      },
-      marble: {
-        color: textures[3],
-        normal: textures[4],
-        roughness: textures[5],
-      },
-      wood: {
-        color: textures[6],
-        normal: textures[7],
-        roughness: textures[8],
-      },
+      concrete: textures[0],
+      marble: textures[1],
+      wood: textures[2],
     }),
     [textures],
   );
@@ -199,22 +145,19 @@ function cubicTangent(
 
 function ArchitecturalCar({
   carRef,
-  compact,
   activeChapter,
 }: {
   carRef: MutableRefObject<Group | null>;
-  compact: boolean;
   activeChapter: number;
 }) {
-  const modelUrl = compact
-    ? "/models/insight-concept-car-lite.glb"
-    : "/models/insight-concept-car.glb";
+  const modelUrl = "/models/insight-concept-car-lite.glb";
 
   return (
     <group
       ref={carRef}
       position={CAR_START}
       rotation={[0, -1.89, 0]}
+      visible={activeChapter >= 6}
     >
       <mesh
         position={[0, 0.018, 0.08]}
@@ -231,16 +174,14 @@ function ArchitecturalCar({
         />
       </mesh>
 
-      {activeChapter >= 5 ? (
-        <Suspense fallback={null}>
-          <group scale={0.96}>
-            <InsightConceptCarModel
-              modelUrl={modelUrl}
-              compact={compact}
-            />
-          </group>
-        </Suspense>
-      ) : null}
+      <Suspense fallback={null}>
+        <group scale={0.96}>
+          <InsightConceptCarModel
+            modelUrl={modelUrl}
+            compact
+          />
+        </group>
+      </Suspense>
     </group>
   );
 }
@@ -255,26 +196,62 @@ function TableVillaModel({
   const miniature = useRef<Group>(null);
 
   useLayoutEffect(() => {
+    const materialCopies = new Map<Material, Material>();
     miniature.current?.traverse((object) => {
       if (!(object instanceof Mesh)) return;
 
-      object.castShadow =
-        !compact &&
-        /slab|wall|roof|canopy|parapet|site_plinth|pool_coping/i.test(
-          object.name,
-        );
-      object.receiveShadow = !/glass|water/i.test(object.name);
+      object.castShadow = false;
+      object.receiveShadow = false;
+      const materials = Array.isArray(object.material)
+        ? object.material
+        : [object.material];
+      const lightweightMaterials = materials.map((material) => {
+        const cached = materialCopies.get(material);
+        if (cached) return cached;
+        if (!(material instanceof MeshStandardMaterial)) return material;
+
+        const lightweight = new MeshStandardMaterial({
+          name: material.name,
+          color: material.color,
+          map: material.map,
+          normalMap: material.normalMap,
+          normalScale: material.normalScale,
+          roughnessMap: material.roughnessMap,
+          roughness: material.roughness,
+          metalnessMap: material.metalnessMap,
+          metalness: material.metalness,
+          emissive: material.emissive,
+          emissiveMap: material.emissiveMap,
+          emissiveIntensity: material.emissiveIntensity,
+          transparent: material.transparent,
+          opacity: material.opacity,
+          alphaTest: material.alphaTest,
+          side: material.side,
+          depthWrite: material.depthWrite,
+          depthTest: material.depthTest,
+          envMapIntensity: material.envMapIntensity,
+        });
+        materialCopies.set(material, lightweight);
+        return lightweight;
+      });
+      object.material = Array.isArray(object.material)
+        ? lightweightMaterials
+        : lightweightMaterials[0];
     });
-  }, [compact]);
+
+    return () => {
+      materialCopies.forEach((material) => material.dispose());
+    };
+  }, []);
 
   return (
     <group
       ref={miniature}
       position={[0, compact ? 1.42 : 1.429, -0.12]}
       scale={compact ? 0.112 : 0.13}
-      visible={activeChapter >= 7}
+      visible={activeChapter >= 8}
     >
-      <InsightVillaScene />
+      <InsightVillaScene modelUrl="/models/insight-villa-miniature.glb" />
     </group>
   );
 }
@@ -300,10 +277,7 @@ function MeetingTable({
       >
         <meshStandardMaterial
           color="#9a7655"
-          map={surfaceMaps.wood.color}
-          normalMap={surfaceMaps.wood.normal}
-          normalScale={new Vector2(0.3, 0.3)}
-          roughnessMap={surfaceMaps.wood.roughness}
+          map={surfaceMaps.wood}
           roughness={0.46}
           metalness={0.02}
         />
@@ -349,10 +323,8 @@ function TeamMeeting({
   compact: boolean;
   activeChapter: number;
 }) {
-  if (activeChapter < 7) return null;
-
   return (
-    <group>
+    <group visible={activeChapter >= 8}>
       <StudioTeamCutouts
         compact={compact}
         visible
@@ -376,7 +348,7 @@ function StudioInterior({
   surfaceMaps: OfficeSurfaceMaps;
 }) {
   return (
-    <group>
+    <group visible={activeChapter >= 8}>
       <MeetingTable
         compact={compact}
         activeChapter={activeChapter}
@@ -407,7 +379,7 @@ function OfficeShell({
   surfaceMaps: OfficeSurfaceMaps;
 }) {
   return (
-    <group>
+    <group visible={activeChapter >= 7}>
       <RoundedBox
         args={[14.6, 0.26, 10.7]}
         radius={0.08}
@@ -417,10 +389,7 @@ function OfficeShell({
       >
         <meshStandardMaterial
           color="#c4bdb1"
-          map={surfaceMaps.marble.color}
-          normalMap={surfaceMaps.marble.normal}
-          normalScale={new Vector2(0.2, 0.2)}
-          roughnessMap={surfaceMaps.marble.roughness}
+          map={surfaceMaps.marble}
           roughness={0.58}
           metalness={0.02}
         />
@@ -436,10 +405,7 @@ function OfficeShell({
       >
         <meshStandardMaterial
           color="#a79f92"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.28, 0.28)}
-          roughnessMap={surfaceMaps.concrete.roughness}
+          map={surfaceMaps.concrete}
           roughness={0.88}
         />
       </RoundedBox>
@@ -454,10 +420,7 @@ function OfficeShell({
       >
         <meshStandardMaterial
           color="#aaa194"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.34, 0.34)}
-          roughnessMap={surfaceMaps.concrete.roughness}
+          map={surfaceMaps.concrete}
           roughness={0.9}
         />
       </RoundedBox>
@@ -472,10 +435,7 @@ function OfficeShell({
       >
         <meshStandardMaterial
           color="#b1a89b"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.32, 0.32)}
-          roughnessMap={surfaceMaps.concrete.roughness}
+          map={surfaceMaps.concrete}
           roughness={0.9}
         />
       </RoundedBox>
@@ -489,23 +449,19 @@ function OfficeShell({
       >
         <meshStandardMaterial
           color="#b1a89b"
-          map={surfaceMaps.concrete.color}
-          normalMap={surfaceMaps.concrete.normal}
-          normalScale={new Vector2(0.32, 0.32)}
-          roughnessMap={surfaceMaps.concrete.roughness}
+          map={surfaceMaps.concrete}
           roughness={0.9}
         />
       </RoundedBox>
 
       <Instances limit={FRONT_GLASS_PANELS.length} receiveShadow>
         <boxGeometry args={[1.58, 4.42, 0.055]} />
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color="#6d7979"
           roughness={0.1}
           metalness={0.04}
           transparent
           opacity={0.36}
-          transmission={0}
           depthWrite={false}
         />
         {FRONT_GLASS_PANELS.map((position, index) => (
@@ -549,10 +505,7 @@ function OfficeShell({
       >
         <meshStandardMaterial
           color="#b99570"
-          map={surfaceMaps.wood.color}
-          normalMap={surfaceMaps.wood.normal}
-          normalScale={new Vector2(0.22, 0.22)}
-          roughnessMap={surfaceMaps.wood.roughness}
+          map={surfaceMaps.wood}
           roughness={0.58}
         />
       </RoundedBox>
@@ -586,13 +539,11 @@ function OfficeShell({
         </Instances>
       )}
 
-      {activeChapter >= 7 ? (
-        <StudioInterior
-          compact={compact}
-          activeChapter={activeChapter}
-          surfaceMaps={surfaceMaps}
-        />
-      ) : null}
+      <StudioInterior
+        compact={compact}
+        activeChapter={activeChapter}
+        surfaceMaps={surfaceMaps}
+      />
     </group>
   );
 }
@@ -686,6 +637,8 @@ export function StudioOfficeWorld({
   const car = useRef<Group>(null);
   const warmLightA = useRef<PointLight>(null);
   const warmLightB = useRef<PointLight>(null);
+  const lastProgress = useRef(-1);
+  const settleBudget = useRef(0);
   const surfaceMaps = useOfficeSurfaceMaps();
   const invalidate = useThree((state) => state.invalidate);
 
@@ -746,6 +699,10 @@ export function StudioOfficeWorld({
     if (paused || reducedMotion) return;
 
     const currentProgress = progress.current;
+    if (Math.abs(currentProgress - lastProgress.current) > 0.00005) {
+      lastProgress.current = currentProgress;
+      settleBudget.current = 10;
+    }
     const travel = stagedProgress(currentProgress, 0.74, 0.96);
     const carNode = car.current;
     let settling = false;
@@ -831,20 +788,20 @@ export function StudioOfficeWorld({
         0.01;
     }
 
-    if (settling) {
+    if (settling && settleBudget.current > 0) {
+      settleBudget.current -= 1;
       state.invalidate();
     }
   });
 
   return (
-    <group>
+    <group visible={activeChapter >= 6}>
       <ArchitecturalCar
         carRef={car}
-        compact={compact}
         activeChapter={activeChapter}
       />
 
-      <group position={OFFICE_POSITION}>
+      <group position={OFFICE_POSITION} visible={activeChapter >= 7}>
         <OfficeShell
           compact={compact}
           activeChapter={activeChapter}
@@ -859,9 +816,6 @@ export function StudioOfficeWorld({
           intensity={0}
           distance={11}
           decay={2}
-          castShadow={!compact && activeChapter === 8}
-          shadow-mapSize-width={compact ? 256 : 512}
-          shadow-mapSize-height={compact ? 256 : 512}
         />
         <pointLight
           ref={warmLightB}
